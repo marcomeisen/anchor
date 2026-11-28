@@ -2225,6 +2225,22 @@
         }
       }
     },
+    "Aufgabe ${entry} erfassen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe ${entry} erfassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add task ${entry}"
+          }
+        }
+      }
+    },
     "Aufgabe anlegen" : {
       "localizations" : {
         "de" : {
@@ -3405,6 +3421,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Service unavailable right now"
+          }
+        }
+      }
+    },
+    "Die Aufgabe konnte nicht gespeichert werden." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe konnte nicht gespeichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task couldn’t be saved."
           }
         }
       }
@@ -4946,6 +4978,22 @@
         }
       }
     },
+    "Legt eine Aufgabe in Anchorit an. Sage zum Beispiel am Ende „morgen“, um sie für morgen einzuplanen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt eine Aufgabe in Anchorit an. Sage zum Beispiel am Ende „morgen“, um sie für morgen einzuplanen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a task in Anchorit. For example, say “tomorrow” at the end to schedule it for tomorrow."
+          }
+        }
+      }
+    },
     "Loslassen" : {
       "localizations" : {
         "de" : {
@@ -5742,6 +5790,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Still open"
+          }
+        }
+      }
+    },
+    "Öffne Anchorit und wähle zuerst, ob deine Aufgaben über iCloud synchronisiert werden sollen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Anchorit und wähle zuerst, ob deine Aufgaben über iCloud synchronisiert werden sollen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Anchorit and choose whether to sync your tasks with iCloud first."
           }
         }
       }
@@ -6930,6 +6994,54 @@
         }
       }
     },
+    "„%@“ ist für den %@ eingetragen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist für den %@ eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is scheduled for %2$@."
+          }
+        }
+      }
+    },
+    "„%@“ ist für heute eingetragen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist für heute eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is scheduled for today."
+          }
+        }
+      }
+    },
+    "„%@“ ist für morgen eingetragen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist für morgen eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is scheduled for tomorrow."
+          }
+        }
+      }
+    },
     "Über iCloud synchronisieren" : {
       "localizations" : {
         "de" : {
@@ -7694,6 +7806,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How did the week go?"
+          }
+        }
+      }
+    },
+    "Wie lautet die Aufgabe?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lautet die Aufgabe?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s the task?"
           }
         }
       }

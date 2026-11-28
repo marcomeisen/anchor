@@ -8,7 +8,7 @@ Klammern; die Texte halten sie ein. Primärsprache: **Deutsch**.
 | Feld | Wert |
 |---|---|
 | Name (30) | `Anchorit` |
-| Untertitel (30) | `Ein Blatt pro Woche` |
+| Untertitel (30) | `Vier Anker für deine Woche` |
 | Bundle-ID | `com.marcomeisen.Anchor` (absichtlich unverändert) |
 | SKU | `anchorit-1` |
 | Primäre Kategorie | Produktivität |
@@ -28,7 +28,7 @@ Höchstens vier Dinge, die diese Woche zählen — jedes mit einem Satz, warum. 
 **Beschreibung (4000)**
 
 ```
-Anchorit ist ein Wochenplaner, der weniger will. Ein Blatt pro Woche, höchstens vier Anker — die Dinge, die diese Woche wirklich zählen. Jeder Anker bekommt einen Satz, warum. Jede Aufgabe gehört zu einem Anker oder steht ausdrücklich ohne.
+Mit Anchorit planst du deine Woche rund um bis zu vier Anker. Ein Anker ist ein Ziel, das dir diese Woche wichtig ist. Zu jedem Anker hältst du in einem Satz fest, warum er zählt. Aufgaben kannst du einem Anker zuordnen oder ohne Anker planen.
 
 SETZEN
 Am Montag fragt Anchorit: Was zählt diese Woche? Du setzt bis zu vier Anker und übernimmst auf Wunsch, was letzte Woche offen blieb.
@@ -68,7 +68,9 @@ Erste Version.
 
 ### Englisch (U.S.) — zweite Lokalisierung in App Store Connect
 
-**Subtitle (30):** `One sheet per week`
+**Name (30)** `Anchorit Weekly Planner`
+
+**Subtitle (30):** `Four anchors for your week`
 
 **Promotional text (170)**
 
@@ -79,7 +81,7 @@ At most four things that matter this week — each with one sentence on why. Tas
 **Description**
 
 ```
-Anchorit is a weekly planner that wants less. One sheet per week, at most four anchors — the things that really matter this week. Every anchor gets one sentence on why. Every task belongs to an anchor or deliberately stands without one.
+Plan your week around up to four anchors. An anchor is a goal that matters to you this week. Write one sentence about why each anchor matters. You can link tasks to an anchor or plan them independently.
 
 SET
 On Monday Anchorit asks: what matters this week? Set up to four anchors and carry over what stayed open last week.
@@ -113,7 +115,8 @@ Englische Bildschirmfotos: wie unten, zusätzlich mit `-AppleLanguages "(en)" -A
 |---|---|
 | Support-URL | https://marcomeisen.github.io/anchor/support.html |
 | Datenschutz-URL | https://marcomeisen.github.io/anchor/datenschutz.html |
-| Copyright | `2026 [Vor- und Nachname]` |
+| Support-E-Mail | support@anchorit.me |
+| Copyright | `2026 PerspektivWechsel UG` |
 
 ## App-Datenschutz („Nutrition Label")
 
@@ -131,6 +134,8 @@ Englische Bildschirmfotos: wie unten, zusätzlich mit `-AppleLanguages "(en)" -A
 ```
 Anchorit braucht kein eigenes Konto. Wähle beim Start „Nur auf diesem Gerät“. Lege einen Wochenanker an und schreibe eine Aufgabe wie „Bericht #1 fr“ in die Erfassungszeile. Unter „Woche“ findest du den Rückblick. In „Einstellungen → Daten und Datenschutz“ kannst du JSON exportieren und Testdaten löschen.
 
+Für die Siri-Erfassung sage „Neue Aufgabe in Anchorit“ und diktiere anschließend „Bericht schreiben morgen“. Die Aufgabe erscheint am Folgetag in der Woche. „Aufgabe erfassen“ steht auch in der Kurzbefehle-App zur Verfügung.
+
 Für den optionalen Import lege in Apple Erinnerungen eine offene Test-Erinnerung an. Öffne in Anchorit „Woche → … → Aus Erinnerungen importieren“, erlaube den Zugriff, wähle die Testliste und tippe auf „Vorschau erstellen“. Nach einem Import kannst du die Erinnerung in Apple Erinnerungen ändern und über „Vorhandene Importe aktualisieren“ dieselbe Anchorit-Aufgabe aktualisieren. Die Arbeitsschritte funktionieren auch mit lokalem Speicher. Der optionale Geräteabgleich läuft über die private iCloud.
 ```
 
@@ -138,6 +143,8 @@ Für den optionalen Import lege in Apple Erinnerungen eine offene Test-Erinnerun
 
 ```
 Anchorit has no app account. Choose “Only on this device” at first launch. Set a weekly anchor, then type a task such as “Write report #1 fr” into the capture bar. Open the weekly review from Week. Settings → Data & Privacy provides JSON export and deletion of test data.
+
+For Siri capture, say “New task in Anchorit”, then dictate “Write report tomorrow”. The task appears on the following day in the week view. The action is also available in Shortcuts.
 
 For the optional import, create an open test reminder in Apple Reminders. In Anchorit, open Week → … → Import from Reminders, grant access, select the test list and choose “Create preview”. After importing, edit the source reminder in Apple Reminders and use “Update previously imported tasks” to update the same Anchorit task. These steps work with local storage. Optional device sync uses the user’s private iCloud database.
 ```
@@ -156,24 +163,14 @@ Pflichtgrößen (je 1 bis 10 Bilder, PNG oder JPEG, ohne Alphakanal):
 | iPad 13" | 2064 × 2752 | genügt für alle iPads |
 | Mac | 2880 × 1800 | 16:10, auch 1440 × 900 erlaubt |
 
-iPhone und iPad sind erzeugt (je 6 Bilder, JPEG ohne Alphakanal) und liegen unter
-[AppStore/Screenshots/](Screenshots/). Demodaten über `-AnchoritUITest -AnchoritDemoData`, siehe
-Skill `anchorit-build`.
-
-**Mac selbst aufnehmen** (das Fenster ließ sich hier nicht skalieren):
-
-1. Debug-Build mit Demodaten starten:
-   `open -n <Anchorit.app> --args -AnchoritUITest -AnchoritDemoData -AnchoritTab week`
-2. Fenster auf den **eingebauten** Retina-Bildschirm ziehen und auf 1440 × 900 Punkte bringen
-   (ergibt 2880 × 1800 Pixel).
-3. ⇧⌘5 → „Ausgewähltes Fenster aufnehmen“, in den Optionen „Schatten“ ausschalten
-   (oder ⇧⌘4, Leertaste, ⌥ beim Klicken halten).
-4. Bereiche: Raster, Nach Anker, Heute, Archiv; `-AnchoritTab review` zeigt den Rückblick.
+Die aktuellen Aufnahmen liegen unter [Screenshots/de](Screenshots/de/) und
+[Screenshots/en](Screenshots/en/). Der [Release-Ablauf](Release.md#bilder-für-beide-sprachen-erzeugen)
+zeigt, wie sich die Bilder mit Demodaten neu aufnehmen und prüfen lassen.
 
 Vorgeschlagene Reihenfolge und Bildunterschriften:
 
 1. **Heute** — „Was du heute tust, zahlt auf etwas ein.“
-2. **Woche nach Tag** — „Die ganze Woche auf einem Blatt.“
+2. **Woche nach Tag** — „Deine Woche mit allen Ankern im Blick.“
 3. **Woche nach Anker** — „Vier Anker. Jede Aufgabe hat ihren Platz.“
 4. **Setzen** — „Montag: Was zählt diese Woche?“
 5. **Rückblick** — „Sonntag: ehrlich sagen, was gehalten hat.“
@@ -181,14 +178,17 @@ Vorgeschlagene Reihenfolge und Bildunterschriften:
 
 ## Vor dem Einreichen
 
+Builds, Screenshots und App Store Connect werden über den [Release-Ablauf](Release.md) vorbereitet.
+
 VoiceOver und größere Schrift als Accessibility Nutrition Labels erst je Plattform angeben, wenn die Kernabläufe am Gerät geprüft sind.
 
-- [ ] CloudKit-Schema nach Production deployt ([CloudKit_Schema_Anleitung.md](../CloudKit_Schema_Anleitung.md))
-- [ ] Name, Anschrift und E-Mail in `LegalInfo` ([Anchor/LegalScreens.swift](../Anchor/LegalScreens.swift)) eingetragen — die App zeigt sie in Datenschutzerklärung und Hilfe
-- [ ] Platzhalter in `docs/datenschutz.html` und `docs/support.html` ausgefüllt (Name, Anschrift, E-Mail)
-- [ ] GitHub Pages aktiviert: Repo → Settings → Pages → Branch `main`, Ordner `/docs`
-- [ ] Beide URLs im Browser geprüft
-- [ ] `MARKETING_VERSION` 1.0, Build-Nummer 16 im Projekt, gegen die tatsächlich höchste in App Store Connect angenommene Nummer prüfen
-- [ ] Archiv für iOS **und** macOS hochgeladen (eine App, zwei Plattformen)
+- [x] Benötigte CloudKit-Felder in Production verifiziert ([CloudKit_Schema_Anleitung.md](../CloudKit_Schema_Anleitung.md))
+- [x] Name, Anschrift und E-Mail in `LegalInfo` ([Anchor/LegalScreens.swift](../Anchor/LegalScreens.swift)) eingetragen
+- [x] Kontaktangaben in `docs/datenschutz.html` und `docs/support.html` eingetragen
+- [x] GitHub Pages aktiviert: Branch `anchorit-pages`, Ordner `/docs`
+- [x] Beide Pflicht-URLs liefern die veröffentlichten Seiten. Support-URL und Copyright sind in den deutschen Entwürfen für iOS und macOS gespeichert. Die Datenschutz-URL ist unter App-Datenschutz hinterlegt.
+- [x] App Store Connect hat Version 1.0, Build 24, für iOS und macOS angenommen.
 - [ ] TestFlight-Build auf zwei Geräten: Anker auf einem anlegen, auf dem anderen sehen
-- [ ] App-Name in App Store Connect von „Daivento“ auf „Anchorit“ geändert
+- [x] App-Name in App Store Connect lautet „Anchorit“
+- [x] iOS und macOS sind in App Store Connect auf manuelle Veröffentlichung gestellt.
+- [x] Alle 32 Bildschirmfotos sind den iOS- und macOS-Entwürfen in Deutsch und Englisch (USA) zugeordnet.

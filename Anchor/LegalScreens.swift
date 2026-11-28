@@ -3,9 +3,9 @@ import SwiftUI
 /// Wer hinter Anchorit steht. **Eine** Stelle für Datenschutzerklärung, Hilfe und die
 /// öffentlichen Seiten unter `docs/` — vor dem Release ausfüllen.
 enum LegalInfo {
-    static let name = "[Vor- und Nachname]"
-    static let address = "[Straße Hausnummer, PLZ Ort, Land]"
-    static let email = "[Kontakt-E-Mail]"
+    static let name = "PerspektivWechsel UG"
+    static let address = "Am Mattengraben 16, 53913 Swisttal, Deutschland"
+    static let email = "support@anchorit.me"
     /// Stand der Datenschutzerklärung.
     static let policyDate = AnkerCalendar.date(year: 2026, month: 11, day: 24)
 

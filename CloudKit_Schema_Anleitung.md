@@ -1,8 +1,8 @@
 # CloudKit-Schema nach Production bringen
 
 Diese Anleitung ist für jede Modelländerung gedacht. Der aktuelle Anlass ist „Blatt"
-(2026-11-23) mit zwei Feldern an `CD_Goal`, die wiederkehrenden Aufgaben mit zwei Feldern an
-`CD_AnkerTask` und der Erhalt der Originalangaben beim Import aus Apple Erinnerungen.
+(2026-11-23), die wiederkehrenden Aufgaben, der Import aus Apple Erinnerungen und die beiden
+optionalen Felder für Tageszuordnung und Ankerreihenfolge vom 26. November 2026.
 
 **Warum das nötig ist:** Xcode-Builds (Debug) schreiben in die CloudKit-Umgebung **Development**.
 TestFlight- und App-Store-Builds (Release) schreiben in **Production**. In Development legt CloudKit
@@ -16,6 +16,8 @@ Bild „läuft in Xcode, tot in TestFlight".
 |---|---|---|---|
 | `CD_Goal` | `CD_why` | String | `Goal.why`: der Warum-Satz eines Ankers |
 | `CD_Goal` | `CD_verdictRaw` | String | `Goal.verdictRaw`: gehalten / teilweise / nicht |
+| `CD_Goal` | `CD_createdAt` | Datum/Uhrzeit | `Goal.createdAt`: Zeitpunkt der Anlage für die Reihenfolge beim Zusammenführen |
+| `CD_Day` | `CD_dayKey` | String | `Day.dayKey`: zeitzonenunabhängiger Kalendertag (`2026-11-23`) |
 | `CD_AnkerTask` | `CD_recurrenceRaw` | String | `AnkerTask.recurrenceRaw`: Wiederholregel (`daily`, `weekdays`, `weekly`, `biweekly`, `monthly`) |
 | `CD_AnkerTask` | `CD_recurrenceNextID` | String | `AnkerTask.recurrenceNextID`: UUID der Folgeinstanz (Core Data legt UUIDs in CloudKit als String ab) |
 | `CD_AnkerTask` | `CD_importedReminderData` | Binärdaten | `AnkerTask.importedReminderData`: Fälligkeit, Notizen und Link der Erinnerung |
@@ -72,7 +74,7 @@ APP="$(xcodebuild -project Anchor.xcodeproj -scheme Anchor -destination 'platfor
 1. [CloudKit Console](https://icloud.developer.apple.com) → **CloudKit Database** → Container
    `iCloud.com.marcomeisen.Anchor`.
 2. Oben die Umgebung **Development** wählen.
-3. **Schema → Record Types → `CD_Goal`**, danach **`CD_AnkerTask`**.
+3. **Schema → Record Types** öffnen und `CD_Goal`, `CD_Day` und `CD_AnkerTask` prüfen.
 4. Die Felder aus der Tabelle oben prüfen, einschließlich der für `CD_importedReminderData`
    generierten Felder für Binärdaten.
 
@@ -91,7 +93,7 @@ fehlte.
 ## Schritt 4: In Production prüfen
 
 1. Umgebung auf **Production** umschalten.
-2. **Schema → Record Types → `CD_Goal`** und **`CD_AnkerTask`** öffnen und die Felder aus der Tabelle prüfen.
+2. **Schema → Record Types** öffnen und die Felder aus der Tabelle bei `CD_Goal`, `CD_Day` und `CD_AnkerTask` prüfen.
 3. Erst danach den TestFlight-Build hochladen bzw. freigeben.
 
 ## Reihenfolge, die nicht vertauscht werden darf
@@ -115,6 +117,7 @@ nichts verloren, aber bis dahin sind die Geräte nicht abgeglichen.
 | `errSecInternalComponent` beim Bauen | Der Schlüsselbund ist gesperrt bzw. Xcode darf den Signaturschlüssel nicht lesen, siehe Voraussetzungen. |
 | TestFlight synct nicht, Xcode-Build schon | Schema nicht deployt, oder du vergleichst einen Debug-Build (Development) mit einem TestFlight-Build (Production). Diese beiden sehen sich **nie**. |
 | Felder in Development da, in Production nicht | Schritt 3 wurde nicht bestätigt, oder es wurde in der falschen Umgebung geschaut. |
+| Export meldet `CKError 2` mit `CKError 22` (`Atomic failure`) | Code 22 kennzeichnet weitere Datensätze im abgelehnten Batch. Den auslösenden Teilfehler im Geräteprotokoll unter `CoreData+CloudKit` suchen. Bei `Cannot create or modify field … in production schema` den dort genannten Record-Typ und das Feld in Production prüfen. |
 
 Diagnose im TestFlight-Build: **Console.app** → Gerät wählen → nach Subsystem
 `com.marcomeisen.Anchor`, Kategorie `CloudSync` filtern. Fehler stehen dort aufgelöst mit
@@ -126,9 +129,11 @@ CloudKit-Code und Teilfehlern.
 - [ ] Debug-Build mit `-AnchoritInitializeCloudKitSchema` gestartet, `CloudKit schema initialized.` gesehen
 - [ ] Argument wieder abgehakt
 - [ ] Development: `CD_Goal.CD_why` und `CD_Goal.CD_verdictRaw` vorhanden (String)
+- [ ] Development: `CD_Goal.CD_createdAt` (Datum/Uhrzeit) und `CD_Day.CD_dayKey` (String) vorhanden
 - [ ] Development: `CD_AnkerTask.CD_recurrenceRaw` und `CD_AnkerTask.CD_recurrenceNextID` vorhanden (String)
 - [ ] Development: Binärdaten für `CD_AnkerTask.CD_importedReminderData` vorhanden
 - [ ] Deploy-Übersicht mit der Tabelle abgeglichen und deployt
 - [ ] Production: alle Schemaänderungen vorhanden
 - [ ] Erst jetzt den TestFlight-Build freigegeben
 - [ ] Auf zwei Geräten mit dem TestFlight-Build: Warum-Satz auf einem setzen, auf dem anderen nach dem nächsten Abgleich sehen
+- [ ] Auf beiden Geräten in „Sync prüfen“ die Umgebung Production prüfen. Einen neuen Anker und eine Aufgabe an einem bisher leeren Tag anlegen und den Empfang auf dem zweiten Gerät prüfen. Dort die Aufgabe abhaken und den Rückweg prüfen.

@@ -354,6 +354,19 @@ enum TaskActions {
         guard !input.isEmpty else { return nil }
 
         let target = CaptureSyntax.resolve(input, weekStart: weekStart, fallbackDate: fallbackDate)
+        return create(title: input.title, target: target, weeks: weeks, modelContext: modelContext)
+    }
+
+    @discardableResult
+    static func create(
+        title: String,
+        target: CaptureTarget,
+        weeks: [Week],
+        save: Bool = true,
+        modelContext: ModelContext
+    ) -> AnkerTask? {
+        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+
         let week = ensureWeek(containing: target.date, weeks: weeks, modelContext: modelContext)
         let day = ensureDay(containing: target.date, in: week)
         // Ueber `GoalOrdering`, nicht ueber `week.goalList`: die Beziehung kommt nach einem
@@ -366,10 +379,11 @@ enum TaskActions {
         }
 
         return create(
-            title: input.title,
+            title: title,
             priority: target.priority,
             on: day,
             linkedGoal: goal,
+            save: save,
             modelContext: modelContext
         )
     }

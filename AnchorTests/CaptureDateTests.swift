@@ -283,6 +283,29 @@ final class CaptureDateTests: XCTestCase {
         XCTAssertTrue(CaptureSyntax.syntaxHelp.contains("morgen"), CaptureSyntax.syntaxHelp)
     }
 
+    func testBackgroundCaptureWritesOnlyOnExplicitSave() throws {
+        let container = try makeContainer()
+        let writer = ModelContext(container)
+        writer.autosaveEnabled = false
+        let reader = container.mainContext
+        let sunday = day(2026, 11, 29)
+        let input = CaptureSyntax.parse("Zahnarzt anrufen morgen", language: de, now: sunday)
+        let monday = AnkerCalendar.weekInterval(containing: sunday).monday
+        let target = CaptureSyntax.resolve(input, weekStart: monday, fallbackDate: sunday, now: sunday)
+
+        _ = try XCTUnwrap(TaskActions.create(title: input.title, target: target, weeks: [], save: false, modelContext: writer))
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<Week>()), 0)
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<Day>()), 0)
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<AnkerTask>()), 0)
+
+        XCTAssertTrue(writer.saveChanges())
+        let saved = try XCTUnwrap(reader.fetch(FetchDescriptor<AnkerTask>()).first)
+        XCTAssertEqual(saved.title, "Zahnarzt anrufen")
+        XCTAssertNil(saved.linkedGoal)
+        XCTAssertEqual(saved.day?.dayKey, "2026-11-30")
+        XCTAssertEqual(saved.day?.week?.isoWeek, 49)
+    }
+
     // MARK: - Noch offen aus dieser Woche
 
     func testOverdueTasksAreOpenTasksOfEarlierDaysThisWeek() throws {

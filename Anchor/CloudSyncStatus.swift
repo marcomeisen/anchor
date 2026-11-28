@@ -889,7 +889,8 @@ enum CloudSyncErrorFormatter {
                 parts.append(hint)
             }
 
-            if depth < 2, let partial = ckError.partialErrorsByItemID?.values.first {
+            if depth < 2, let errors = ckError.partialErrorsByItemID,
+               let partial = preferredError(in: errors.values) {
                 parts.append(String(localized: "Teilfehler: \(describe(partial, depth: depth + 1))"))
             }
         } else if nsError.domain == NSCocoaErrorDomain, let name = coreDataCloudKitName(for: nsError.code) {
@@ -915,11 +916,19 @@ enum CloudSyncErrorFormatter {
 
         if depth < 2,
            let encountered = nsError.userInfo["encounteredErrors"] as? [Error],
-           let first = encountered.first {
+           let first = preferredError(in: encountered) {
             parts.append(String(localized: "Enthaltener Fehler: \(describe(first, depth: depth + 1))"))
         }
 
         return parts.joined(separator: " · ")
+    }
+
+    private static func preferredError(in errors: some Collection<Error>) -> Error? {
+        // CloudKit versieht die übrigen Datensätze eines abgelehnten atomaren Batches mit Code 22.
+        errors.first { error in
+            let nsError = error as NSError
+            return nsError.domain != CKErrorDomain || nsError.code != CKError.Code.batchRequestFailed.rawValue
+        } ?? errors.first
     }
 
     private static func coreDataCloudKitName(for code: Int) -> String? {

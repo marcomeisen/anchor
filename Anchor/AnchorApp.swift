@@ -356,9 +356,25 @@ struct AnchorApp: App {
     private var store: AnkerStore { holder.store }
     private var sharedModelContainer: ModelContainer { store.container }
 
+#if os(macOS)
+#if DEBUG
+    private var storeScreenshotPath: String? {
+        guard UITestMode.isActive else { return nil }
+        return ProcessInfo.processInfo.environment["ANCHORIT_STORE_SCREENSHOT_PATH"]
+    }
+#endif
+#endif
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+#if os(macOS) && DEBUG
+                .background {
+                    if let storeScreenshotPath {
+                        StoreScreenshotWriter(path: storeScreenshotPath)
+                    }
+                }
+#endif
                 .ankerAppStorage()
                 .onAppear {
                     if !CloudSyncPreference.activeAtLaunch {

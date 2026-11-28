@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-28
+
+- **Store und Support:** Die Texte stellen Anker als Wochenziele vor und verwenden den Begriff auch im Untertitel.
+
+- **App-Store-Build 24:** App Store Connect hat Anchorit 1.0 für iOS und macOS angenommen. Die benötigten CloudKit-Felder sind in Production verfügbar.
+
+- **Store-Entwürfe:** Die 32 Bildschirmfotos sind für iPhone, iPad und Mac in beiden Sprachen hinterlegt. Die englische Store-Lokalisierung (USA) heißt „Anchorit Weekly Planner“.
+
+- **App-Store-Release:** Skripte prüfen Release-Builds, erzeugen Store-Bildschirmfotos und bereiten TestFlight, App Store Connect und die manuelle Veröffentlichung vor. Die Support-Adresse in der App und auf den Begleitseiten lautet `support@anchorit.me`.
+
+- **Aufgaben mit Siri erfassen:** „Neue Aufgabe in Anchorit“ fragt nach dem Titel und trägt die Aufgabe für heute oder das mitgesprochene Datum ein. Die Aktion ist auf Deutsch und Englisch auch in Kurzbefehle verfügbar.
+
+## 2026-11-27
+
+- **iCloud-Exportdiagnose:** Bei einem abgelehnten CloudKit-Batch zeigt Anchorit einen konkreten Teilfehler vor der Sammelmeldung „Atomic failure“ an. Die Anleitung zur Schema-Freigabe enthält jetzt auch die neuen Felder für Kalendertag und Ankerreihenfolge.
+
 ## 2026-11-26
 
 - **Das Mac-Fenster erscheint bei jedem Start.** Die App startete zeitweise ohne Fenster, nur mit Menüleiste — unter XCUITest bei jedem Lauf, sodass vier UI-Tests das Onboarding nicht fanden. Das Hauptfenster wird jetzt beim Start immer gezeigt; die Mac-UI-Suite ist wieder 9 von 9 grün.
