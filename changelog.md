@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+- **Mac-Kopfleiste gemäß Designentwurf:** Heute, Woche und Archiv sind einzelne Tabs mit Kalender-/Archiv-Icons; nur der aktive Bereich erhält eine Fläche. Rückblick und Suche sind durch feine Trenner gruppiert. Die Wochenansicht liegt mit Kopf und Erfassung auf einem gemeinsamen weißen Blatt. Die kompaktere Umschaltung „Raster / Nach Anker“ hat eigene Icons. Der Sync-Status steht bei geöffneter Seitenleiste nur dort; bei geschlossener Leiste bleibt er im Kopf erreichbar.
 - **Modernere Oberfläche auf iOS und macOS:** Leichtere, je Plattform abgestufte Systemschrift, feinere Checkboxen und kompaktere Bedienelemente geben Aufgaben und Ankern eine klarere Hierarchie. Die Farbwelt und die manuelle Bewertung der Wochenziele bleiben erhalten.
 - **Heute auf dem iPhone:** Die nummerierten Anker stehen in zwei Spalten, bei sehr großer Schrift untereinander. Heutige Aufgaben zeigen ihren Anker als lesbaren Kontext. Offene Aufgaben der Woche erscheinen zunächst als Vorschau; beim Auswählen wird immer der vollständige Bestand eingeblendet. Die Tabs haben Icons und eine neutrale Auswahlfläche.
 - **Wochenplanung:** Auf dem iPhone sind Wochenübersicht und ungeplante Aufgaben aufklappbar. Auf dem Mac sind Raster, Aufgabenchips und Werkzeugleiste ruhiger; Monatsgruppen, vollständige Zeiträume und eine verstellbare Seitenleiste erleichtern die Navigation. Ziehziele werden hervorgehoben, lange Texte berücksichtigen die verfügbare Breite.

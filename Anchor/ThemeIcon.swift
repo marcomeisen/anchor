@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// In Views steht die **Rolle**, nie der Dateiname — sonst wandert eine Glyphenentscheidung in
 /// 74 Aufrufstellen. Bewusst ein `struct` und kein `enum` mit Rohwerten: mehrere Rollen teilen
-/// sich zu Recht eine Glyphe (`today` und `appearanceLight` sind beide die Sonne), und ein
+/// sich zu Recht eine Glyphe (`grid` und `year` sind beide das Raster), und ein
 /// `enum` erlaubt keine doppelten Rohwerte.
 ///
 /// Die Dateinamen behalten die Schreibweise von Lucide, damit ein Versionswechsel ein `diff`
@@ -25,9 +25,12 @@ struct AnkerIcon: Sendable, Hashable {
 
     // MARK: - Navigation
 
-    static let today = AnkerIcon("lucide-sun")
-    static let week = AnkerIcon("lucide-calendar")
+    static let today = AnkerIcon("lucide-calendar")
+    static let week = AnkerIcon("lucide-calendar-days")
     static let year = AnkerIcon("lucide-layout-grid")
+    static let grid = AnkerIcon("lucide-layout-grid")
+    static let list = AnkerIcon("lucide-list")
+    static let review = AnkerIcon("lucide-chart-no-axes-column")
     static let more = AnkerIcon("lucide-ellipsis")
     static let chevronLeft = AnkerIcon("lucide-chevron-left")
     static let chevronRight = AnkerIcon("lucide-chevron-right")
@@ -93,7 +96,7 @@ struct AnkerIcon: Sendable, Hashable {
 
     /// Fuer die Designsystem-Galerie und den Test, der prueft, dass jedes Asset existiert.
     static let all: [AnkerIcon] = [
-        today, week, year, more, chevronLeft, chevronRight,
+        today, week, year, grid, list, review, more, chevronLeft, chevronRight,
         add, goal, check, checkCircle, checkCircleLarge, open,
         delete, edit, duplicate, move, undo, priority, clear,
         nextMonth, previousMonth, pickDate, tomorrow, time,

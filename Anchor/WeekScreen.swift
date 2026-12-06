@@ -60,6 +60,15 @@ struct WeekScreen: View {
 #endif
     }
 
+    /// Im Mac-Entwurf liegen Kopf, Wochenraster und Erfassung auf einem gemeinsamen Blatt.
+    private var canvasColor: Color {
+#if os(macOS)
+        AnkerColor.card
+#else
+        AnkerColor.ground
+#endif
+    }
+
     var body: some View {
         let sheet = WeekSheet(monday: weekStart, weeks: weeks, inbox: inbox)
 
@@ -87,7 +96,7 @@ struct WeekScreen: View {
                 }
             }
         }
-        .background(AnkerColor.ground)
+        .background(canvasColor)
         // Die Auswahl gilt für die angezeigte Woche. In einer anderen legte „Hierher" die
         // Aufgabe still dorthin und löste ihren Anker.
         .onChange(of: weekStart) { _, _ in
@@ -116,7 +125,7 @@ struct WeekScreen: View {
             }
             .padding(.horizontal, AnkerSpacing.screenPadding)
             .padding(.vertical, AnkerSpacing.s3)
-            .background(AnkerColor.ground)
+            .background(canvasColor)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: undo.notice?.id)
         }
     }
@@ -181,9 +190,14 @@ struct WeekScreen: View {
                         (WeekLayout.byAnchor, String(localized: "Nach Anker")),
                     ],
                     selection: layout,
-                    accessibilityLabel: String(localized: "Darstellung der Woche")
+                    accessibilityLabel: String(localized: "Darstellung der Woche"),
+                    icons: isWide ? [.byDay: .grid, .byAnchor: .list] : [:]
                 )
+#if os(macOS)
+                .frame(width: 232)
+#else
                 .frame(maxWidth: isWide ? 260 : .infinity)
+#endif
                 HStack(spacing: AnkerSpacing.s2) {
                     if isWide || dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     if isWide && sheet.anchorLanes.count < 4 {

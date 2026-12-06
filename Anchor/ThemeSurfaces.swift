@@ -273,6 +273,7 @@ struct AnkerSegmented<Value: Hashable>: View {
     let options: [(value: Value, label: String)]
     @Binding var selection: Value
     var accessibilityLabel: String
+    var icons: [Value: AnkerIcon] = [:]
 
     var body: some View {
         HStack(spacing: AnkerSpacing.s0) {
@@ -281,20 +282,28 @@ struct AnkerSegmented<Value: Hashable>: View {
                 Button {
                     selection = option.value
                 } label: {
-                    Text(option.label)
-                        .ankerType(AnkerType.label)
-                        .foregroundStyle(isOn ? AnkerColor.ink : AnkerColor.inkSecond)
-                        .frame(maxWidth: .infinity, minHeight: segmentHeight)
-                        .padding(.horizontal, AnkerSpacing.s3)
-                        .background {
-                            if isOn {
-                                RoundedRectangle(cornerRadius: AnkerRadius.inlineButton, style: .continuous)
-                                    .fill(AnkerColor.card)
-                            }
+                    HStack(spacing: AnkerSpacing.s1h) {
+                        if let icon = icons[option.value] {
+                            Image(icon)
+                                .ankerIcon(AnkerIconSize.s)
+                                .accessibilityHidden(true)
                         }
-                        .contentShape(Rectangle())
+                        Text(option.label)
+                    }
+                    .ankerType(segmentLabelStyle(isSelected: isOn))
+                    .foregroundStyle(isOn ? AnkerColor.ink : AnkerColor.inkSecond)
+                    .frame(maxWidth: .infinity, minHeight: segmentHeight)
+                    .padding(.horizontal, segmentPadding)
+                    .background {
+                        if isOn {
+                            RoundedRectangle(cornerRadius: AnkerRadius.inlineButton, style: .continuous)
+                                .fill(AnkerColor.card)
+                        }
+                    }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(option.label)
                 .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
             }
         }
@@ -306,9 +315,25 @@ struct AnkerSegmented<Value: Hashable>: View {
 
     private var segmentHeight: CGFloat {
 #if os(macOS)
-        30
+        icons.isEmpty ? 30 : 26
 #else
         44
+#endif
+    }
+
+    private var segmentPadding: CGFloat {
+#if os(macOS)
+        icons.isEmpty ? AnkerSpacing.s3 : AnkerSpacing.s2
+#else
+        AnkerSpacing.s3
+#endif
+    }
+
+    private func segmentLabelStyle(isSelected: Bool) -> AnkerTextStyle {
+#if os(macOS)
+        icons.isEmpty ? AnkerType.label : (isSelected ? AnkerType.metaStrong : AnkerType.meta)
+#else
+        AnkerType.label
 #endif
     }
 }

@@ -605,11 +605,28 @@ enum CloudSyncDiagnostics {
     }
 }
 
-/// Ausfuehrliche Statuszeile — genutzt im Sidebar-Fuss auf Mac und iPad.
+/// Status und Zugang zu den Details im Sidebar-Fuß. Der Mac-Kopf braucht dadurch
+/// bei geöffneter Seitenleiste keinen zweiten Sync-Indikator.
 struct CloudSyncStatusRow: View {
     @ObservedObject var status: CloudSyncStatusCenter
+    @State private var showsDetail = false
 
     var body: some View {
+        Button {
+            showsDetail = true
+        } label: {
+            statusContent
+        }
+        .buttonStyle(.plain)
+        .help(status.maintenanceSummary.map { String(localized: "\(status.tooltip)\n\nAutomatisch aufgeräumt: \($0)") } ?? status.tooltip)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("iCloud-Status: \(status.phase.title), \(status.detail). Antippen für Details.")
+        .sheet(isPresented: $showsDetail) {
+            CloudSyncStatusDetail(status: status)
+        }
+    }
+
+    private var statusContent: some View {
         HStack(spacing: AnkerSpacing.s2) {
             CloudSyncStatusIcon(phase: status.phase)
 
@@ -640,9 +657,7 @@ struct CloudSyncStatusRow: View {
         .padding(.vertical, AnkerSpacing.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .ankerCard(fill: AnkerColor.surface.opacity(0.72), elevated: false)
-        .help(status.maintenanceSummary.map { String(localized: "\(status.tooltip)\n\nAutomatisch aufgeräumt: \($0)") } ?? status.tooltip)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("iCloud: \(status.phase.title), \(status.detail)")
+        .contentShape(Rectangle())
     }
 }
 

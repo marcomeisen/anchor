@@ -254,7 +254,9 @@ struct AnkerRootView: View {
             NavigationStack(path: pushedPath) {
                 VStack(spacing: 0) {
                     windowHeader
+#if os(iOS)
                     AnkerRule(weight: .row)
+#endif
                     topLevel
                 }
                 .background(AnkerColor.ground)
@@ -289,7 +291,112 @@ struct AnkerRootView: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isSidebarVisible.toggle() }
     }
 
+    @ViewBuilder
     private var windowHeader: some View {
+#if os(macOS)
+        macWindowHeader
+#else
+        tabletWindowHeader
+#endif
+    }
+
+#if os(macOS)
+    /// Freie Bereichs-Tabs und eine gemeinsame weiße Fläche mit dem Wochenblatt.
+    /// Der ganze Kopf wird gemessen, damit auch Datum und Wochenschalter bei der
+    /// Mindestfensterbreite Platz behalten — nicht nur die rechte Aktionsgruppe.
+    private var macWindowHeader: some View {
+        ViewThatFits(in: .horizontal) {
+            macHeaderRow(compactNavigation: false, compactReview: false)
+            macHeaderRow(compactNavigation: false, compactReview: true)
+            macHeaderRow(compactNavigation: true, compactReview: true)
+
+            VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
+                if navigation.topLevel == .week {
+                    macWeekContext
+                }
+                macHeaderActions(compactNavigation: true, compactReview: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, AnkerSpacing.screenPadding)
+        // Bei verborgener Seitenleiste liegen die Ampelknöpfe über dem Fensterkopf.
+        .padding(.leading, isSidebarVisible ? 0 : AnkerSpacing.s6 + AnkerSpacing.s5)
+        .padding(.vertical, AnkerSpacing.s3)
+        .frame(minHeight: 60)
+        .background(AnkerColor.card)
+    }
+
+    private func macHeaderRow(compactNavigation: Bool, compactReview: Bool) -> some View {
+        HStack(spacing: AnkerSpacing.s2) {
+            if navigation.topLevel == .week {
+                macWeekContext
+            }
+            Spacer(minLength: AnkerSpacing.s2)
+            macHeaderActions(compactNavigation: compactNavigation, compactReview: compactReview)
+        }
+    }
+
+    private var macWeekContext: some View {
+        let interval = AnkerCalendar.weekInterval(containing: navigation.weekStart)
+        let isCurrent = AnkerCalendar.weekKey(containing: now) == AnkerCalendar.weekKey(containing: navigation.weekStart)
+        return HStack(spacing: AnkerSpacing.s3) {
+            VStack(alignment: .leading, spacing: AnkerSpacing.s0) {
+                Text(verbatim: AnkerDateFormat.calendarWeek(interval.isoWeek))
+                    .ankerType(AnkerType.title3)
+                    .foregroundStyle(AnkerColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: AnkerDateFormat.weekSpan(monday: interval.monday, sunday: interval.sunday))
+                    .ankerType(AnkerType.meta)
+                    .foregroundStyle(AnkerColor.inkSecond)
+            }
+            if !isSidebarVisible {
+                WeekStepper(
+                    onPrevious: { navigation.moveWeek(by: -1) },
+                    onNext: { navigation.moveWeek(by: 1) },
+                    onToday: { navigation.moveToToday(now: now); navigation.select(.week) },
+                    isCurrent: isCurrent
+                )
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func macHeaderActions(compactNavigation: Bool, compactReview: Bool) -> some View {
+        HStack(spacing: AnkerSpacing.s1) {
+            AnkerWindowNavigation(selection: topLevelSelection, compact: compactNavigation)
+
+            if navigation.topLevel == .week {
+                AnkerToolbarDivider()
+                AnkerToolbarButton(icon: .review, title: "Rückblick", compact: compactReview) {
+                    reviewTarget = navigation.weekStart
+                }
+            }
+
+            AnkerToolbarDivider()
+            // ⌘F trägt der Menübefehl „Gehe zu › Suchen“ (`AnkerCommands`).
+            AnkerToolbarButton(icon: .search, title: "Suchen", compact: true) {
+                showingSearch = true
+            }
+            if !isSidebarVisible {
+                // In der offenen Seitenleiste ist derselbe Status bereits sichtbar.
+                CloudSyncStatusBadge(status: cloudSyncStatus)
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            AnkerToolbarButton(
+                icon: .sidebar,
+                title: isSidebarVisible ? "Seitenleiste ausblenden" : "Seitenleiste einblenden",
+                compact: true
+            ) {
+                toggleSidebar()
+            }
+            .keyboardShortcut("s", modifiers: [.command, .control])
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+#else
+    /// Das iPad behält seine größeren Tippflächen und die bewährte Bereichswahl.
+    private var tabletWindowHeader: some View {
         let interval = AnkerCalendar.weekInterval(containing: navigation.weekStart)
         let isCurrent = AnkerCalendar.weekKey(containing: now) == AnkerCalendar.weekKey(containing: navigation.weekStart)
         return HStack(spacing: AnkerSpacing.s3) {
@@ -333,11 +440,6 @@ struct AnkerRootView: View {
             }
         }
         .padding(.horizontal, AnkerSpacing.screenPadding)
-#if os(macOS)
-        // Platz für die Ampelknöpfe, die bei verborgener Titelleiste über dem Kopf liegen —
-        // nur, wenn die Seitenleiste sie nicht schon trägt.
-        .padding(.leading, isSidebarVisible ? 0 : AnkerSpacing.s6 + AnkerSpacing.s5)
-#endif
         .padding(.vertical, AnkerSpacing.s2)
         .frame(minHeight: 60)
         .background(AnkerColor.ground)
@@ -376,6 +478,7 @@ struct AnkerRootView: View {
         }
         .fixedSize()
     }
+#endif
 
     // MARK: - Inhalt
 
