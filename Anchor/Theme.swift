@@ -135,6 +135,8 @@ enum AnkerBorder {
     static let focus: CGFloat = 2
     /// Das Kästchen einer offenen Aufgabe.
     static let heavy: CGFloat = 2
+    /// Bedienbare Kästchen bleiben kontrastreich, erhalten aber eine feinere Kontur.
+    static let checkStroke: CGFloat = 1.5
 }
 
 /// Radius nach Rolle, nicht nach Zahl.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06
+
+- **Modernere Oberfläche auf iOS und macOS:** Leichtere, je Plattform abgestufte Systemschrift, feinere Checkboxen und kompaktere Bedienelemente geben Aufgaben und Ankern eine klarere Hierarchie. Die Farbwelt und die manuelle Bewertung der Wochenziele bleiben erhalten.
+- **Heute auf dem iPhone:** Die nummerierten Anker stehen in zwei Spalten, bei sehr großer Schrift untereinander. Heutige Aufgaben zeigen ihren Anker als lesbaren Kontext. Offene Aufgaben der Woche erscheinen zunächst als Vorschau; beim Auswählen wird immer der vollständige Bestand eingeblendet. Die Tabs haben Icons und eine neutrale Auswahlfläche.
+- **Wochenplanung:** Auf dem iPhone sind Wochenübersicht und ungeplante Aufgaben aufklappbar. Auf dem Mac sind Raster, Aufgabenchips und Werkzeugleiste ruhiger; Monatsgruppen, vollständige Zeiträume und eine verstellbare Seitenleiste erleichtern die Navigation. Ziehziele werden hervorgehoben, lange Texte berücksichtigen die verfügbare Breite.
+- **Erfassung:** „Aufgabe hinzufügen …“ ersetzt lange Platzhalter. Nach Aktivierung helfen Menüs bei Anker und Tag; getippte Kürzel funktionieren weiter. Menüänderungen bewahren Titelwörter, Priorität und Wochenbezug. Regressionstests decken mehrdeutige Tageswörter, Archivwochen und Daten außerhalb der angezeigten Woche ab.
+- **Bedienung und Sprachen:** Mac-Aufgaben zeigen Aktionen auch beim Tastaturfokus. Neue Übergänge beachten reduzierte Bewegung, neue Beschriftungen sind auf Deutsch und Englisch vorhanden.
+
 ## 2026-11-28
 
 - **Store und Support:** Die Texte stellen Anker als Wochenziele vor und verwenden den Begriff auch im Untertitel.

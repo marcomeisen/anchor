@@ -91,15 +91,45 @@ struct BlattSectionLabel: View {
 
 // MARK: - Die vier Anker als Leiste
 
-/// Vier Zellen nebeneinander: Nummer, Kurztitel, Zähler, Punkte.
+/// Vier gut lesbare Anker: auf dem iPhone zwei Spalten, bei großer Schrift eine.
+/// Eine Fortschrittsangabe genügt; die Punkte bleiben in den Detailansichten.
 struct BlattAnchorStrip: View {
     let sheet: WeekSheet
     var onSelect: (Goal) -> Void
     var onAddAnchor: (() -> Void)?
 
+#if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+#endif
+
+    private var columns: [GridItem] {
+        let count: Int
+#if os(iOS)
+        if dynamicTypeSize.isAccessibilitySize {
+            count = 1
+        } else if horizontalSizeClass == .compact {
+            count = 2
+        } else {
+            count = min(4, max(1, sheet.anchorLanes.count + (onAddAnchor == nil ? 0 : 1)))
+        }
+#else
+        count = min(4, max(1, sheet.anchorLanes.count + (onAddAnchor == nil ? 0 : 1)))
+#endif
+        return Array(repeating: GridItem(.flexible(), spacing: AnkerSpacing.s3, alignment: .top), count: count)
+    }
+
+    private var titleLineLimit: Int? {
+#if os(iOS)
+        dynamicTypeSize.isAccessibilitySize ? nil : 2
+#else
+        2
+#endif
+    }
+
     var body: some View {
         let lanes = sheet.anchorLanes
-        HStack(spacing: AnkerBorder.hairline) {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: AnkerSpacing.s3) {
             ForEach(lanes) { lane in
                 if let goal = lane.goal {
                     Button { onSelect(goal) } label: { cell(lane) }
@@ -112,54 +142,44 @@ struct BlattAnchorStrip: View {
                 Button(action: onAddAnchor) {
                     VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
                         Text(verbatim: "\(lanes.count + 1)")
-                            .ankerType(AnkerType.bodyStrong)
+                            .ankerType(AnkerType.anchorNumber)
                             .foregroundStyle(AnkerColor.inkTertiary)
                         Text("Anker setzen")
-                            .ankerType(AnkerType.caption)
+                            .ankerType(AnkerType.label)
                             .foregroundStyle(AnkerColor.inkSecond)
-                        Spacer(minLength: 0)
                     }
-                    .padding(AnkerSpacing.s2 + 2)
-                    .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
-                    .background(AnkerColor.card)
+                    .padding(AnkerSpacing.s3)
+                    .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+                    .ankerCard(fill: AnkerColor.surface)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .background(AnkerColor.divider)
-        .clipShape(RoundedRectangle(cornerRadius: AnkerRadius.card, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: AnkerRadius.card, style: .continuous)
-                .strokeBorder(AnkerColor.divider, lineWidth: AnkerBorder.hairline)
-        )
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Deine Anker")
     }
 
     private func cell(_ lane: WeekSheet.Lane) -> some View {
         VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s2) {
                 Text(verbatim: lane.numberLabel)
-                    .ankerType(AnkerType.subheadline)
-                    .monospacedDigit()
-                Spacer(minLength: AnkerSpacing.s0)
-                Text(verbatim: "\(lane.doneCount)/\(lane.tasks.count)")
-                    .ankerType(AnkerType.microLabel)
-                    .monospacedDigit()
-                    .foregroundStyle(AnkerColor.inkSecond)
+                    .ankerType(AnkerType.anchorNumber)
+                Text(verbatim: lane.title)
+                    .ankerType(AnkerType.anchorTitle)
+                    .lineLimit(titleLineLimit)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(verbatim: lane.title)
-                .ankerType(AnkerType.caption)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
-            AnkerPips(done: lane.doneCount, total: lane.tasks.count, size: 8)
+            Text("\(lane.doneCount) von \(lane.tasks.count) erledigt")
+                .ankerType(AnkerType.meta)
+                .monospacedDigit()
+                .foregroundStyle(AnkerColor.inkSecond)
         }
         .foregroundStyle(AnkerColor.ink)
-        .padding(AnkerSpacing.s2 + 2)
-        .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
-        .background(AnkerColor.card)
+        .padding(AnkerSpacing.s3)
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        .ankerCard()
         .contentShape(Rectangle())
     }
 }
@@ -184,6 +204,7 @@ struct TaskChip: View {
 
     @State private var showingMove = false
     @State private var showingEditor = false
+    @State private var isHovering = false
 
     var body: some View {
         chip
@@ -209,23 +230,22 @@ struct TaskChip: View {
     private var chipMarks: some View {
         if showsCheckbox {
             Button(action: toggle) {
-                TaskCheckmark(isDone: task.isDone, size: 14)
-                    .ankerTapTarget(14)
+                TaskCheckmark(isDone: task.isDone, size: 16)
+                    .ankerTapTarget(16)
             }
             .buttonStyle(.plain)
         }
         if let number {
             Text(verbatim: number)
-                .ankerType(AnkerType.caption)
-                .fontWeight(.heavy)
+                .ankerType(AnkerType.numericSmall)
                 .monospacedDigit()
-                .foregroundStyle(task.isDone ? AnkerColor.inkTertiary : AnkerColor.accentInk)
+                .foregroundStyle(task.isDone ? AnkerColor.inkTertiary : AnkerColor.inkSecond)
         }
     }
 
     private func chipTitle(lines: Int) -> some View {
         Text(verbatim: task.title)
-            .ankerType(compact ? AnkerType.caption : AnkerType.meta)
+            .ankerType(AnkerType.taskChip)
             .foregroundStyle(task.isDone ? AnkerColor.inkTertiary : AnkerColor.ink)
             .strikethrough(task.isDone, color: AnkerColor.inkTertiary)
             .lineLimit(lines)
@@ -244,21 +264,21 @@ struct TaskChip: View {
     @ViewBuilder
     private var chipContent: some View {
         if compact {
-            // In schmalen Rasterspalten brach der Titel neben dem Kästchen mitten im Wort um
-            // („Launc|h-Deck"). Passt er nicht in eine Zeile, steht er unter dem Kästchen und
-            // bekommt die volle Chipbreite.
+            // In schmalen Spalten bekommt ein längerer Titel die volle Breite, statt
+            // zwischen Kästchen und Rand bis auf einzelne Buchstaben zusammengedrückt zu werden.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: AnkerSpacing.s1 + 2) {
+                HStack(spacing: AnkerSpacing.s2) {
                     chipMarks
                     chipTitle(lines: 1).fixedSize()
                     recurrenceMark
                 }
                 VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
-                    HStack(spacing: AnkerSpacing.s1 + 2) {
+                    HStack(spacing: AnkerSpacing.s2) {
                         chipMarks
                         recurrenceMark
                     }
                     chipTitle(lines: 3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         } else {
@@ -272,11 +292,11 @@ struct TaskChip: View {
 
     private var chip: some View {
         chipContent
-        .padding(.horizontal, AnkerSpacing.s2 - 1)
-        .padding(.vertical, compact ? 4 : 5)
+        .padding(.horizontal, AnkerSpacing.s2)
+        .padding(.vertical, AnkerSpacing.s1h)
         .frame(maxWidth: compact ? .infinity : nil, alignment: .leading)
         .background(
-            isPicked ? AnkerColor.accentTint : (task.isDone ? Color.clear : AnkerColor.surface),
+            chipFill,
             in: RoundedRectangle(cornerRadius: AnkerRadius.chip, style: .continuous)
         )
         .overlay {
@@ -294,6 +314,10 @@ struct TaskChip: View {
                 .background(AnkerColor.card, in: RoundedRectangle(cornerRadius: AnkerRadius.chip, style: .continuous))
         }
         .contextMenu { menu }
+#if os(macOS)
+        .onHover { isHovering = $0 }
+        .help(task.title)
+#endif
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
         .accessibilityIdentifier("taskChip")
@@ -312,6 +336,14 @@ struct TaskChip: View {
         .accessibilityActions {
             TaskRecurrenceAccessibilityActions(task: task, perform: setRecurrence)
         }
+    }
+
+    private var chipFill: Color {
+        if isPicked { return AnkerColor.accentTint }
+#if os(macOS)
+        if compact { return isHovering ? AnkerColor.surface : .clear }
+#endif
+        return task.isDone ? .clear : AnkerColor.surface
     }
 
     private var accessibilityText: String {

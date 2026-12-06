@@ -9,6 +9,7 @@ import UIKit
 /// einer neutralen Grotesk gesetzt, SF steht ihr am nächsten — und nur die Systemschrift
 /// wächst mit Dynamic Type mit, ohne dass eine Schriftdatei mitgeliefert werden muss.
 enum AnkerFontWeight: Int, CaseIterable, Sendable {
+    case regular = 400
     case medium = 500
     case semibold = 600
     case bold = 700
@@ -17,6 +18,7 @@ enum AnkerFontWeight: Int, CaseIterable, Sendable {
 
     var systemWeight: Font.Weight {
         switch self {
+        case .regular: .regular
         case .medium: .medium
         case .semibold: .semibold
         case .bold: .bold

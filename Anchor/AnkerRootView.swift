@@ -3,14 +3,15 @@ import SwiftUI
 
 /// Verteilt auf Onboarding, iPhone-Layout (Tabs unten) und Fensterlayout (Mac, iPad).
 ///
-/// „Blatt" hat **keine Sidebar** mehr: die Zeit steht im Kopf als ein Schrittschalter, der
-/// Bereich (Heute, Woche, Archiv) daneben. Und diese Ansicht legt **nichts** an — weder beim
+/// Die Seitenleiste trägt die Zeit, der Fensterkopf die Bereiche Heute, Woche und Archiv.
+/// Eingeklappt übernimmt ein Schrittschalter die Wochennavigation. Diese Ansicht legt **nichts** an — weder beim
 /// Start noch beim Blättern. Wochen und Tage entstehen erst, wenn etwas geschrieben wird;
 /// vorher entstanden auf jedem neuen Gerät Duplikate, bevor der iCloud-Import ankam.
 struct AnkerRootView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.horizontalSizeClass) private var horizontalClass
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage("onboardingVersion") private var onboardingVersion = 0
@@ -206,12 +207,14 @@ struct AnkerRootView: View {
         VStack(spacing: 0) {
             AnkerPhoneHeader(showsBack: showsBack) {
                 AnkerHeaderButton(icon: .search, label: "Suchen") { showingSearch = true }
-                CloudSyncStatusBadge(status: cloudSyncStatus)
-                    .frame(width: 44, height: 44)
+                if cloudSyncStatus.phase == .syncing || cloudSyncStatus.phase == .issue || cloudSyncStatus.isShowingManualSync {
+                    CloudSyncStatusBadge(status: cloudSyncStatus)
+                        .frame(width: 44, height: 44)
+                }
                 AnkerHeaderButton(icon: .settings, label: "Einstellungen öffnen") { showingSettings = true }
             }
-            // Nur bei einem Problem. „Nur auf diesem Gerät" ist eine bewusste Wahl — das Symbol
-            // daneben zeigt sie, ein Dauerbanner wäre Gängelei.
+            // Der normale Speicherzustand steht in den Einstellungen; nur laufende Arbeit
+            // und Probleme beanspruchen Platz in der Kopfzeile.
             if cloudSyncStatus.isShowingManualSync || cloudSyncStatus.phase == .issue {
                 CloudSyncStatusRow(status: cloudSyncStatus)
                     .padding(.horizontal, AnkerSpacing.screenPadding)
@@ -241,10 +244,9 @@ struct AnkerRootView: View {
                 onToday: {
                     navigation.moveToToday(now: now)
                     navigation.select(.week)
-                },
-                onArchive: { navigation.select(.archive) }
+                }
             )
-            .navigationSplitViewColumnWidth(min: 250, ideal: 270, max: 340)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 320)
 #if os(macOS)
             .toolbar(removing: .sidebarToggle)
 #endif
@@ -252,7 +254,7 @@ struct AnkerRootView: View {
             NavigationStack(path: pushedPath) {
                 VStack(spacing: 0) {
                     windowHeader
-                    AnkerRule()
+                    AnkerRule(weight: .row)
                     topLevel
                 }
                 .background(AnkerColor.ground)
@@ -284,13 +286,13 @@ struct AnkerRootView: View {
     }
 
     private func toggleSidebar() {
-        withAnimation(.easeOut(duration: 0.2)) { isSidebarVisible.toggle() }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isSidebarVisible.toggle() }
     }
 
     private var windowHeader: some View {
         let interval = AnkerCalendar.weekInterval(containing: navigation.weekStart)
         let isCurrent = AnkerCalendar.weekKey(containing: now) == AnkerCalendar.weekKey(containing: navigation.weekStart)
-        return HStack(spacing: AnkerSpacing.s4) {
+        return HStack(spacing: AnkerSpacing.s3) {
             BlattIconButton(icon: .sidebar, label: isSidebarVisible ? "Seitenleiste ausblenden" : "Seitenleiste einblenden") {
                 toggleSidebar()
             }
@@ -299,22 +301,22 @@ struct AnkerRootView: View {
             if navigation.topLevel == .week {
                 HStack(spacing: AnkerSpacing.s3) {
                     if !isSidebarVisible {
-                    WeekStepper(
-                        onPrevious: { navigation.moveWeek(by: -1) },
-                        onNext: { navigation.moveWeek(by: 1) },
-                        onToday: { navigation.moveToToday(now: now); navigation.select(.week) },
-                        isCurrent: isCurrent
-                    )
+                        WeekStepper(
+                            onPrevious: { navigation.moveWeek(by: -1) },
+                            onNext: { navigation.moveWeek(by: 1) },
+                            onToday: { navigation.moveToToday(now: now); navigation.select(.week) },
+                            isCurrent: isCurrent
+                        )
                     }
-                    VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: AnkerSpacing.s0) {
                         Text(verbatim: AnkerDateFormat.calendarWeek(interval.isoWeek))
-                            .ankerType(AnkerType.headline)
+                            .ankerType(AnkerType.title3)
                             .foregroundStyle(AnkerColor.ink)
                         Text(verbatim: AnkerDateFormat.weekSpan(monday: interval.monday, sunday: interval.sunday))
                             .ankerType(AnkerType.meta)
                             .foregroundStyle(AnkerColor.inkSecond)
                             .lineLimit(1)
-                            .fixedSize()
+                            .minimumScaleFactor(0.85)
                     }
                 }
             }
@@ -325,8 +327,8 @@ struct AnkerRootView: View {
             // mit offener Leiste): schmalere Bereichswahl, „Rückblick" als Symbol. Nie breiter
             // als der Platz — sonst rutscht der Kopf unter die Seitenleiste.
             ViewThatFits(in: .horizontal) {
-                headerActions(segmentWidth: 280, compactReview: false)
-                headerActions(segmentWidth: 220, compactReview: true)
+                headerActions(segmentWidth: 260, compactReview: false)
+                headerActions(segmentWidth: 210, compactReview: true)
                 headerActions(segmentWidth: 180, compactReview: true)
             }
         }
@@ -336,12 +338,13 @@ struct AnkerRootView: View {
         // nur, wenn die Seitenleiste sie nicht schon trägt.
         .padding(.leading, isSidebarVisible ? 0 : AnkerSpacing.s6 + AnkerSpacing.s5)
 #endif
-        .frame(minHeight: 64)
+        .padding(.vertical, AnkerSpacing.s2)
+        .frame(minHeight: 60)
         .background(AnkerColor.ground)
     }
 
     private func headerActions(segmentWidth: CGFloat, compactReview: Bool) -> some View {
-        HStack(spacing: AnkerSpacing.s3) {
+        HStack(spacing: AnkerSpacing.s2) {
             AnkerSegmented(
                 options: [
                     (AppDestination.today, String(localized: "Heute")),
@@ -358,7 +361,7 @@ struct AnkerRootView: View {
                     BlattIconButton(icon: .checkCircle, label: "Rückblick") { reviewTarget = navigation.weekStart }
                 } else {
                     Button("Rückblick") { reviewTarget = navigation.weekStart }
-                        .buttonStyle(AnkerButtonStyle.secondary)
+                        .buttonStyle(AnkerButtonStyle.quiet)
                         .fixedSize()
                 }
             }

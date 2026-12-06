@@ -17,6 +17,7 @@ struct WeekScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.horizontalSizeClass) private var horizontalClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Week.monday) private var weeks: [Week]
     @Query(filter: #Predicate<AnkerTask> { $0.day == nil && $0.linkedGoal == nil }, sort: \AnkerTask.order)
     private var inbox: [AnkerTask]
@@ -28,6 +29,8 @@ struct WeekScreen: View {
     /// sich auf, statt auf ein gelöschtes Modell zu zeigen.
     @State private var placingID: UUID?
     @State private var showingRemindersImport = false
+    @State private var isOverviewExpanded = false
+    @State private var isUnplannedExpanded = false
 
     let weekStart: Date
     var now: Date = Date()
@@ -87,7 +90,14 @@ struct WeekScreen: View {
         .background(AnkerColor.ground)
         // Die Auswahl gilt für die angezeigte Woche. In einer anderen legte „Hierher" die
         // Aufgabe still dorthin und löste ihren Anker.
-        .onChange(of: weekStart) { _, _ in placingID = nil }
+        .onChange(of: weekStart) { _, _ in
+            placingID = nil
+            isUnplannedExpanded = false
+        }
+        .onChange(of: placingID) { _, selected in
+            // „Tag wählen“ aus der Ankeransicht muss auch den zugehörigen Vorrat öffnen.
+            if selected != nil, placing?.day == nil { isUnplannedExpanded = true }
+        }
         .sheet(isPresented: $showingRemindersImport) {
             NavigationStack { RemindersImportSheet() }
 #if os(macOS)
@@ -100,15 +110,14 @@ struct WeekScreen: View {
                 CaptureBar(
                     week: sheet.week,
                     weekStart: sheet.monday,
-                    fallbackDate: sheet.dates.first { BlattDates.isToday($0, now: now) } ?? sheet.monday,
-                    placeholder: String(localized: "Was steht an?  ·  #1–#4 Anker, mo–so Tag")
+                    fallbackDate: sheet.dates.first { BlattDates.isToday($0, now: now) } ?? sheet.monday
                 )
                 .frame(maxWidth: 640)
             }
             .padding(.horizontal, AnkerSpacing.screenPadding)
             .padding(.vertical, AnkerSpacing.s3)
             .background(AnkerColor.ground)
-            .animation(.easeOut(duration: 0.2), value: undo.notice?.id)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: undo.notice?.id)
         }
     }
 
@@ -128,15 +137,38 @@ struct WeekScreen: View {
     // MARK: - Kopf
 
     private func header(_ sheet: WeekSheet) -> some View {
-        VStack(alignment: .leading, spacing: AnkerSpacing.s3) {
+        VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
             if showsNavigation {
-                HStack(alignment: .bottom) {
-                    BlattHeading(
-                        eyebrow: AnkerDateFormat.weekSpan(monday: sheet.monday, sunday: sheet.sunday),
-                        title: AnkerDateFormat.calendarWeek(sheet.isoWeek)
-                    )
-                    WeekStepper(onPrevious: onPreviousWeek, onNext: onNextWeek, onToday: onToday,
-                                isCurrent: sheet.dates.contains { BlattDates.isToday($0, now: now) })
+                let headingLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: AnkerSpacing.s2))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: AnkerSpacing.s2))
+                headingLayout {
+                    VStack(alignment: .leading, spacing: AnkerSpacing.s0) {
+                        Text(verbatim: AnkerDateFormat.calendarWeek(sheet.isoWeek))
+                            .ankerType(AnkerType.title2)
+                            .foregroundStyle(AnkerColor.ink)
+                        Text(verbatim: AnkerDateFormat.weekSpan(monday: sheet.monday, sunday: sheet.sunday))
+                            .ankerType(AnkerType.meta)
+                            .foregroundStyle(AnkerColor.inkSecond)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: AnkerSpacing.s1) {
+                        WeekStepper(onPrevious: onPreviousWeek, onNext: onNextWeek, onToday: onToday,
+                                    isCurrent: sheet.dates.contains { BlattDates.isToday($0, now: now) })
+                        if sheet.week != nil {
+                            Button(action: onReview) {
+                                Image(.checkCircle)
+                                    .ankerIcon(AnkerIconSize.m)
+                                    .foregroundStyle(AnkerColor.inkSecond)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(sheet.week?.isReviewed == true ? String(localized: "Rückblick ansehen") : String(localized: "Rückblick"))
+                            .help("Rückblick")
+                        }
+                    }
                 }
             }
             let controls = dynamicTypeSize.isAccessibilitySize
@@ -158,9 +190,14 @@ struct WeekScreen: View {
                         Button("Anker setzen", action: onStartWeek)
                             .buttonStyle(AnkerButtonStyle.secondary)
                     }
-                    if RemindersImportModel.isAvailable {
+                    if RemindersImportModel.isAvailable || (!isWide && sheet.anchorLanes.count < 4) {
                         Menu {
-                            Button("Aus Erinnerungen importieren") { showingRemindersImport = true }
+                            if !isWide && sheet.anchorLanes.count < 4 {
+                                Button("Anker setzen", action: onStartWeek)
+                            }
+                            if RemindersImportModel.isAvailable {
+                                Button("Aus Erinnerungen importieren") { showingRemindersImport = true }
+                            }
                         } label: {
                             Image(.more)
                                 .ankerIcon(AnkerIconSize.m)
@@ -173,21 +210,6 @@ struct WeekScreen: View {
                         .fixedSize()
                         .accessibilityLabel("Wochenaktionen")
                         .help("Wochenaktionen")
-                    }
-                }
-            }
-            if !isWide {
-                // Auf dem iPhone gibt es keinen Fensterkopf: Setzen und Rückblick der angezeigten
-                // Woche stehen deshalb hier — für jede Woche, nicht nur sonntags auf Heute.
-                HStack(spacing: AnkerSpacing.s2) {
-                    if sheet.anchorLanes.count < 4 && !sheet.anchorLanes.isEmpty {
-                        Button("Anker setzen", action: onStartWeek)
-                            .buttonStyle(AnkerButtonStyle.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    if sheet.week != nil {
-                        Button(sheet.week?.isReviewed == true ? String(localized: "Rückblick ansehen") : String(localized: "Rückblick"), action: onReview)
-                            .buttonStyle(AnkerButtonStyle.secondary)
                     }
                 }
             }
@@ -204,7 +226,32 @@ struct WeekScreen: View {
             }
             .buttonStyle(.plain)
         } else {
-            WeekOverviewGrid(sheet: sheet, now: now)
+            VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                        isOverviewExpanded.toggle()
+                    }
+                } label: {
+                    HStack(spacing: AnkerSpacing.s2) {
+                        Text("Wochenübersicht")
+                            .ankerType(AnkerType.label)
+                        Spacer(minLength: AnkerSpacing.s2)
+                        Image(.chevronRight)
+                            .ankerIcon(AnkerIconSize.xs)
+                            .rotationEffect(.degrees(isOverviewExpanded ? 90 : 0))
+                    }
+                    .foregroundStyle(AnkerColor.inkSecond)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(isOverviewExpanded ? String(localized: "Ausgeklappt") : String(localized: "Eingeklappt"))
+                .accessibilityIdentifier("week.overview.toggle")
+
+                if isOverviewExpanded {
+                    WeekOverviewGrid(sheet: sheet, now: now)
+                }
+            }
         }
 
         let unplanned = sheet.unplanned
@@ -231,33 +278,64 @@ struct WeekScreen: View {
         }
         if !unplanned.isEmpty || (placing != nil && placing?.day == nil) {
             VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
-                Text(verbatim: placing.flatMap { $0.day == nil ? String(localized: "Jetzt einen Tag wählen: \($0.title)") : nil } ?? String(localized: "Noch ohne Tag · antippen, dann Tag wählen"))
-                    .ankerType(AnkerType.caption)
-                    .foregroundStyle(AnkerColor.inkSecond)
-                FlowLayout(spacing: AnkerSpacing.s1 + 2) {
-                    ForEach(unplanned) { task in
-                        let isOn = placingID == task.id
-                        Button {
-                            placingID = isOn ? nil : task.id
-                        } label: {
-                            HStack(spacing: AnkerSpacing.s1h) {
-                                Text(verbatim: sheet.anchorNumber(of: task).map(String.init) ?? "–")
-                                    .fontWeight(.heavy)
-                                    .monospacedDigit()
-                                Text(verbatim: task.title)
-                            }
-                            .ankerType(AnkerType.meta)
-                            .foregroundStyle(isOn ? AnkerColor.onAccent : AnkerColor.ink)
-                            .padding(.horizontal, AnkerSpacing.s3)
-                            .frame(minHeight: 36)
-                            .ankerControl(fill: isOn ? AnkerColor.accentFill : AnkerColor.card, stroke: isOn ? nil : AnkerColor.divider)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isOn ? .isSelected : [])
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                        isUnplannedExpanded.toggle()
+                        if !isUnplannedExpanded, placing?.day == nil { placingID = nil }
                     }
+                } label: {
+                    HStack(spacing: AnkerSpacing.s2) {
+                        Text("Noch ohne Tag")
+                        Text(verbatim: String(unplanned.count))
+                            .foregroundStyle(AnkerColor.inkSecond)
+                            .monospacedDigit()
+                        Spacer(minLength: AnkerSpacing.s2)
+                        Image(.chevronRight)
+                            .ankerIcon(AnkerIconSize.xs)
+                            .rotationEffect(.degrees(isUnplannedExpanded ? 90 : 0))
+                    }
+                    .ankerType(AnkerType.label)
+                    .foregroundStyle(AnkerColor.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(isUnplannedExpanded ? String(localized: "Ausgeklappt") : String(localized: "Eingeklappt"))
+                .accessibilityIdentifier("week.unplanned.toggle")
+
+                if isUnplannedExpanded {
+                    Text(verbatim: placing.flatMap { $0.day == nil ? String(localized: "Jetzt einen Tag wählen: \($0.title)") : nil } ?? String(localized: "Noch ohne Tag · antippen, dann Tag wählen"))
+                        .ankerType(AnkerType.caption)
+                        .foregroundStyle(AnkerColor.inkSecond)
+                    FlowLayout(spacing: AnkerSpacing.s1h) {
+                        ForEach(unplanned) { task in
+                            let isOn = placingID == task.id
+                            Button {
+                                placingID = isOn ? nil : task.id
+                            } label: {
+                                HStack(spacing: AnkerSpacing.s1h) {
+                                    Text(verbatim: sheet.anchorNumber(of: task).map(String.init) ?? "–")
+                                        .ankerType(AnkerType.metaStrong)
+                                        .monospacedDigit()
+                                    Text(verbatim: task.title)
+                                        .ankerType(AnkerType.meta)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .foregroundStyle(isOn ? AnkerColor.onAccent : AnkerColor.ink)
+                                .padding(.horizontal, AnkerSpacing.s3)
+                                .padding(.vertical, AnkerSpacing.s1)
+                                .frame(minHeight: 44)
+                                .ankerControl(fill: isOn ? AnkerColor.accentFill : AnkerColor.card, stroke: isOn ? nil : AnkerColor.divider)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(isOn ? .isSelected : [])
+                            .accessibilityHint("Antippen, dann einen Tag wählen")
+                        }
+                    }
+                    .padding(.bottom, AnkerSpacing.s2)
                 }
             }
-            .padding(AnkerSpacing.s3)
+            .padding(.horizontal, AnkerSpacing.s3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .ankerLooseArea()
         }
@@ -286,6 +364,7 @@ struct WeekScreen: View {
                         .foregroundStyle(AnkerColor.inkSecond)
                 }
                 .frame(width: 44, alignment: .leading)
+                .frame(minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -410,7 +489,7 @@ struct WeekStepper: View {
     var isCurrent: Bool
 
     var body: some View {
-        HStack(spacing: AnkerSpacing.s1 + 2) {
+        HStack(spacing: AnkerSpacing.s1h) {
             stepButton(.chevronLeft, label: "Vorherige Woche", action: onPrevious)
             if !isCurrent {
                 Button("Heute", action: onToday)
@@ -427,7 +506,7 @@ struct WeekStepper: View {
                 .ankerIcon(AnkerIconSize.s)
                 .foregroundStyle(AnkerColor.ink)
                 .frame(width: 40, height: 40)
-                .ankerControl()
+                .ankerControl(fill: AnkerColor.surface, stroke: nil)
 #if os(iOS)
                 // Die Kachel bleibt 40pt, die Tippfläche ist Apples Mindestmaß.
                 .frame(minWidth: 44, minHeight: 44)
@@ -447,7 +526,7 @@ struct WeekOverviewGrid: View {
     let now: Date
 
     var body: some View {
-        Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+        Grid(horizontalSpacing: AnkerSpacing.s1, verticalSpacing: AnkerSpacing.s1) {
             GridRow {
                 Color.clear.frame(width: 16, height: 1)
                 ForEach(Array(sheet.dates.enumerated()), id: \.offset) { index, date in
@@ -514,7 +593,7 @@ struct WeekOverviewGrid: View {
             .overlay {
                 if isToday {
                     RoundedRectangle(cornerRadius: AnkerRadius.cell, style: .continuous)
-                        .strokeBorder(AnkerColor.accentMark, lineWidth: 1.5)
+                        .strokeBorder(AnkerColor.accentMark, lineWidth: AnkerBorder.hairline)
                 }
             }
     }
@@ -532,6 +611,13 @@ struct WeekGrid: View {
     @ObservedObject var undo: TaskUndoCoordinator
     var onOpenAnchor: (Goal) -> Void
     var onOpenDay: (Date) -> Void
+
+    private struct DropTarget: Equatable {
+        let laneID: String
+        let date: Date?
+    }
+
+    @State private var targetedCell: DropTarget?
 
     private let looseColumn: CGFloat = 116
 
@@ -554,19 +640,20 @@ struct WeekGrid: View {
             ScrollView(available < minimum ? [.vertical, .horizontal] : .vertical) {
                 VStack(spacing: 0) {
                     headerRow(anchorColumn: anchorColumn)
-                    AnkerRule()
+                    AnkerRule(weight: .row)
                     ForEach(Array(sheet.lanes.enumerated()), id: \.element.id) { index, lane in
-                        if index > 0 { AnkerRule(weight: lane.isLoose ? .section : .row) }
+                        if index > 0 { AnkerRule(weight: .row) }
                         row(lane, anchorColumn: anchorColumn)
                     }
                 }
-                .ankerCard()
+                .ankerCard(elevated: false)
                 .frame(width: max(available, minimum))
                 .padding(.horizontal, AnkerSpacing.screenPadding)
                 .padding(.bottom, AnkerSpacing.s4)
                 .frame(minHeight: proxy.size.height, alignment: .top)
             }
         }
+        .onChange(of: sheet.monday) { _, _ in targetedCell = nil }
     }
 
     private func headerRow(anchorColumn: CGFloat) -> some View {
@@ -588,14 +675,13 @@ struct WeekGrid: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .ankerEdge(.leading, color: AnkerColor.cardDivider)
             }
             Text("Ohne Tag")
                 .ankerType(AnkerType.caption)
                 .foregroundStyle(AnkerColor.inkSecond)
                 .frame(width: looseColumn, height: 40)
                 .background(AnkerColor.surface)
-                .ankerEdge(.leading)
+                .ankerEdge(.leading, color: AnkerColor.cardDivider)
         }
     }
 
@@ -606,15 +692,15 @@ struct WeekGrid: View {
             ForEach(Array(sheet.dates.enumerated()), id: \.offset) { _, date in
                 cell(lane, date: date)
                     .background(BlattDates.isToday(date, now: now) ? AnkerColor.todayTint : Color.clear)
-                    .ankerEdge(.leading, color: AnkerColor.cardDivider)
+                    .ankerEdge(.leading, color: AnkerColor.cardDivider.opacity(0.55))
             }
             cell(lane, date: nil)
                 .frame(width: looseColumn)
                 .background(AnkerColor.surface)
-                .ankerEdge(.leading)
+                .ankerEdge(.leading, color: AnkerColor.cardDivider)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(minHeight: 104)
+        .frame(minHeight: 96)
         .background(lane.isLoose ? AnkerColor.surface.opacity(0.5) : Color.clear)
     }
 
@@ -625,26 +711,29 @@ struct WeekGrid: View {
             VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
                 HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s2) {
                     Text(verbatim: lane.numberLabel)
-                        .ankerType(AnkerType.anchorNumber)
+                        .ankerType(AnkerType.subheadline)
                         .foregroundStyle(lane.isLoose ? AnkerColor.inkTertiary : AnkerColor.ink)
                     Text(verbatim: lane.title)
                         .ankerType(AnkerType.bodyStrong)
                         .foregroundStyle(AnkerColor.ink)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let why = lane.why {
                     Text(verbatim: why)
                         .ankerType(AnkerType.caption)
                         .foregroundStyle(AnkerColor.inkSecond)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else if lane.isLoose {
                     Text("Muss sein, zählt nicht zur Woche.")
                         .ankerType(AnkerType.caption)
                         .foregroundStyle(AnkerColor.inkSecond)
                 }
-                Spacer(minLength: AnkerSpacing.s2)
                 if !lane.isLoose {
-                    AnkerPips(done: lane.doneCount, total: lane.tasks.count, size: 8)
+                    Text("\(lane.doneCount) von \(lane.tasks.count) erledigt")
+                        .ankerType(AnkerType.meta)
+                        .foregroundStyle(AnkerColor.inkSecond)
+                        .monospacedDigit()
+                        .padding(.top, AnkerSpacing.s1)
                 }
             }
             .padding(AnkerSpacing.s3)
@@ -656,17 +745,34 @@ struct WeekGrid: View {
     }
 
     private func cell(_ lane: WeekSheet.Lane, date: Date?) -> some View {
-        VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
+        let target = DropTarget(laneID: lane.id, date: date)
+        let isTargeted = targetedCell == target
+        return VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
             ForEach(sheet.tasks(in: lane, on: date)) { task in
                 TaskChip(task: task, compact: true, showsCheckbox: true, onUndoableAction: undo.present)
             }
             Spacer(minLength: 0)
         }
-        .padding(AnkerSpacing.s1)
+        .padding(.horizontal, AnkerSpacing.s1)
+        .padding(.vertical, AnkerSpacing.s2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(isTargeted ? AnkerColor.accentTint : Color.clear)
+        .overlay {
+            if isTargeted {
+                RoundedRectangle(cornerRadius: AnkerRadius.cell, style: .continuous)
+                    .strokeBorder(AnkerColor.accentMark, lineWidth: AnkerBorder.focus)
+            }
+        }
         .contentShape(Rectangle())
         .dropDestination(for: String.self) { items, _ -> Bool in
-            drop(items, on: date, goal: lane.goal)
+            targetedCell = nil
+            return drop(items, on: date, goal: lane.goal)
+        } isTargeted: { isTargeted in
+            if isTargeted {
+                targetedCell = target
+            } else if targetedCell == target {
+                targetedCell = nil
+            }
         }
     }
 
@@ -728,16 +834,28 @@ struct WeekColumns: View {
     @ObservedObject var undo: TaskUndoCoordinator
     var onOpenAnchor: (Goal) -> Void
 
+    @State private var targetedLaneID: String?
+
     var body: some View {
-        ScrollView {
-            HStack(alignment: .top, spacing: AnkerSpacing.s3) {
-                ForEach(sheet.lanes) { lane in
-                    column(lane)
+        GeometryReader { proxy in
+            let available = max(0, proxy.size.width - 2 * AnkerSpacing.screenPadding)
+            let count = max(1, sheet.lanes.count)
+            let gaps = CGFloat(count - 1) * AnkerSpacing.s3
+            let width = max(170, (available - gaps) / CGFloat(count))
+            let minimum = CGFloat(count) * width + gaps
+            ScrollView(available < minimum ? [.vertical, .horizontal] : .vertical) {
+                HStack(alignment: .top, spacing: AnkerSpacing.s3) {
+                    ForEach(sheet.lanes) { lane in
+                        column(lane)
+                            .frame(width: width)
+                    }
                 }
+                .padding(.horizontal, AnkerSpacing.screenPadding)
+                .padding(.bottom, AnkerSpacing.s4)
+                .frame(minHeight: proxy.size.height, alignment: .top)
             }
-            .padding(.horizontal, AnkerSpacing.screenPadding)
-            .padding(.bottom, AnkerSpacing.s4)
         }
+        .onChange(of: sheet.monday) { _, _ in targetedLaneID = nil }
     }
 
     @ViewBuilder
@@ -779,9 +897,6 @@ struct WeekColumns: View {
                             .ankerType(AnkerType.caption)
                             .foregroundStyle(AnkerColor.inkSecond)
                     }
-                    if !lane.isLoose {
-                        AnkerProgressBar(progress: lane.tasks.isEmpty ? 0 : Double(lane.doneCount) / Double(lane.tasks.count))
-                    }
                 }
                 .contentShape(Rectangle())
             }
@@ -803,8 +918,15 @@ struct WeekColumns: View {
         .padding(AnkerSpacing.s4)
         .frame(maxWidth: .infinity, minHeight: 320, alignment: .topLeading)
         .modifier(LaneSurface(isLoose: lane.isLoose))
+        .overlay {
+            if targetedLaneID == lane.id {
+                RoundedRectangle(cornerRadius: AnkerRadius.card, style: .continuous)
+                    .strokeBorder(AnkerColor.accentMark, lineWidth: AnkerBorder.focus)
+            }
+        }
         .contentShape(Rectangle())
         .dropDestination(for: String.self) { items, _ in
+            targetedLaneID = nil
             guard let task = WeekDropSupport.task(from: items, modelContext: modelContext) else { return false }
             TaskDragEvents.end(taskID: task.id)
             guard task.linkedGoal?.id != lane.goal?.id else { return true }
@@ -816,6 +938,12 @@ struct WeekColumns: View {
                 snapshots: [snapshot]
             ))
             return true
+        } isTargeted: { isTargeted in
+            if isTargeted {
+                targetedLaneID = lane.id
+            } else if targetedLaneID == lane.id {
+                targetedLaneID = nil
+            }
         }
     }
 }

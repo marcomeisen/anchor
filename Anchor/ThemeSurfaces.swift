@@ -189,7 +189,7 @@ struct AnkerButtonStyle: ButtonStyle {
             .ankerType(AnkerType.label)
             .foregroundStyle(foreground)
             .padding(.horizontal, AnkerSpacing.s4)
-            .frame(minHeight: fillsWidth ? 52 : 40)
+            .frame(minHeight: fillsWidth ? 52 : controlHeight)
             .frame(maxWidth: fillsWidth ? .infinity : nil)
             .background(background, in: shape)
             .overlay {
@@ -202,14 +202,22 @@ struct AnkerButtonStyle: ButtonStyle {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: fillsWidth ? 12 : AnkerRadius.control, style: .continuous)
+        RoundedRectangle(cornerRadius: fillsWidth ? AnkerRadius.bar : AnkerRadius.control, style: .continuous)
+    }
+
+    private var controlHeight: CGFloat {
+#if os(macOS)
+        32
+#else
+        44
+#endif
     }
 
     private var foreground: Color {
         switch kind {
         case .primary: AnkerColor.onInk
         case .secondary: AnkerColor.ink
-        case .quiet: AnkerColor.accentInk
+        case .quiet: AnkerColor.inkSecond
         case .accent: AnkerColor.onAccent
         }
     }
@@ -241,7 +249,7 @@ struct AnkerToggleStyle: ToggleStyle {
                     .fill(configuration.isOn ? AnkerColor.accentFill : Color.clear)
                     .overlay {
                         if !configuration.isOn {
-                            shape.strokeBorder(AnkerColor.ink, lineWidth: AnkerBorder.heavy)
+                            shape.strokeBorder(AnkerColor.inkSecond, lineWidth: AnkerBorder.checkStroke)
                         }
                     }
                     .overlay {
@@ -267,7 +275,7 @@ struct AnkerSegmented<Value: Hashable>: View {
     var accessibilityLabel: String
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: AnkerSpacing.s0) {
             ForEach(options, id: \.value) { option in
                 let isOn = option.value == selection
                 Button {
@@ -275,14 +283,13 @@ struct AnkerSegmented<Value: Hashable>: View {
                 } label: {
                     Text(option.label)
                         .ankerType(AnkerType.label)
-                        .foregroundStyle(AnkerColor.ink)
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .foregroundStyle(isOn ? AnkerColor.ink : AnkerColor.inkSecond)
+                        .frame(maxWidth: .infinity, minHeight: segmentHeight)
                         .padding(.horizontal, AnkerSpacing.s3)
                         .background {
                             if isOn {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                RoundedRectangle(cornerRadius: AnkerRadius.inlineButton, style: .continuous)
                                     .fill(AnkerColor.card)
-                                    .shadow(color: AnkerColor.elevationNear, radius: 1, y: 1)
                             }
                         }
                         .contentShape(Rectangle())
@@ -291,9 +298,17 @@ struct AnkerSegmented<Value: Hashable>: View {
                 .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(3)
-        .background(AnkerColor.neutral[300].opacity(0.6), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .padding(AnkerSpacing.s1)
+        .background(AnkerColor.surface, in: RoundedRectangle(cornerRadius: AnkerRadius.bar, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
+    }
+
+    private var segmentHeight: CGFloat {
+#if os(macOS)
+        30
+#else
+        44
+#endif
     }
 }

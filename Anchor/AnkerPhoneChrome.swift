@@ -1,20 +1,12 @@
 import SwiftUI
 
-// Die Fensterrahmung des iPhones — eigene Bausteine statt der Systemleiste.
-//
-// Warum überhaupt: seit iOS 26 zeichnet die Navigationsleiste ihre Elemente in schwebende
-// Glaskapseln. Das ist die Sprache, die der Neuentwurf ersetzt hat, und sie lässt sich nicht
-// abstellen: `toolbarBackground`, `UINavigationBarAppearance` und `UIBarButtonItemAppearance`
-// wurden gemessen, keines davon greift auf die Kapseln durch. Gemessen wurde außerdem ein
-// Rückschritt — mit gesetzter Appearance verschwand der große Blatt-Titel ersatzlos.
-//
-// Der Mac behält die Systemleiste. Dort ist sie nicht aus Glas, sie trägt die Fensterknöpfe,
-// und es gibt keine Entwurfsvorlage, die etwas anderes verlangt.
+// Die Rahmung des iPhones verwendet dieselben flachen Flächen und Lucide-Icons wie der
+// Inhalt. Der Bildschirm trägt seinen Titel selbst; hier bleiben die globalen Aktionen
+// und ein verlässlicher Weg zurück. Der Mac verwendet für Blätter seine Systemwerkzeugleiste.
 
 #if os(iOS)
 
-/// Ein Aktionsknopf in der Kopfzeile. 44pt, weil das Apples Mindestziel ist und der Entwurf es
-/// in der Spalte „Mehr als Radius" ausdrücklich nennt.
+/// Ein optisch leichter Aktionsknopf mit unverändert großer Tippfläche.
 struct AnkerHeaderButton: View {
     let icon: AnkerIcon
     let label: LocalizedStringKey
@@ -24,7 +16,7 @@ struct AnkerHeaderButton: View {
     var body: some View {
         Button(action: action) {
             Image(icon)
-                .ankerIcon(AnkerIconSize.m)
+                .ankerIcon(AnkerIconSize.s)
                 .foregroundStyle(isDisabled ? AnkerColor.inkTertiary : AnkerColor.ink)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -35,12 +27,7 @@ struct AnkerHeaderButton: View {
     }
 }
 
-/// Die Kopfzeile eines obersten Bildschirms: **nur Aktionen**, kein Titel und keine eigene Kante.
-///
-/// Beides bewusst. Der Entwurf zeichnet auf dem iPhone gar keine Titelleiste — oben steht die
-/// Datumszeile des Inhalts mit ihrer 2px-Kante, und wie der Bildschirm heißt, sagt die Tableiste
-/// unten. Ein Titel „Heute" über einer Tableiste, die „Heute" hervorhebt, wäre dieselbe Aussage
-/// zweimal; eine zweite 2px-Kante 60pt über der ersten wäre ein Gitter.
+/// Die kompakte Aktionszeile über dem Seitentitel, ohne zusätzliche Kante.
 struct AnkerPhoneHeader<Actions: View>: View {
     /// Gesetzt, sobald eine Detailansicht auf dem Stapel liegt.
     ///
@@ -59,59 +46,68 @@ struct AnkerPhoneHeader<Actions: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: AnkerSpacing.s1) {
             if showsBack {
                 AnkerHeaderButton(icon: .chevronLeft, label: "Zurück") { dismiss() }
             }
             Spacer(minLength: 0)
             actions()
         }
-        .padding(.horizontal, AnkerSpacing.s3)
+        .padding(.horizontal, AnkerSpacing.s4)
         .background(AnkerColor.ground)
     }
 }
 
-/// Titel und Kopfzeile eines Blatts.
-///
-/// Anders als ein oberster Bildschirm hat ein Blatt keine eigene erste Zeile, an der man es
-/// erkennt — es braucht seinen Namen und die 2px-Kante darunter selbst.
+/// Titel und Aktionen eines Blatts. Wenn die Breite reicht, stehen sie in einer Zeile;
+/// lange Übersetzungen und große Schrift erhalten eine zweite Zeile statt gekürzt zu werden.
 struct AnkerSheetHeader: View {
     let title: LocalizedStringKey
     var cancel: AnkerSheetAction?
     var confirm: AnkerSheetAction?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                if let cancel {
-                    Button(cancel.title, action: cancel.perform)
-                        .buttonStyle(AnkerButtonStyle.quiet)
-                }
-
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: AnkerSpacing.s3) {
+                heading.fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: AnkerSpacing.s3)
-
-                if let confirm {
-                    Button(confirm.title, action: confirm.perform)
-                        .buttonStyle(AnkerButtonStyle.primary)
-                        .disabled(confirm.isDisabled)
-                        .opacity(confirm.isDisabled ? 0.45 : 1)
-                }
+                actions.fixedSize(horizontal: true, vertical: false)
             }
-            .padding(.horizontal, AnkerSpacing.s3)
-            .padding(.top, AnkerSpacing.s2)
-
-            Text(title)
-                .ankerType(AnkerType.title3)
-                .foregroundStyle(AnkerColor.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, AnkerSpacing.screenPadding)
-                .padding(.top, AnkerSpacing.s2)
-                .padding(.bottom, AnkerSpacing.s3)
+            VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
+                heading
+                actions
+            }
         }
+        .padding(.horizontal, AnkerSpacing.screenPadding)
+        .padding(.vertical, AnkerSpacing.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(AnkerColor.ground)
-        .ankerEdge(.bottom, color: AnkerColor.ink)
+        .ankerEdge(.bottom, color: AnkerColor.cardDivider)
+    }
+
+    private var heading: some View {
+        Text(title)
+            .ankerType(AnkerType.headline)
+            .foregroundStyle(AnkerColor.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var actions: some View {
+        HStack(spacing: AnkerSpacing.s2) {
+            if let cancel {
+                Button(cancel.title, action: cancel.perform)
+                    .buttonStyle(AnkerButtonStyle.quiet)
+                    .frame(minHeight: 44)
+            }
+            Spacer(minLength: AnkerSpacing.s2)
+            if let confirm {
+                Button(confirm.title, action: confirm.perform)
+                    .buttonStyle(AnkerButtonStyle.primary)
+                    .frame(minHeight: 44)
+                    .disabled(confirm.isDisabled)
+                    .opacity(confirm.isDisabled ? 0.45 : 1)
+            }
+        }
     }
 }
 

@@ -68,7 +68,7 @@ struct DayDetailView: View {
                     week: sheet.week,
                     weekStart: sheet.monday,
                     fallbackDate: date,
-                    placeholder: String(localized: "Was steht an diesem Tag an?  ·  #1–#4 Anker")
+                    placeholder: String(localized: "Aufgabe hinzufügen …")
                 )
             }
             .padding(.horizontal, AnkerSpacing.screenPadding)

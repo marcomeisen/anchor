@@ -108,6 +108,41 @@ enum CaptureSyntax {
 
     static var syntaxHelp: String { String(localized: "#1–#4 Anker · am Ende: morgen, Fr, 24.11.") }
 
+    /// Die Auswahlmenüs schreiben dieselbe sichtbare Syntax wie die Tastatur. Das explizite
+    /// Datum bzw. der Wochentag am Ende schützt auch Titel wie „Mach das so“: ohne diesen Abschluss würde ein
+    /// erneutes Parsen das letzte Wort versehentlich als Sonntag behandeln.
+    static func textForMenuSelection(
+        _ input: CaptureInput,
+        date: Date,
+        anchorNumber: Int?,
+        weekStart: Date,
+        language: CaptureLanguage = .current
+    ) -> String {
+        let dateToken: String
+        if AnkerCalendar.weekKey(containing: date) == AnkerCalendar.weekKey(containing: weekStart) {
+            // Ein Menütag gehört zur angezeigten Woche, auch im Archiv oder nach dem
+            // Weiterblättern. Kein verstecktes absolutes Datum als Vorgabe zurücklassen.
+            let tokens = language == .german
+                ? ["mo", "di", "mi", "do", "fr", "sa", "so"]
+                : ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+            let index = (AnkerCalendar.iso.component(.weekday, from: date) + 5) % 7
+            dateToken = tokens[index]
+        } else {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: language == .german ? "de_DE" : "en_US_POSIX")
+            formatter.calendar = AnkerCalendar.iso
+            formatter.timeZone = AnkerCalendar.iso.timeZone
+            formatter.dateFormat = language == .german ? "d.M.yyyy." : "MMM d yyyy"
+            dateToken = formatter.string(from: date)
+        }
+
+        var parts = input.title.isEmpty ? [] : [input.title]
+        if let priority = input.priority { parts.append("!\(priority.rawValue)") }
+        if let anchorNumber { parts.append("#\(anchorNumber)") }
+        parts.append(dateToken)
+        return parts.joined(separator: " ")
+    }
+
     /// Ein Stück des Kürzelschwanzes, ein oder mehrere Wörter lang.
     private enum TailItem {
         case priority(Priority)

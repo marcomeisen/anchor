@@ -8,6 +8,7 @@ import SwiftUI
 /// selben Wochentag dort. Kein Ansichtswechsel, keine Ankerliste: das steht im Inhalt.
 struct BlattSidebar: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Week.monday) private var weeks: [Week]
     @ObservedObject var cloudSyncStatus: CloudSyncStatusCenter = .shared
     @StateObject private var undo = TaskUndoCoordinator()
@@ -16,7 +17,6 @@ struct BlattSidebar: View {
     var now: Date = Date()
     var onSelectWeek: (Date) -> Void
     var onToday: () -> Void
-    var onArchive: () -> Void
 
     @State private var targetedWeek: Date?
 
@@ -32,21 +32,56 @@ struct BlattSidebar: View {
         return rows
     }
 
+    private struct MonthGroup: Identifiable {
+        let id: Date
+        var rows: [SidebarTimeline.WeekRow]
+
+        // Monatsgruppe und erste Wochenzeile dürfen im ScrollViewReader nicht dieselbe ID
+        // tragen, sonst kann ein Sprung den Monatskopf statt der gewählten Woche treffen.
+        var scrollID: String { "month-\(id.timeIntervalSinceReferenceDate)" }
+    }
+
+    /// Der Montag bestimmt die Monatsgruppe; eine Woche steht genau einmal in der Leiste.
+    private var monthGroups: [MonthGroup] {
+        var groups: [MonthGroup] = []
+        for row in rows {
+            if let last = groups.last,
+               AnkerCalendar.iso.isDate(last.id, equalTo: row.monday, toGranularity: .month) {
+                groups[groups.count - 1].rows.append(row)
+            } else {
+                groups.append(MonthGroup(id: row.monday, rows: [row]))
+            }
+        }
+        return groups
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             header
             AnkerRule(weight: .row)
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: AnkerSpacing.s0) {
-                        ForEach(rows) { row in
-                            weekRow(row).id(row.monday)
+                    LazyVStack(alignment: .leading, spacing: AnkerSpacing.s1) {
+                        ForEach(monthGroups, id: \.scrollID) { group in
+                            monthHeading(group.id)
+                            ForEach(group.rows) { row in
+                                weekRow(row).id(row.monday)
+                            }
                         }
                     }
                     .padding(.horizontal, AnkerSpacing.s2)
                     .padding(.vertical, AnkerSpacing.s2)
                 }
-                .onAppear { proxy.scrollTo(AnkerCalendar.weekInterval(containing: selectedWeekStart).monday, anchor: .center) }
+                .task(id: selectedWeekStart) {
+                    // Eine außerhalb des Zeitfensters gewählte Woche wird erst mit dieser
+                    // Darstellung ergänzt. Den Sprung nach ihrer Einfügung ausführen.
+                    await Task.yield()
+                    guard !Task.isCancelled else { return }
+                    let selected = AnkerCalendar.weekInterval(containing: selectedWeekStart).monday
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                        proxy.scrollTo(selected, anchor: .center)
+                    }
+                }
             }
             AnkerRule(weight: .row)
             footer
@@ -58,6 +93,20 @@ struct BlattSidebar: View {
     }
 
     // MARK: - Teile
+
+    private func monthHeading(_ date: Date) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s1) {
+            Text(verbatim: AnkerDateFormat.monthLong(date))
+            Text(verbatim: String(AnkerCalendar.iso.component(.year, from: date)))
+                .foregroundStyle(AnkerColor.inkTertiary)
+        }
+        .ankerType(AnkerType.metaStrong)
+        .foregroundStyle(AnkerColor.inkSecond)
+        .padding(.horizontal, AnkerSpacing.s2)
+        .padding(.top, AnkerSpacing.s4)
+        .padding(.bottom, AnkerSpacing.s1)
+        .accessibilityAddTraits(.isHeader)
+    }
 
     private var header: some View {
         HStack {
@@ -94,34 +143,23 @@ struct BlattSidebar: View {
 
         return Button { onSelectWeek(row.monday) } label: {
             VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
-                HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s2) {
-                    Text(verbatim: AnkerDateFormat.calendarWeek(row.isoWeek))
-                        .ankerType(AnkerType.bodyStrong)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .foregroundStyle(row.isCurrent ? AnkerColor.accentInk : (row.isPast ? AnkerColor.inkSecond : AnkerColor.ink))
-                    Text(verbatim: AnkerDateFormat.weekSpan(monday: row.monday, sunday: sunday))
-                        .ankerType(AnkerType.microLabel)
-                        .foregroundStyle(AnkerColor.inkSecond)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if row.openCount > 0 {
-                        Text("\(row.openCount) offen")
-                            .ankerType(AnkerType.microLabel)
-                            .foregroundStyle(AnkerColor.inkSecond)
-                            .lineLimit(1)
-                            .fixedSize()
+                weekRowHeading(row)
+                Text(verbatim: AnkerDateFormat.weekSpan(monday: row.monday, sunday: sunday))
+                    .ankerType(AnkerType.meta)
+                    .foregroundStyle(AnkerColor.inkSecond)
+                    .fixedSize(horizontal: false, vertical: true)
+                if row.exists || row.isCurrent || isSelected {
+                    HStack(spacing: AnkerSpacing.s1) {
+                        ForEach(Array(row.marks.enumerated()), id: \.offset) { _, mark in
+                            markView(mark)
+                        }
                     }
-                }
-                HStack(spacing: AnkerSpacing.s1) {
-                    ForEach(Array(row.marks.enumerated()), id: \.offset) { _, mark in
-                        markView(mark)
-                    }
+                    .padding(.top, AnkerSpacing.s1)
                 }
             }
             .padding(.vertical, AnkerSpacing.s2)
             .padding(.horizontal, AnkerSpacing.s2)
-            .frame(minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .background(
                 isTargeted ? AnkerColor.accentTint : (isSelected ? AnkerColor.card : Color.clear),
                 in: RoundedRectangle(cornerRadius: AnkerRadius.control, style: .continuous)
@@ -151,6 +189,31 @@ struct BlattSidebar: View {
         }
     }
 
+    private func weekRowHeading(_ row: SidebarTimeline.WeekRow) -> some View {
+        let weekLabel = Text(verbatim: AnkerDateFormat.calendarWeek(row.isoWeek))
+            .ankerType(AnkerType.bodyStrong)
+            .foregroundStyle(row.isCurrent ? AnkerColor.accentInk : (row.isPast ? AnkerColor.inkSecond : AnkerColor.ink))
+        let countLabel = Text("\(row.openCount) offen")
+            .ankerType(AnkerType.microLabel)
+            .foregroundStyle(AnkerColor.inkSecond)
+
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s2) {
+                weekLabel.fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: AnkerSpacing.s2)
+                if row.openCount > 0 {
+                    countLabel.fixedSize(horizontal: true, vertical: false)
+                }
+            }
+            VStack(alignment: .leading, spacing: AnkerSpacing.s0) {
+                weekLabel.fixedSize(horizontal: false, vertical: true)
+                if row.openCount > 0 {
+                    countLabel.fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     private func markView(_ mark: SidebarTimeline.DayMark) -> some View {
         let shape = RoundedRectangle(cornerRadius: AnkerRadius.mark, style: .continuous)
         return ZStack {
@@ -160,9 +223,9 @@ struct BlattSidebar: View {
             case .done:
                 shape.fill(AnkerColor.ink)
             case .open:
-                shape.strokeBorder(AnkerColor.ink, lineWidth: 1.5)
+                shape.strokeBorder(AnkerColor.inkSecond, lineWidth: AnkerBorder.hairline)
             case .empty:
-                shape.strokeBorder(AnkerColor.dividerStrong.opacity(0.6), lineWidth: 1)
+                shape.strokeBorder(AnkerColor.dividerStrong.opacity(0.6), lineWidth: AnkerBorder.hairline)
             }
         }
         .frame(width: 12, height: 12)
@@ -172,22 +235,10 @@ struct BlattSidebar: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
             BlattUndoBar(coordinator: undo, weeks: weeks)
-            Button(action: onArchive) {
-                HStack(spacing: AnkerSpacing.s2) {
-                    Image(.archive).ankerIcon(AnkerIconSize.s)
-                    Text("Archiv")
-                    Spacer()
-                }
-                .ankerType(AnkerType.label)
-                .foregroundStyle(AnkerColor.ink)
-                .frame(minHeight: 36)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
             CloudSyncStatusRow(status: cloudSyncStatus)
         }
         .padding(AnkerSpacing.s3)
-        .animation(.easeOut(duration: 0.2), value: undo.notice?.id)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: undo.notice?.id)
     }
 
     // MARK: - Ablegen

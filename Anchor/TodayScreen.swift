@@ -1,19 +1,19 @@
 import SwiftData
 import SwiftUI
 
-/// Heute: die vier Anker oben, darunter die Aufgaben dieses Tages, was aus früheren Tagen
-/// dieser Woche noch offen ist, unten die Erfassungszeile.
-///
-/// Jeder Haken füllt sofort den Punkt bei seinem Anker — das ist der Zusammenhang, den die
-/// App sichtbar machen soll: was ich heute tue, zahlt auf etwas ein, das diese Woche zählt.
+/// Heute zeigt zuerst die Anker und die geplanten Aufgaben. Offenes aus früheren Tagen bleibt
+/// als Vorschau erreichbar. Beim Auswählen wird der vollständige Bestand sichtbar, damit
+/// eine Sammelaktion immer auf Aufgaben angewendet wird, die in dieser Ansicht zu sehen sind.
 struct TodayScreen: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Week.monday) private var weeks: [Week]
     @Query(filter: #Predicate<AnkerTask> { $0.day == nil && $0.linkedGoal == nil }, sort: \AnkerTask.order)
     private var inbox: [AnkerTask]
 
     @StateObject private var undo = TaskUndoCoordinator()
     @StateObject private var selection = TaskSelectionModel()
+    @State private var showsAllOverdue = false
 
     var now: Date = Date()
     var onOpenAnchor: (Goal) -> Void
@@ -33,16 +33,60 @@ struct TodayScreen: View {
         let overdue = sheet.overdueTasks(before: now)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: AnkerSpacing.s4) {
+            VStack(alignment: .leading, spacing: AnkerSpacing.s5) {
                 BlattHeading(
-                    eyebrow: eyebrow(for: sheet),
-                    title: String(localized: "\(AnkerDateFormat.weekdayLong(now)), \(AnkerDateFormat.dayNumber(now)).")
+                    eyebrow: AnkerDateFormat.weekdayLongWithDayMonth(now),
+                    title: String(localized: "Heute"),
+                    titleStyle: AnkerType.title1
                 )
 
                 if sheet.anchorLanes.isEmpty {
                     startWeekCard
                 } else {
-                    BlattAnchorStrip(sheet: sheet, onSelect: onOpenAnchor, onAddAnchor: onStartWeek)
+                    VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
+                        Text("Deine Anker")
+                            .ankerType(AnkerType.subheadline)
+                            .foregroundStyle(AnkerColor.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        BlattAnchorStrip(sheet: sheet, onSelect: onOpenAnchor, onAddAnchor: onStartWeek)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s3) {
+                            todaySectionTitle.fixedSize(horizontal: true, vertical: false)
+                            Spacer(minLength: AnkerSpacing.s2)
+                            todaySectionActions(today)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                        VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
+                            todaySectionTitle
+                            todaySectionActions(today)
+                        }
+                    }
+                    if today.isEmpty {
+                        BlattEmptyNote(text: String(localized: "Für heute ist nichts geplant. Schreib unten, was ansteht — oder hol dir etwas aus der Woche."))
+                    } else {
+                        VStack(spacing: 0) {
+                            ForEach(Array(today.enumerated()), id: \.element.id) { index, task in
+                                if index > 0 { AnkerRule(weight: .row) }
+                                TaskCard(
+                                    task: task,
+                                    showPriority: false,
+                                    metaLine: todayMetaLine,
+                                    showsAnchorNumber: showsTodayAnchorNumber,
+                                    isSelectionMode: selection.isActive,
+                                    isSelected: selection.contains(task),
+                                    onSelectionToggle: { selection.toggle(task) },
+                                    onStartSelection: { withAnimation(feedbackAnimation) { selection.start(with: task) } },
+                                    onUndoableAction: undo.present
+                                )
+                                .padding(.horizontal, AnkerSpacing.s3)
+                            }
+                        }
+                        .ankerCard()
+                    }
                 }
 
                 if let previous = unreviewedPreviousWeek {
@@ -57,40 +101,6 @@ struct TodayScreen: View {
                     reviewCard(title: "Wie lief die Woche?", detail: "Pro Anker eine ehrliche Antwort.", monday: sheet.monday)
                 }
 
-                VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
-                    HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s3) {
-                        BlattSectionLabel(
-                            title: String(localized: "Heute"),
-                            trailing: today.isEmpty ? nil : String(localized: "\(today.filter(\.isDone).count) von \(today.count)")
-                        )
-                        if !today.isEmpty {
-                            BlattSelectButton(selection: selection)
-                        }
-                    }
-                    if today.isEmpty {
-                        BlattEmptyNote(text: String(localized: "Für heute ist nichts geplant. Schreib unten, was ansteht — oder hol dir etwas aus der Woche."))
-                    } else {
-                        VStack(spacing: 0) {
-                            ForEach(Array(today.enumerated()), id: \.element.id) { index, task in
-                                if index > 0 { AnkerRule(weight: .row) }
-                                TaskCard(
-                                    task: task,
-                                    showPriority: false,
-                                    metaLine: .none,
-                                    showsAnchorNumber: true,
-                                    isSelectionMode: selection.isActive,
-                                    isSelected: selection.contains(task),
-                                    onSelectionToggle: { selection.toggle(task) },
-                                    onStartSelection: { withAnimation(.easeOut(duration: 0.15)) { selection.start(with: task) } },
-                                    onUndoableAction: undo.present
-                                )
-                                .padding(.horizontal, AnkerSpacing.s3)
-                            }
-                        }
-                        .ankerCard()
-                    }
-                }
-
                 if !overdue.isEmpty {
                     overdueSection(overdue, showsSelectButton: today.isEmpty)
                 }
@@ -101,17 +111,20 @@ struct TodayScreen: View {
                         HStack {
                             Text("Noch ohne Tag")
                             Spacer()
-                            Text(verbatim: "\(unplanned)").monospacedDigit()
+                            Text(verbatim: "\(unplanned)")
+                                .ankerType(AnkerType.numeric)
+                                .foregroundStyle(AnkerColor.inkSecond)
                             Image(.chevronRight).ankerIcon(AnkerIconSize.xs)
                         }
                         .ankerType(AnkerType.label)
                         .foregroundStyle(AnkerColor.ink)
-                        .padding(.horizontal, AnkerSpacing.s4)
+                        .padding(.horizontal, AnkerSpacing.s1)
                         .frame(minHeight: 48)
-                        .ankerLooseArea()
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Noch ohne Tag")
+                    .accessibilityValue(Text(verbatim: "\(unplanned)"))
                 }
             }
             .padding(.horizontal, AnkerSpacing.screenPadding)
@@ -131,7 +144,7 @@ struct TodayScreen: View {
                         anchors: sheet.anchorLanes.compactMap(\.goal),
                         undo: undo
                     )
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 } else {
                     CaptureBar(week: sheet.week, weekStart: sheet.monday, fallbackDate: now)
                 }
@@ -141,33 +154,96 @@ struct TodayScreen: View {
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
             .background(AnkerColor.ground)
-            .animation(.easeOut(duration: 0.2), value: undo.notice?.id)
+            .animation(feedbackAnimation, value: undo.notice?.id)
         }
+        .transaction { transaction in
+            if reduceMotion { transaction.animation = nil }
+        }
+    }
+
+    private var feedbackAnimation: Animation? {
+        reduceMotion ? nil : .easeOut(duration: 0.18)
+    }
+
+    private var todaySectionTitle: some View {
+        Text("Heute geplant")
+            .ankerType(AnkerType.subheadline)
+            .foregroundStyle(AnkerColor.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private func todaySectionActions(_ tasks: [AnkerTask]) -> some View {
+        if !tasks.isEmpty {
+            HStack(spacing: AnkerSpacing.s3) {
+                Text("\(tasks.filter(\.isDone).count) von \(tasks.count)")
+                    .ankerType(AnkerType.meta)
+                    .foregroundStyle(AnkerColor.inkSecond)
+                Spacer(minLength: AnkerSpacing.s2)
+                BlattSelectButton(selection: selection)
+            }
+        }
+    }
+
+    private var todayMetaLine: TaskCard.MetaLine {
+#if os(iOS)
+        .anchor
+#else
+        .none
+#endif
+    }
+
+    private var showsTodayAnchorNumber: Bool {
+#if os(iOS)
+        false
+#else
+        true
+#endif
     }
 
     // MARK: - Noch offen aus dieser Woche
 
-    /// Offenes von früheren Tagen dieser Woche — mit Tag, damit man sieht, wie lange es liegt.
-    /// „Alle auf heute" legt es in einem Schritt auf heute, mit Rückgängig.
+    /// Zwei Vorschauzeilen reichen zur Orientierung. Der Gesamtbestand bleibt am Kopf und
+    /// am Öffnen-Knopf erkennbar. Eine aktive Auswahl erzwingt alle Zeilen und sperrt das
+    /// Einklappen — auch „Alle" in der Sammelleiste kann dadurch nichts unsichtbar auswählen.
     private func overdueSection(_ tasks: [AnkerTask], showsSelectButton: Bool) -> some View {
-        VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
-            HStack(alignment: .firstTextBaseline, spacing: AnkerSpacing.s3) {
-                BlattSectionLabel(title: String(localized: "Noch offen aus dieser Woche"), trailing: String(tasks.count))
+        let isExpanded = showsAllOverdue || selection.isActive
+        let visibleTasks = isExpanded ? tasks : Array(tasks.prefix(2))
+
+        return VStack(alignment: .leading, spacing: AnkerSpacing.s2) {
+            HStack(spacing: AnkerSpacing.s3) {
+                Button {
+                    withAnimation(feedbackAnimation) { showsAllOverdue.toggle() }
+                } label: {
+                    HStack(spacing: AnkerSpacing.s2) {
+                        Text("Noch offen")
+                            .ankerType(AnkerType.bodyStrong)
+                        Text(verbatim: "· \(tasks.count)")
+                            .ankerType(AnkerType.meta)
+                            .foregroundStyle(AnkerColor.inkSecond)
+                        Spacer(minLength: AnkerSpacing.s2)
+                        Image(.chevronRight)
+                            .ankerIcon(AnkerIconSize.xs)
+                            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(AnkerColor.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(selection.isActive)
+                .accessibilityLabel("Noch offen aus dieser Woche · \(tasks.count)")
+                .accessibilityValue(isExpanded ? "Alle Aufgaben sichtbar" : "Vorschau")
+                .accessibilityHint(isExpanded ? "Offene Aufgaben einklappen" : "Alle offenen Aufgaben anzeigen")
+                .accessibilityIdentifier("today.overdue.disclosure")
+
                 if showsSelectButton {
                     BlattSelectButton(selection: selection)
                 }
-                if !selection.isActive {
-                    Button("Alle auf heute") { moveToToday(tasks) }
-                        .ankerType(AnkerType.label)
-                        .foregroundStyle(AnkerColor.accentInk)
-                        .buttonStyle(.plain)
-                        .help("Alle offenen Aufgaben früherer Tage auf heute legen")
-                        .accessibilityHint("Legt alle offenen Aufgaben früherer Tage dieser Woche auf heute")
-                        .accessibilityIdentifier("today.overdue.moveAll")
-                }
             }
             VStack(spacing: 0) {
-                ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
+                ForEach(Array(visibleTasks.enumerated()), id: \.element.id) { index, task in
                     if index > 0 { AnkerRule(weight: .row) }
                     TaskCard(
                         task: task,
@@ -177,10 +253,46 @@ struct TodayScreen: View {
                         isSelectionMode: selection.isActive,
                         isSelected: selection.contains(task),
                         onSelectionToggle: { selection.toggle(task) },
-                        onStartSelection: { withAnimation(.easeOut(duration: 0.15)) { selection.start(with: task) } },
+                        onStartSelection: { withAnimation(feedbackAnimation) { selection.start(with: task) } },
                         onUndoableAction: undo.present
                     )
                     .padding(.horizontal, AnkerSpacing.s3)
+                }
+
+                if !isExpanded, tasks.count > visibleTasks.count {
+                    AnkerRule(weight: .row)
+                    Button {
+                        withAnimation(feedbackAnimation) { showsAllOverdue = true }
+                    } label: {
+                        HStack {
+                            Text("Alle \(tasks.count) ansehen")
+                                .ankerType(AnkerType.label)
+                            Spacer(minLength: AnkerSpacing.s2)
+                            Image(.chevronRight).ankerIcon(AnkerIconSize.xs)
+                        }
+                        .foregroundStyle(AnkerColor.ink)
+                        .padding(.horizontal, AnkerSpacing.s4)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("today.overdue.showAll")
+                }
+
+                if isExpanded, !selection.isActive {
+                    AnkerRule(weight: .row)
+                    Button { moveToToday(tasks) } label: {
+                        Text("Alle auf heute")
+                            .ankerType(AnkerType.label)
+                            .foregroundStyle(AnkerColor.accentInk)
+                            .padding(.horizontal, AnkerSpacing.s4)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Alle offenen Aufgaben früherer Tage auf heute legen")
+                    .accessibilityHint("Legt alle offenen Aufgaben früherer Tage dieser Woche auf heute")
+                    .accessibilityIdentifier("today.overdue.moveAll")
                 }
             }
             .ankerCard()
@@ -199,16 +311,6 @@ struct TodayScreen: View {
             ? String(localized: "1 Aufgabe auf heute gelegt")
             : String(localized: "\(tasks.count) Aufgaben auf heute gelegt")
         undo.present(TaskUndoNotice(message: message, snapshots: snapshots))
-    }
-
-    private func eyebrow(for sheet: WeekSheet) -> String {
-        let week = AnkerDateFormat.calendarWeek(sheet.isoWeek)
-        guard let remaining = BlattDates.remainingDays(in: sheet, now: now) else { return week }
-        switch remaining {
-        case 0: return String(localized: "\(week) · letzter Tag")
-        case 1: return String(localized: "\(week) · noch 1 Tag")
-        default: return String(localized: "\(week) · noch \(remaining) Tage")
-        }
     }
 
     private func showsReviewPrompt(_ sheet: WeekSheet) -> Bool {
@@ -255,11 +357,11 @@ struct TodayScreen: View {
                 Spacer()
                 Text("Rückblick")
                     .ankerType(AnkerType.label)
-                    .foregroundStyle(AnkerColor.accentInk)
+                    .foregroundStyle(AnkerColor.ink)
             }
             .foregroundStyle(AnkerColor.ink)
             .padding(AnkerSpacing.s4)
-            .ankerCard(fill: AnkerColor.accentTint, elevated: false)
+            .ankerCard(fill: AnkerColor.surface, elevated: false)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

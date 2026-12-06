@@ -5,6 +5,55 @@ import XCTest
 /// als eigener Typ und nicht in einer Ansicht.
 final class CaptureSyntaxTests: XCTestCase {
 
+    func testMenuSelectionPreservesAmbiguousTitleAndPriority() throws {
+        let date = try XCTUnwrap(AnkerCalendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 9)))
+        for (language, source, title) in [
+            (CaptureLanguage.german, "Mach das so morgen !a #1", "Mach das so"),
+            (CaptureLanguage.english, "Remember where we sat tomorrow !a #1", "Remember where we sat"),
+        ] {
+            let input = CaptureSyntax.parse(source, language: language, now: date)
+            let raw = CaptureSyntax.textForMenuSelection(input, date: date, anchorNumber: 2, weekStart: date, language: language)
+            let parsed = CaptureSyntax.parse(raw, language: language, now: date)
+            XCTAssertEqual(parsed.title, title)
+            XCTAssertEqual(parsed.priority, .a)
+            XCTAssertEqual(parsed.anchorNumber, 2)
+            XCTAssertEqual(CaptureSyntax.resolve(parsed, weekStart: date, fallbackDate: date, now: date).date,
+                           AnkerCalendar.iso.startOfDay(for: date))
+
+            let cleared = CaptureSyntax.textForMenuSelection(parsed, date: date, anchorNumber: nil, weekStart: date, language: language)
+            XCTAssertNil(CaptureSyntax.parse(cleared, language: language, now: date).anchorNumber)
+            XCTAssertEqual(CaptureSyntax.parse(cleared, language: language, now: date).title, title)
+        }
+    }
+
+    func testMenuWeekdayFollowsWeekNavigationIncludingArchive() throws {
+        let wednesday = try XCTUnwrap(AnkerCalendar.iso.date(from: DateComponents(year: 2001, month: 1, day: 3)))
+        let nextWeek = try XCTUnwrap(AnkerCalendar.iso.date(byAdding: .weekOfYear, value: 1, to: wednesday))
+        let input = CaptureInput(title: "Bericht")
+        for language in [CaptureLanguage.german, .english] {
+            let raw = CaptureSyntax.textForMenuSelection(input, date: wednesday, anchorNumber: nil, weekStart: wednesday, language: language)
+            let parsed = CaptureSyntax.parse(raw, language: language)
+            XCTAssertEqual(parsed.title, "Bericht")
+            XCTAssertEqual(parsed.weekdayIndex, 3)
+            XCTAssertEqual(CaptureSyntax.resolve(parsed, weekStart: nextWeek, fallbackDate: nextWeek).date,
+                           AnkerCalendar.iso.startOfDay(for: nextWeek))
+        }
+    }
+
+    func testMenuKeepsExplicitDateOutsideDisplayedWeekInBothLanguages() throws {
+        let displayedWeek = try XCTUnwrap(AnkerCalendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 7)))
+        let target = try XCTUnwrap(AnkerCalendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 23)))
+        for language in [CaptureLanguage.german, .english] {
+            let raw = CaptureSyntax.textForMenuSelection(CaptureInput(title: "Termin"), date: target,
+                                                        anchorNumber: 1, weekStart: displayedWeek, language: language)
+            let parsed = CaptureSyntax.parse(raw, language: language, now: displayedWeek)
+            let resolved = CaptureSyntax.resolve(parsed, weekStart: displayedWeek, fallbackDate: displayedWeek, now: displayedWeek)
+            XCTAssertEqual(parsed.title, "Termin")
+            XCTAssertEqual(resolved.date, AnkerCalendar.iso.startOfDay(for: target))
+            XCTAssertNil(resolved.anchorNumber, "Anker dürfen nicht in eine andere Woche wandern")
+        }
+    }
+
     // MARK: - Zerlegen
 
     func testParsesPriorityAnchorAndWeekdayInAnyOrder() {

@@ -1,19 +1,20 @@
 import SwiftUI
 
-/// Die Tableiste des iPhones: Heute, Woche, Archiv — Text, die Auswahl unterstrichen.
+/// Drei feste Ziele mit Icon und Beschriftung. Die neutrale Auswahlfläche gehört zur
+/// Navigation; das Blau bleibt für heute und erledigte Aufgaben reserviert.
 struct AnkerTabBar: View {
     @Binding var selection: AppDestination
 
     var body: some View {
-        HStack(spacing: 0) {
-            tab(.today, title: "Heute")
-            tab(.week, title: "Woche")
-            tab(.archive, title: "Archiv")
+        HStack(spacing: AnkerSpacing.s2) {
+            tab(.today, title: "Heute", icon: .today)
+            tab(.week, title: "Woche", icon: .week)
+            tab(.archive, title: "Archiv", icon: .archive)
         }
         .padding(.horizontal, AnkerSpacing.s4)
-        .padding(.top, AnkerSpacing.s1)
+        .padding(.top, AnkerSpacing.s2)
+        .padding(.bottom, AnkerSpacing.s1)
         .background(AnkerColor.ground)
-        .overlay(alignment: .top) { AnkerRule() }
         .accessibilityElement(children: .contain)
     }
 
@@ -24,23 +25,26 @@ struct AnkerTabBar: View {
         }
     }
 
-    private func tab(_ destination: AppDestination, title: LocalizedStringKey) -> some View {
+    private func tab(_ destination: AppDestination, title: LocalizedStringKey, icon: AnkerIcon) -> some View {
         let isOn = isSelected(destination)
         return Button {
             selection = destination
         } label: {
-            Text(title)
-                .ankerType(isOn ? AnkerType.label : AnkerType.meta)
-                .foregroundStyle(isOn ? AnkerColor.ink : AnkerColor.inkSecond)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .overlay(alignment: .bottom) {
-                    if isOn {
-                        Rectangle().fill(AnkerColor.ink).frame(height: 2)
-                    }
-                }
-                .contentShape(Rectangle())
+            VStack(spacing: AnkerSpacing.s1) {
+                Image(icon)
+                    .ankerIcon(AnkerIconSize.m)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .ankerType(AnkerType.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(isOn ? AnkerColor.ink : AnkerColor.inkSecond)
+            .padding(.vertical, AnkerSpacing.s2)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .ankerControl(fill: isOn ? AnkerColor.card : Color.clear, stroke: nil)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 }

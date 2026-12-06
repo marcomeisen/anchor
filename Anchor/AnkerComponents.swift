@@ -29,19 +29,20 @@ struct SectionLabel: View {
 }
 
 struct TaskCheckmark: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let isDone: Bool
     /// Die Tagesliste hat Platz fuer 22pt, der Matrixchip in einer 108pt-Spalte nicht.
     var size: CGFloat = 22
 
     var body: some View {
-        // Erledigt ist blau gefüllt — das eine Blau von „Blatt" heißt genau das. Offen eine
-        // 2pt-Kante in Tinte: das Kästchen ist ein Bedienelement und muss als solches lesbar sein.
+        // Die feinere Kontur bleibt kontrastreich; die tatsächliche Tippfläche wächst
+        // unabhängig vom sichtbaren Kästchen über ankerTapTarget.
         RoundedRectangle(cornerRadius: AnkerRadius.check(size: size), style: .continuous)
             .fill(isDone ? AnkerColor.accentFill : Color.clear)
             .overlay {
                 if !isDone {
                     RoundedRectangle(cornerRadius: AnkerRadius.check(size: size), style: .continuous)
-                        .strokeBorder(AnkerColor.ink, lineWidth: AnkerBorder.heavy)
+                        .strokeBorder(AnkerColor.inkSecond, lineWidth: AnkerBorder.checkStroke)
                 }
             }
             .overlay {
@@ -54,6 +55,7 @@ struct TaskCheckmark: View {
             .frame(width: size, height: size)
             .contentShape(RoundedRectangle(cornerRadius: AnkerRadius.check(size: size), style: .continuous))
             .accessibilityLabel(isDone ? "Erledigt" : "Offen")
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isDone)
     }
 }
 
@@ -174,6 +176,14 @@ struct TaskCard: View {
     @State private var confirmingDelete = false
     @State private var isHovering = false
     @State private var isDragging = false
+    @FocusState private var isRowFocused: Bool
+    @FocusState private var focusedHoverAction: HoverAction?
+
+    private enum HoverAction: Hashable { case toggle, move, delete }
+
+    private var showsHoverActions: Bool {
+        isHovering || isRowFocused || focusedHoverAction != nil
+    }
 
     /// Aufgaben ohne Tag sind vollwertig: nur was sich auf *ihren* Tag bezieht (Morgen, ein
     /// Tag dieser Woche), entfällt — sie haben keinen.
@@ -248,9 +258,9 @@ struct TaskCard: View {
 
                 if metaLine != .none {
                     Text(verbatim: metaText)
-                        .ankerType(AnkerType.caption)
+                        .ankerType(AnkerType.meta)
                         .foregroundStyle(metaColor)
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
             }
             // Doppelklick auf den Titel bearbeitet ihn an der Stelle. Bewusst nicht der
@@ -293,6 +303,24 @@ struct TaskCard: View {
         .padding(.vertical, AnkerSpacing.s3)
         .frame(minHeight: 46)
         .contentShape(Rectangle())
+#if os(macOS)
+        .background {
+            if showsHoverActions {
+                RoundedRectangle(cornerRadius: AnkerRadius.control, style: .continuous)
+                    .fill(AnkerColor.surface)
+            }
+        }
+        .focusable(!isSelectionMode && !isEditingTitle)
+        .focused($isRowFocused)
+        .focusEffectDisabled()
+        .overlay {
+            if isRowFocused {
+                RoundedRectangle(cornerRadius: AnkerRadius.control, style: .continuous)
+                    .strokeBorder(AnkerColor.inkSecond, lineWidth: AnkerBorder.focus)
+                    .allowsHitTesting(false)
+            }
+        }
+#endif
         .platformTaskContextMenu {
             if !isSelectionMode {
                 taskMenuItems
@@ -377,28 +405,30 @@ struct TaskCard: View {
         HStack(spacing: AnkerSpacing.s2) {
             hoverAction(
                 ankerIcon: task.isDone ? .open : .check,
-                help: task.isDone ? "Als offen markieren" : "Als erledigt markieren"
+                help: task.isDone ? "Als offen markieren" : "Als erledigt markieren",
+                focus: .toggle
             ) {
                 performToggleDone()
             }
 
-            hoverAction(ankerIcon: .week, help: "In die nächste Woche verschieben") {
+            hoverAction(ankerIcon: .week, help: "In die nächste Woche verschieben", focus: .move) {
                 performMoveToNextWeek()
             }
 
-            hoverAction(ankerIcon: .delete, help: "Aufgabe löschen") {
+            hoverAction(ankerIcon: .delete, help: "Aufgabe löschen", focus: .delete) {
                 confirmingDelete = true
             }
         }
-        .opacity(isHovering ? 1 : 0)
-        .allowsHitTesting(isHovering)
+        .opacity(showsHoverActions ? 1 : 0)
+        .allowsHitTesting(showsHoverActions)
         .frame(width: 90, alignment: .trailing)
-        .accessibilityHidden(!isHovering)
+        .accessibilityHidden(!showsHoverActions)
     }
 
     private func hoverAction(
         ankerIcon: AnkerIcon,
         help: LocalizedStringKey,
+        focus: HoverAction,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -406,9 +436,10 @@ struct TaskCard: View {
                 .ankerIcon(AnkerIconSize.xs)
                 .foregroundStyle(AnkerColor.ink)
                 .frame(width: 26, height: 26)
-                .ankerControl(fill: AnkerColor.divider, stroke: nil)
+                .ankerControl(fill: AnkerColor.card, stroke: AnkerColor.divider)
         }
         .buttonStyle(.plain)
+        .focused($focusedHoverAction, equals: focus)
         .help(help)
         .accessibilityLabel(help)
     }
