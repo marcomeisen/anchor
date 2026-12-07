@@ -2,27 +2,27 @@
 
 ## TestFlight 1.1 vorbereiten
 
-Das App-Target `Anchor` ist in Debug und Release auf **Version 1.1, Build 25** eingestellt.
-Diese Werte gelten für iOS und macOS. Ausgangspunkt ist der bereits hochgeladene Build 24;
+Das App-Target `Anchor` ist in Debug und Release auf **Version 1.1, Build 26** eingestellt.
+Diese Werte gelten für iOS und macOS. Ausgangspunkt ist der bereits installierte Build 25;
 falls inzwischen ein höherer Build verwendet wurde, muss auch die nächste Nummer höher sein.
 
 1. Für den neuen Stand ausdrücklich den Branch **`feature/ui-modernisierung-ios-macos`**
    auswählen — sowohl beim lokalen Checkout als auch beim späteren manuellen Xcode-Cloud-Lauf.
 2. In **App Store Connect → Anchorit → Xcode Cloud → Einstellungen → Buildnummer → Nächste
-   Buildnummer → Bearbeiten** den Cloud-Zähler auf **25** setzen. Xcode Cloud führt einen eigenen
+   Buildnummer → Bearbeiten** den Cloud-Zähler auf **mindestens 26** setzen. Xcode Cloud führt einen eigenen
    Zähler; die Änderung von `CURRENT_PROJECT_VERSION` im Projekt allein korrigiert ihn nicht.
    Für macOS muss die Buildnummer auch über Versionswechsel hinweg steigen.
    [Apple: Nächste Buildnummer für Xcode Cloud festlegen](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds)
 3. Nach Übernahme der Änderungen ein **neues Archiv bzw. einen neuen Cloud-Lauf** mit dem
    vorgesehenen Commit erstellen. Ein bereits erzeugtes Archiv behält seine alte Version und
    Buildnummer. Die erzeugten iOS- und macOS-Bundles müssen `CFBundleShortVersionString = 1.1`
-   und `CFBundleVersion = 25` beziehungsweise die inzwischen höhere gewählte Nummer enthalten.
+   und `CFBundleVersion = 26` beziehungsweise die inzwischen höhere gewählte Nummer enthalten.
 
 Für einen späteren lokalen Archivlauf erzeugt der bestehende Befehl beide Plattformarchive und
 prüft ihre Versionswerte:
 
 ```bash
-bash Scripts/release.sh archive 1.1 25
+bash Scripts/release.sh archive 1.1 26
 ```
 
 Die Versionsvorbereitung legt keinen `release-*`-Tag an und startet keinen Upload. Der unten

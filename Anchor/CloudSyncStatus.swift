@@ -140,10 +140,13 @@ final class CloudSyncStatusCenter: ObservableObject {
     /// Zaehlt jedes CloudKit-Ereignis. `requestSync` erkennt daran, ob waehrend des Wartens
     /// wirklich etwas passiert ist — eine Phase abzufragen reicht nicht, weil sie danach
     /// wieder auf demselben Wert stehen kann.
-    private var syncEventCount = 0
+    private(set) var syncEventCount = 0
 
     /// CloudKit-Ereignisse, die begonnen, aber noch nicht geendet haben — nach `identifier`.
     private var runningEvents: Set<UUID> = []
+    /// Ein erfolgreicher Export bestätigt keinen fehlgeschlagenen Import (und umgekehrt).
+    /// Fehler bleiben bis zum fehlerfreien Abschluss desselben Ereignistyps erhalten.
+    private var failedEvents: [NSPersistentCloudKitContainer.EventType: CloudSyncEventUpdate] = [:]
 
     /// Ohne Nebenwirkungen: die Beobachter entstehen erst in `startObserving()`.
     ///
@@ -233,6 +236,7 @@ final class CloudSyncStatusCenter: ObservableObject {
     /// Der Sync wurde in diesem Prozess eingeschaltet (Onboarding auf einem frischen Gerät).
     func markCloudSyncEnabledAtRuntime() {
         runningEvents.removeAll()
+        failedEvents.removeAll()
         isSyncDisabled = false
         isCloudUnavailable = false
         phase = .starting
@@ -252,6 +256,7 @@ final class CloudSyncStatusCenter: ObservableObject {
         pendingExportWatchdog?.cancel()
         pendingExportWatchdog = nil
         runningEvents.removeAll()
+        failedEvents.removeAll()
         isSyncDisabled = true
         phase = .disabled
         detail = String(localized: "Nur auf diesem Gerät")
@@ -315,8 +320,8 @@ final class CloudSyncStatusCenter: ObservableObject {
     /// abzuleiten. Ohne angemeldeten Account startet CloudKit gar nicht — das ist die
     /// haeufigste Ursache und soll auch so dastehen.
     ///
-    /// Gibt zurück, ob der Account **nachweislich** angemeldet ist. Nur dann darf `requestSync`
-    /// „Nichts zu übertragen" sagen — eine gescheiterte Abfrage ist kein erreichbarer Account.
+    /// Gibt zurück, ob der Account **nachweislich** angemeldet ist. Das bestätigt weder einen
+    /// abgeschlossenen Abgleich noch, dass keine Änderungen auf ihre Übertragung warten.
     @discardableResult
     func refreshAccountStatus() async -> Bool {
         guard !isSyncDisabled else { return false }
@@ -330,21 +335,39 @@ final class CloudSyncStatusCenter: ObservableObject {
         do {
             status = try await CKContainer(identifier: CloudSyncConfiguration.containerIdentifier).accountStatus()
         } catch {
+            guard !Task.isCancelled, !isSyncDisabled else { return false }
             accountSummary = String(localized: "Nicht abrufbar")
             cloudSyncLog.error("iCloud-Accountstatus nicht abrufbar — \(CloudSyncErrorFormatter.describe(error), privacy: .public)")
             return false
         }
 
+        guard !Task.isCancelled, !isSyncDisabled else { return false }
+        applyAccountStatus(status)
+        return status == .available
+    }
+
+    func applyAccountStatus(_ status: CKAccountStatus) {
+        guard !isSyncDisabled else { return }
         accountSummary = Self.summary(for: status)
 
         cloudSyncLog.notice("iCloud-Accountstatus: \(String(describing: status), privacy: .public)")
 
+        // Ein erreichbarer Account repariert keinen lokal geöffneten Store. Seine Diagnose
+        // muss auch dann erhalten bleiben, wenn die Accountabfrage später zurückkehrt.
+        guard !isCloudUnavailable else { return }
+        // Der Accountzustand steht separat in der Diagnose. Solange CloudKit noch arbeitet,
+        // darf seine Abfrage den `.syncing`-Schutz für die Store-Wartung nicht aufheben.
+        guard runningEvents.isEmpty else { return }
+
         switch status {
         case .available:
-            if phase == .issue, detail == Self.noAccountDetail {
-                phase = .ready
-                detail = String(localized: "Wartet auf Änderungen")
-                tooltip = String(localized: "iCloud-Account ist angemeldet.")
+            // Nur eine bestätigte Account-Erholung darf einen Accountfehler aufheben.
+            // Ein früherer Import-/Exportfehler bleibt davon unabhängig sichtbar.
+            if phase == .issue, Self.accountIssueDetails.contains(detail) {
+                let failure = failedEvents.values.min { $0.type.rawValue < $1.type.rawValue }
+                phase = failure?.phase ?? .ready
+                detail = failure?.detail ?? String(localized: "Wartet auf Änderungen")
+                tooltip = failure?.tooltip ?? String(localized: "iCloud-Account ist angemeldet.")
             }
         case .noAccount:
             phase = .issue
@@ -352,18 +375,17 @@ final class CloudSyncStatusCenter: ObservableObject {
             tooltip = String(localized: "Auf diesem Gerät ist kein iCloud-Account angemeldet. Ohne Account kann CloudKit nicht starten und nichts synchronisieren. In den Systemeinstellungen bei iCloud anmelden.")
         case .restricted:
             phase = .issue
-            detail = String(localized: "iCloud eingeschränkt")
+            detail = Self.restrictedAccountDetail
             tooltip = String(localized: "Der iCloud-Account ist eingeschränkt, etwa durch Bildschirmzeit oder eine Geräteverwaltung.")
         case .temporarilyUnavailable:
             phase = .issue
-            detail = String(localized: "iCloud vorübergehend nicht verfügbar")
+            detail = Self.temporarilyUnavailableAccountDetail
             tooltip = String(localized: "Der iCloud-Account ist gerade nicht verfügbar. Das legt sich meist von selbst.")
         case .couldNotDetermine:
             cloudSyncLog.error("iCloud-Accountstatus unbestimmt")
         @unknown default:
             break
         }
-        return status == .available
     }
 
     /// Vom Nutzer angeforderter Abgleich — auf dem iPhone die Geste „nach unten ziehen".
@@ -383,6 +405,7 @@ final class CloudSyncStatusCenter: ObservableObject {
     /// Wichtig ist, was die Geste **nicht** tut: „Nichts zu übertragen" behaupten, wo in
     /// Wahrheit nur nichts gemessen wurde. Bleibt der Account unerreichbar, steht das da.
     func requestSync() async {
+        guard !Task.isCancelled, !isShowingManualSync, !isCloudUnavailable else { return }
         guard !isSyncDisabled, CloudSyncConfiguration.usesCloudKit else {
             markCloudSyncDisabled()
             return
@@ -390,41 +413,66 @@ final class CloudSyncStatusCenter: ObservableObject {
 
         let eventsBefore = syncEventCount
         isShowingManualSync = true
-        phase = .syncing
-        detail = String(localized: "Abgleich angefordert")
-        tooltip = String(localized: "Anchorit prüft den iCloud-Account und wartet auf den nächsten Abgleich.")
+        defer { isShowingManualSync = false }
+
+        // Die Geste selbst startet keinen CloudKit-Import oder -Export. Sie darf deshalb
+        // weder eine laufende Aktivität vortäuschen noch einen ausstehenden Export verdecken.
 
         let isAccountAvailable = await refreshAccountStatus()
+        guard !Task.isCancelled else { return }
 
-        // Nicht endlos warten: CloudKit meldet sich oft binnen Sekundenbruchteilen, manchmal
-        // gar nicht — dann lag schlicht nichts an.
+        // Ohne Ereignis wissen wir nach dieser Frist nur, dass kein neuer Abgleich bestätigt
+        // wurde. CloudKit kann auch trotz ausstehender Änderungen später reagieren.
         let deadline = Date().addingTimeInterval(3)
-        while syncEventCount == eventsBefore, phase == .syncing, Date() < deadline {
-            try? await Task.sleep(for: .milliseconds(120))
-        }
-
-        // Ein Ereignis oder ein Accountproblem hat die Anzeige schon gesetzt — dann nicht
-        // darüberschreiben.
-        if syncEventCount == eventsBefore, phase == .syncing {
-            if isAccountAvailable {
-                phase = .synced
-                detail = String(localized: "Nichts zu übertragen")
-                tooltip = String(localized: "Der iCloud-Account ist erreichbar, und es lag keine Änderung zum Abgleich an.")
-            } else {
-                phase = .issue
-                detail = String(localized: "iCloud-Account nicht erreichbar")
-                tooltip = String(localized: "Der iCloud-Account ließ sich nicht abfragen. Ob etwas zu übertragen ist, ist deshalb unbekannt.")
+        while syncEventCount == eventsBefore, phase != .issue,
+              !isSyncDisabled, !isCloudUnavailable, Date() < deadline {
+            do {
+                try await Task.sleep(for: .milliseconds(120))
+            } catch {
+                return
             }
         }
+
+        finishManualSyncCheck(eventsBefore: eventsBefore, isAccountAvailable: isAccountAvailable)
 
         // Das Ergebnis kurz stehen lassen. `refreshable` haelt seinen Ladeindikator, bis diese
         // Funktion zurueckkehrt — Indikator und Statuszeile verschwinden dadurch gemeinsam,
         // statt dass das Ergebnis im selben Moment aufblitzt und weg ist.
         try? await Task.sleep(for: .seconds(1.5))
-        isShowingManualSync = false
+    }
+
+    /// Abschluss ohne Netzwerk oder Wartezeit, damit die Statusregeln unabhängig von iCloud
+    /// geprüft werden können. Echte Ereignisse und offene Probleme haben immer Vorrang.
+    func finishManualSyncCheck(eventsBefore: Int, isAccountAvailable: Bool) {
+        guard !Task.isCancelled, !isSyncDisabled, !isCloudUnavailable,
+              syncEventCount == eventsBefore else { return }
+
+        switch phase {
+        case .pendingExport, .syncing, .issue, .disabled:
+            return
+        case .starting, .ready, .synced:
+            break
+        }
+
+        if isAccountAvailable {
+            phase = .ready
+            detail = String(localized: "Abgleich noch nicht bestätigt")
+            tooltip = String(localized: "Der iCloud-Account ist angemeldet. In dieser Prüfung wurde kein neuer Abgleich bestätigt; ob alle Änderungen übertragen sind, ist noch unbekannt.")
+        } else {
+            phase = .issue
+            detail = Self.unreachableAccountDetail
+            tooltip = String(localized: "Der iCloud-Account ließ sich nicht abfragen. Ob etwas zu übertragen ist, ist deshalb unbekannt.")
+        }
     }
 
     private static let noAccountDetail = String(localized: "Kein iCloud-Account")
+    private static let restrictedAccountDetail = String(localized: "iCloud eingeschränkt")
+    private static let temporarilyUnavailableAccountDetail = String(localized: "iCloud vorübergehend nicht verfügbar")
+    private static let unreachableAccountDetail = String(localized: "iCloud-Account nicht erreichbar")
+    private static let accountIssueDetails: Set<String> = [
+        noAccountDetail, restrictedAccountDetail, temporarilyUnavailableAccountDetail,
+        unreachableAccountDetail
+    ]
 
     private static func summary(for status: CKAccountStatus) -> String {
         switch status {
@@ -460,6 +508,7 @@ final class CloudSyncStatusCenter: ObservableObject {
         pendingExportWatchdog?.cancel()
         pendingExportWatchdog = nil
         runningEvents.removeAll()
+        failedEvents.removeAll()
         isCloudUnavailable = true
         phase = .issue
         detail = String(localized: "Nur lokal gespeichert")
@@ -483,7 +532,7 @@ final class CloudSyncStatusCenter: ObservableObject {
         return context.concurrencyType == .mainQueueConcurrencyType
     }
 
-    private func apply(_ update: CloudSyncEventUpdate) {
+    func apply(_ update: CloudSyncEventUpdate) {
         guard !isSyncDisabled, !isCloudUnavailable else { return }
 
         syncEventCount += 1
@@ -500,14 +549,24 @@ final class CloudSyncStatusCenter: ObservableObject {
             runningEvents.insert(update.identifier)
         } else {
             runningEvents.remove(update.identifier)
+            if update.phase == .issue {
+                failedEvents[update.type] = update
+            } else if update.phase == .synced {
+                failedEvents.removeValue(forKey: update.type)
+            }
             guard runningEvents.isEmpty else { return }
         }
-        phase = update.phase
-        detail = update.detail
-        tooltip = update.tooltip
+        // Solange ein Import läuft, bleibt `.syncing` der Schutz für StoreMaintenance.
+        // Danach darf ein erfolgreicher anderer Ereignistyp den Fehler nicht verdecken.
+        let visibleUpdate = runningEvents.isEmpty
+            ? (failedEvents.values.min { $0.type.rawValue < $1.type.rawValue } ?? update)
+            : update
+        phase = visibleUpdate.phase
+        detail = visibleUpdate.detail
+        tooltip = visibleUpdate.tooltip
     }
 
-    private func markLocalChangeSaved() {
+    func markLocalChangeSaved() {
         guard !isSyncDisabled, !isCloudUnavailable, phase != .syncing else { return }
 
         phase = .pendingExport
@@ -522,7 +581,8 @@ final class CloudSyncStatusCenter: ObservableObject {
         remoteChangeCount += 1
         syncEventCount += 1
 
-        guard !isSyncDisabled, !isCloudUnavailable, phase != .syncing else { return }
+        guard !isSyncDisabled, !isCloudUnavailable, phase != .syncing,
+              failedEvents.isEmpty else { return }
 
         pendingExportWatchdog?.cancel()
         pendingExportWatchdog = nil
@@ -674,6 +734,10 @@ struct CloudSyncStatusBadge: View {
             showsDetail = true
         } label: {
             CloudSyncStatusIcon(phase: status.phase)
+#if os(iOS)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+#endif
         }
         .buttonStyle(.plain)
         .help(status.tooltip)
@@ -1004,7 +1068,8 @@ enum CloudSyncErrorFormatter {
     }
 }
 
-private struct CloudSyncEventUpdate: Sendable {
+struct CloudSyncEventUpdate: Sendable {
+    let type: NSPersistentCloudKitContainer.EventType
     let phase: CloudSyncStatusCenter.Phase
     let detail: String
     let tooltip: String
@@ -1013,20 +1078,39 @@ private struct CloudSyncEventUpdate: Sendable {
     let isRunning: Bool
 
     init(event: NSPersistentCloudKitContainer.Event) {
-        identifier = event.identifier
-        isRunning = event.endDate == nil
-        completedImport = event.type == .import && event.endDate != nil && event.succeeded
-        if event.endDate == nil {
+        self.init(
+            identifier: event.identifier,
+            type: event.type,
+            startDate: event.startDate,
+            endDate: event.endDate,
+            succeeded: event.succeeded,
+            error: event.error
+        )
+    }
+
+    /// Die Ereignisfelder getrennt vom Framework-Objekt halten die Auswertung in Tests
+    /// reproduzierbar, ohne einen echten CloudKit-Import auslösen zu müssen.
+    init(
+        identifier: UUID,
+        type: NSPersistentCloudKitContainer.EventType,
+        startDate: Date,
+        endDate: Date?,
+        succeeded: Bool,
+        error: Error?
+    ) {
+        self.type = type
+        self.identifier = identifier
+        isRunning = endDate == nil
+        completedImport = type == .import && endDate != nil && succeeded && error == nil
+        if endDate == nil {
             phase = .syncing
-            detail = event.type.inProgressTitle
-            tooltip = String(localized: "\(event.type.detailTitle) läuft seit \(AnkerDateFormat.clock(event.startDate)).")
+            detail = type.inProgressTitle
+            tooltip = String(localized: "\(type.detailTitle) läuft seit \(AnkerDateFormat.clock(startDate)).")
             return
         }
 
-        if event.succeeded {
-            let endDate = event.endDate ?? Date()
-            phase = .synced
-            detail = String(localized: "Zuletzt \(AnkerDateFormat.clock(endDate))")
+        if succeeded {
+            let endDate = endDate ?? startDate
 
             // **Erfolgreich heisst nicht: alles durch.** `succeeded` sagt nur, dass die
             // Aktivitaet durchgelaufen ist — einzelne Records koennen dabei abgewiesen worden
@@ -1035,25 +1119,29 @@ private struct CloudSyncEventUpdate: Sendable {
             // die Aenderung das andere Geraet nie erreichte. Der haeufigste Grund steht in
             // `CloudSyncErrorFormatter.hint(for:)` — in Production ist das Schema
             // schreibgeschuetzt, ein dort unbekanntes Feld laesst den Record auflaufen.
-            if let error = event.error {
+            if let error {
+                phase = .issue
+                detail = type.issueTitle
                 let description = CloudSyncErrorFormatter.describe(error)
-                tooltip = String(localized: "\(event.type.detailTitle) abgeschlossen um \(AnkerDateFormat.clock(endDate)), aber nicht vollständig: \(description)")
-                cloudSyncLog.warning("\(event.type.detailTitle, privacy: .public) abgeschlossen, aber mit Fehler — \(description, privacy: .public)")
+                tooltip = String(localized: "\(type.detailTitle) abgeschlossen um \(AnkerDateFormat.clock(endDate)), aber nicht vollständig: \(description)")
+                cloudSyncLog.warning("\(type.detailTitle, privacy: .public) abgeschlossen, aber mit Fehler — \(description, privacy: .public)")
             } else {
-                tooltip = String(localized: "\(event.type.detailTitle) erfolgreich abgeschlossen um \(AnkerDateFormat.clock(endDate)).")
-                cloudSyncLog.notice("\(event.type.detailTitle, privacy: .public) erfolgreich")
+                phase = .synced
+                detail = String(localized: "Zuletzt \(AnkerDateFormat.clock(endDate))")
+                tooltip = String(localized: "\(type.detailTitle) erfolgreich abgeschlossen um \(AnkerDateFormat.clock(endDate)).")
+                cloudSyncLog.notice("\(type.detailTitle, privacy: .public) erfolgreich")
             }
         } else {
             phase = .issue
-            detail = event.type.issueTitle
+            detail = type.issueTitle
 
-            if let error = event.error {
+            if let error {
                 let description = CloudSyncErrorFormatter.describe(error)
-                tooltip = String(localized: "\(event.type.detailTitle): \(description)")
-                cloudSyncLog.error("\(event.type.detailTitle, privacy: .public) fehlgeschlagen — \(description, privacy: .public)")
+                tooltip = String(localized: "\(type.detailTitle): \(description)")
+                cloudSyncLog.error("\(type.detailTitle, privacy: .public) fehlgeschlagen — \(description, privacy: .public)")
             } else {
-                tooltip = String(localized: "\(event.type.detailTitle) konnte nicht abgeschlossen werden.")
-                cloudSyncLog.error("\(event.type.detailTitle, privacy: .public) fehlgeschlagen ohne Fehlerobjekt")
+                tooltip = String(localized: "\(type.detailTitle) konnte nicht abgeschlossen werden.")
+                cloudSyncLog.error("\(type.detailTitle, privacy: .public) fehlgeschlagen ohne Fehlerobjekt")
             }
         }
     }

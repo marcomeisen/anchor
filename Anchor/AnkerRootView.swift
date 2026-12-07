@@ -217,14 +217,12 @@ struct AnkerRootView: View {
         VStack(spacing: 0) {
             AnkerPhoneHeader(showsBack: showsBack) {
                 AnkerHeaderButton(icon: .search, label: "Suchen") { showingSearch = true }
-                if cloudSyncStatus.phase == .syncing || cloudSyncStatus.phase == .issue || cloudSyncStatus.isShowingManualSync {
-                    CloudSyncStatusBadge(status: cloudSyncStatus)
-                        .frame(width: 44, height: 44)
-                }
+                // Die Sync-Diagnose bleibt auch bei unauffälligem Status erreichbar.
+                CloudSyncStatusBadge(status: cloudSyncStatus)
+                    .frame(width: 44, height: 44)
                 AnkerHeaderButton(icon: .settings, label: "Einstellungen öffnen") { showingSettings = true }
             }
-            // Der normale Speicherzustand steht in den Einstellungen; nur laufende Arbeit
-            // und Probleme beanspruchen Platz in der Kopfzeile.
+            // Zusätzlichen Erklärungstext zeigen nur Probleme und die manuelle Prüfung.
             if cloudSyncStatus.isShowingManualSync || cloudSyncStatus.phase == .issue {
                 CloudSyncStatusRow(status: cloudSyncStatus)
                     .padding(.horizontal, AnkerSpacing.screenPadding)

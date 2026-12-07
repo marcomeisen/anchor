@@ -2,6 +2,8 @@
 
 ## 2026-12-07
 
+- **iPhone-Sync-Diagnose jederzeit erreichbar:** Das Wolkensymbol bleibt auch bei „Aktuell“ sichtbar und hat eine vollständig antippbare 44-pt-Fläche. Die Korrekturen sind für iOS und macOS als Version 1.1, Build 26 vorbereitet.
+- **iCloud-Status ohne falsche Entwarnung:** Eine manuelle Prüfung bestätigt nur die Anmeldung und beobachtete Sync-Ereignisse. Ohne neues Ereignis steht „Abgleich noch nicht bestätigt“; ausstehende Exporte, laufende Übertragungen und konkrete Fehler bleiben sichtbar. Ein mit Fehler beendeter Import gilt nicht mehr als erfolgreicher erster Abgleich.
 - **TestFlight 1.1 vorbereitet:** Das App-Target verwendet in Debug und Release Version 1.1 und Build 25 für iOS und macOS. Die Release-Anleitung erklärt zusätzlich den eigenen Xcode-Cloud-Buildzähler, der vor dem nächsten Cloud-Upload über dem bereits hochgeladenen Build 24 liegen muss.
 - **Startansicht ohne Zwischenwechsel:** iPhone, iPad und Mac bauen die Navigation erst nach dem Auflösen der gespeicherten Startansicht auf. Menübefehle und das Zurückschreiben des Navigationsstands werden ebenfalls erst danach freigegeben; ein bereits empfangener Deep Link behält Vorrang.
 - **Syntax-Erfassung wieder erkennbar:** Die leere Eingabe zeigt erneut die Hilfe für Anker- und Tageskürzel. Beim Tippen erscheint an derselben Stelle die aufgelöste Zuordnung; VoiceOver nennt die Syntax direkt am Eingabefeld. Tastaturkürzel und Auswahlmenüs bleiben gemeinsam nutzbar.

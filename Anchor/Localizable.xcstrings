@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "Abgleich noch nicht bestätigt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich noch nicht bestätigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync not yet confirmed"
+          }
+        }
+      }
+    },
+    "Der iCloud-Account ist angemeldet. In dieser Prüfung wurde kein neuer Abgleich bestätigt; ob alle Änderungen übertragen sind, ist noch unbekannt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iCloud-Account ist angemeldet. In dieser Prüfung wurde kein neuer Abgleich bestätigt; ob alle Änderungen übertragen sind, ist noch unbekannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud account is signed in. No new sync was confirmed during this check; whether all changes have been transferred is still unknown."
+          }
+        }
+      }
+    },
     "Alle %lld ansehen" : {
       "localizations" : {
         "de" : {
