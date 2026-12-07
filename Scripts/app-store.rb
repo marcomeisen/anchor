@@ -1,16 +1,19 @@
 require "base64"
 require "digest"
+require "fileutils"
 require "json"
 require "net/http"
 require "open3"
 require "openssl"
+require "tmpdir"
 require "uri"
 
 Dir.chdir(File.expand_path("..", __dir__))
 BUNDLE_ID = "com.marcomeisen.Anchor"
 PLATFORMS = { "iOS" => "IOS", "macOS" => "MAC_OS" }.freeze
 DISPLAYS = {
-  "iphone" => [[1320, 2868], [2868, 1320]],
+  "iphone" => [[1206, 2622], [2622, 1206]],
+  "iphone-large" => [[1320, 2868], [2868, 1320]],
   "ipad" => [[2064, 2752], [2752, 2064]],
   "mac" => [[1280, 800], [1440, 900], [2560, 1600], [2880, 1800]]
 }.freeze
@@ -23,7 +26,7 @@ def command(*args)
   output.strip
 end
 
-def localized_metadata
+def localized_metadata(version = nil)
   markdown = File.read("AppStore/Metadaten.md")
   german, english = markdown.split(/^### Englisch .*$/, 2)
   support = markdown[/^\| Support-URL \| (https:\/\/\S+) \|$/, 1] or raise "Support-URL fehlt in Metadaten.md."
@@ -37,26 +40,156 @@ def localized_metadata
     {
       "promotionalText" => metadata_field(section, promo, 170),
       "description" => metadata_field(section, description, 4000),
-      "keywords" => metadata_field(section, keywords, 100),
+      "keywords" => metadata_field(section, keywords, 100, bytes: true),
       "supportUrl" => support,
       "reviewNotes" => metadata_field(markdown, notes, 4000)
     }
   end
+  if version
+    texts.each do |locale, fields|
+      path = "AppStore/Updates/#{version}.#{locale}.txt"
+      raise "Versionshinweise fehlen: #{path}." unless File.file?(path)
+      value = File.read(path).strip
+      raise "#{path}: erwartet 1 bis 4000 Zeichen." unless value.length.between?(1, 4000)
+      fields["whatsNew"] = value
+    end
+  end
+  review_notes = texts.values.map { |fields| fields.fetch("reviewNotes") }.join("\n\n---\n\n")
+  raise "Review-Notizen überschreiten zusammen 4000 UTF-8-Bytes." if review_notes.bytesize > 4000
   [texts, privacy, copyright]
 end
 
-def metadata_field(section, name, limit)
+def metadata_field(section, name, limit, bytes: false)
   heading = /^\*\*#{Regexp.escape(name)}(?: \([^\n]*\))?(?:\*\*\s*\n\n```\n(.+?)\n```|:\*\* `([^`]+)`)/m
   match = section.match(heading)
   value = match && (match[1] || match[2])
-  raise "Metadatenfeld #{name} fehlt oder überschreitet #{limit} Zeichen." unless value && value.length.between?(1, limit)
+  length = value && (bytes ? value.bytesize : value.length)
+  unit = bytes ? "UTF-8-Bytes" : "Zeichen"
+  raise "Metadatenfeld #{name} fehlt oder überschreitet #{limit} #{unit}." unless length && length.between?(1, limit)
   value
 end
 
+def screenshot_root
+  File.expand_path(ENV.fetch("ANCHORIT_SCREENSHOTS_PATH") do
+    File.join(ENV.fetch("ANCHORIT_RELEASE_OUTPUT", "build/release"), "Screenshots")
+  end)
+end
+
 def screenshot_paths(locale, device)
-  paths = Dir.glob("AppStore/Screenshots/#{locale}/#{device}-*.{jpg,jpeg,png}")
-  paths = Dir.glob("AppStore/Screenshots/#{device}-*.{jpg,jpeg,png}") if locale == "de" && paths.empty?
-  paths.sort
+  Dir.glob(File.join(screenshot_root, locale, "#{device}-[0-9]*.{jpg,jpeg,png}")).sort
+end
+
+def source_fingerprint
+  paths = command("git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--",
+                  "Anchor", "Anchor.xcodeproj", "Scripts/store-screenshots.sh").split("\0").uniq.sort
+  digest = Digest::SHA256.new
+  paths.select { |path| File.file?(path) }.each do |path|
+    digest.update("#{path}\0#{Digest::SHA256.file(path).hexdigest}\n")
+  end
+  digest.hexdigest
+end
+
+def screenshot_devices(platform)
+  platform == "IOS" ? %w[iphone iphone-large ipad] : %w[mac]
+end
+
+def verify_screenshot_manifests(version, platforms = PLATFORMS.values)
+  fingerprint = source_fingerprint
+  platforms.each do |platform|
+    file = File.join(screenshot_root, platform == "IOS" ? "manifest-ios.json" : "manifest-macos.json")
+    raise "Aktuelle Store-Aufnahmen fehlen: #{file}. Zuerst Scripts/store-screenshots.sh all auf dem Mac ausführen." unless File.file?(file)
+    manifest = JSON.parse(File.read(file))
+    unless manifest["formatVersion"] == 1 && manifest["platform"] == platform &&
+           manifest["version"] == version && manifest["sourceFingerprint"] == fingerprint
+      raise "#{file}: Aufnahmen passen nicht zu Version #{version} und dem aktuellen Quellstand. Neu aufnehmen."
+    end
+    devices = screenshot_devices(platform)
+    expected = LOCALES.values.flat_map do |locale|
+      devices.flat_map do |device|
+        paths = screenshot_paths(locale, device)
+        unless paths.length.between?(1, 10)
+          raise "#{locale}/#{device}: erwartet 1 bis 10 aktuelle Aufnahmen, gefunden #{paths.length}."
+        end
+        paths
+      end
+    end
+    records = manifest.fetch("files")
+    recorded = records.map do |record|
+      path = File.expand_path(record.fetch("path"), screenshot_root)
+      unless path.start_with?(screenshot_root + File::SEPARATOR) && expected.include?(path)
+        raise "#{file}: unerwarteter Bildpfad #{record['path']}."
+      end
+      unless Digest::SHA256.file(path).hexdigest == record.fetch("sha256")
+        raise "#{path}: Datei wurde seit der Aufnahme verändert. Neu aufnehmen."
+      end
+      path
+    end
+    unless recorded.uniq.length == recorded.length && recorded.sort == expected.sort && !expected.empty?
+      raise "#{file}: Bildliste fehlt, enthält Duplikate oder stimmt nicht mit den Dateien überein."
+    end
+  end
+end
+
+def export_metadata(version, destination)
+  texts, privacy, copyright = localized_metadata(version)
+  FileUtils.mkdir_p(destination)
+  texts.each do |locale, fields|
+    directory = File.join(destination, locale)
+    FileUtils.mkdir_p(directory)
+    fields.each { |name, value| File.write(File.join(directory, "#{name}.txt"), value + "\n") }
+  end
+  combined = texts.values.map { |fields| fields.fetch("reviewNotes") }.join("\n\n---\n\n")
+  File.write(File.join(destination, "review-notes.txt"), combined + "\n")
+  File.write(File.join(destination, "metadata.json"), JSON.pretty_generate({
+    version: version, copyright: copyright, privacyPolicyUrl: privacy,
+    releaseType: "MANUAL", localizations: texts
+  }) + "\n")
+  puts "Store-Texte für #{version} geprüft und exportiert: #{destination}"
+end
+
+def package_store(version)
+  preflight(version)
+  destination = File.expand_path(File.join(ENV.fetch("ANCHORIT_RELEASE_OUTPUT", "build/release"), "Store-#{version}"))
+  parent = File.dirname(destination)
+  FileUtils.mkdir_p(parent)
+  directory = Dir.mktmpdir("Store-#{version}-staging-", parent)
+  export_metadata(version, File.join(directory, "Metadata"))
+  images = File.join(directory, "Screenshots")
+  FileUtils.mkdir_p(images)
+  PLATFORMS.each_value do |platform|
+    manifest_name = platform == "IOS" ? "manifest-ios.json" : "manifest-macos.json"
+    manifest = JSON.parse(File.read(File.join(screenshot_root, manifest_name)))
+    manifest.fetch("files").each do |image|
+      target = File.join(images, image.fetch("path"))
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(screenshot_root, image.fetch("path")), target)
+    end
+    FileUtils.cp(File.join(screenshot_root, manifest_name), File.join(images, manifest_name))
+  end
+  %w[Metadaten.md Release.md TestFlight-1.1.md Screenshots-1.1.md Codex-Release-1.1.md].each do |file|
+    FileUtils.cp(File.join("AppStore", file), File.join(directory, file))
+  end
+  File.write(File.join(directory, "README.txt"), <<~TEXT)
+    Anchorit #{version} — Store-Unterlagen
+
+    Metadata/de-DE und Metadata/en-US: fertige Texte für die Versionslokalisierungen.
+    Metadata/review-notes.txt: gemeinsame Review-Notizen.
+    Screenshots/de und Screenshots/en: echte App-Aufnahmen mit Demodaten.
+    Screenshots/manifest-*.json: Quellstand, App-Version, Build und Bild-Hashes.
+    Screenshots-1.1.md: Reihenfolge und Sichtprüfung.
+
+    Die automatische Prüfung umfasst Vollständigkeit, Bildformate und Quellstand.
+    Die Bilder müssen vor der Übernahme in App Store Connect visuell geprüft werden.
+    Native Geräteabnahme, signierte Archive, Upload und Review sind separate Schritte.
+    Namen und Untertitel bei Bedarf aus Metadaten.md übernehmen; der API-Entwurf
+    übernimmt Beschreibung, Werbetext, Keywords, Neuerungen und Review-Notizen.
+  TEXT
+  if File.exist?(destination)
+    backup = Dir.mktmpdir("Store-#{version}-previous-", parent)
+    FileUtils.mv(destination, File.join(backup, File.basename(destination)))
+  end
+  FileUtils.mv(directory, destination)
+  puts "Store-Unterlagen zusammengestellt: #{destination}"
 end
 
 def http_request(uri, request)
@@ -82,20 +215,20 @@ def check_public_page(url)
   raise "zu viele Weiterleitungen"
 end
 
-def preflight
-  texts, privacy, copyright = localized_metadata
+def preflight(version, platforms = PLATFORMS.values)
+  texts, privacy, copyright = localized_metadata(version)
+  verify_screenshot_manifests(version, platforms)
   errors = []
   %w[Anchor/LegalScreens.swift docs/support.html docs/datenschutz.html].each do |path|
     errors << "#{path} enthält Kontaktplatzhalter." if File.read(path).match?(PLACEHOLDER)
   end
   errors << "Metadaten.md enthält einen Copyright-Platzhalter." if copyright.match?(PLACEHOLDER)
 
-  DISPLAYS.each do |device, sizes|
-    primary = screenshot_paths("de", device)
-    errors << "#{device}: erwartet 1 bis 10 deutsche Bildschirmfotos, gefunden #{primary.length}." unless primary.length.between?(1, 10)
+  platforms.flat_map { |platform| screenshot_devices(platform) }.each do |device|
+    sizes = DISPLAYS.fetch(device)
     LOCALES.each_value do |locale|
       paths = screenshot_paths(locale, device)
-      errors << "#{locale}/#{device}: mehr als 10 Bildschirmfotos." if paths.length > 10
+      errors << "#{locale}/#{device}: erwartet 1 bis 10 Bildschirmfotos, gefunden #{paths.length}." unless paths.length.between?(1, 10)
       paths.each do |path|
         properties = command("sips", "-g", "pixelWidth", "-g", "pixelHeight", "-g", "hasAlpha", path)
         size = %w[pixelWidth pixelHeight].map { |key| properties[/#{key}: (\d+)/, 1].to_i }
@@ -117,7 +250,7 @@ def preflight
     warn errors.map { |error| "– #{error}" }.join("\n")
     exit 1
   end
-  puts "Store-Metadaten, Kontaktangaben, Bildschirmfotos und öffentliche URLs geprüft."
+  puts "Store-Metadaten #{version}, Kontaktangaben, aktuelle Bildschirmfotos und öffentliche URLs geprüft."
 end
 
 def verify_archive(platform, path, version, build)
@@ -251,6 +384,8 @@ class AppStoreConnect
   end
 
   def draft(platform, version, build)
+    texts, privacy, copyright = localized_metadata(version)
+    review_notes = texts.values.map { |fields| fields.fetch("reviewNotes") }.join("\n\n---\n\n")
     build_resource = builds(platform, version, build).find do |item|
       attributes = item.fetch("attributes")
       attributes["processingState"] == "VALID" && !attributes["expired"] &&
@@ -258,11 +393,13 @@ class AppStoreConnect
     end
     raise "Kein verwendbarer Build #{version} (#{build}) für #{platform}." unless build_resource
 
-    texts, privacy, copyright = localized_metadata
     raise "Für den App-Store-Entwurf fehlt der verbindliche Copyright-Name." if copyright.match?(PLACEHOLDER)
     check_public_page(texts.fetch("de-DE").fetch("supportUrl"))
     check_public_page(privacy)
     current = versions(platform, version).first
+    if current && !%w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED].include?(version_state(current))
+      raise "#{platform} #{version}: #{version_state(current)}. Nur einen bearbeitbaren Entwurf ändern."
+    end
     attributes = { "releaseType" => "MANUAL", "copyright" => copyright }
     if current
       patch(current, attributes)
@@ -276,8 +413,6 @@ class AppStoreConnect
     localizations = list("/v1/appStoreVersions/#{id}/appStoreVersionLocalizations")
     texts.each do |locale, fields|
       fields = fields.reject { |field, _| field == "reviewNotes" }
-      update = "AppStore/Updates/#{version}.#{locale}.txt"
-      fields["whatsNew"] = File.read(update).strip if File.file?(update)
       existing = localizations.find { |item| item.dig("attributes", "locale") == locale }
       if existing
         patch(existing, fields)
@@ -288,8 +423,6 @@ class AppStoreConnect
     end
     update_privacy_url(privacy)
     details = list_review_detail(id)
-    review_notes = texts.values.map { |fields| fields.fetch("reviewNotes") }.join("\n\n---\n\n")
-    raise "Review-Notizen überschreiten zusammen 4000 Zeichen." if review_notes.length > 4000
     notes = { "demoAccountRequired" => false, "notes" => review_notes }
     if details
       patch(details, notes)
@@ -366,28 +499,65 @@ class AppStoreConnect
     attributes["appVersionState"] || attributes["appStoreState"]
   end
 
-  def media(platform, version)
+  def media(platform, version, replace: false)
     current = versions(platform, version).first or raise "Der Versionsentwurf fehlt."
+    ensure_media_editable(current)
     localizations = list("/v1/appStoreVersions/#{current.fetch('id')}/appStoreVersionLocalizations")
+    missing = LOCALES.keys - localizations.map { |locale| locale.dig("attributes", "locale") }
+    raise "Im Versionsentwurf fehlen Lokalisierungen: #{missing.join(', ')}. Zuerst draft ausführen." unless missing.empty?
     library = request("GET", "/v1/apps/#{app_id}/assetLibrary").fetch("data")
     catalog = list("/v1/appAssetLibraryRefData", "filter[features]" => "APP_STORE_VERSIONS").first.fetch("attributes")
     feature = catalog.fetch("features").find { |entry| entry["featureId"] == "APP_STORE_VERSIONS" }
     policy = feature.fetch("placementPolicies").find { |entry| entry["placementType"] == "APP_SCREENSHOT" }
-    devices = platform == "IOS" ? %w[iphone ipad] : %w[mac]
+    devices = platform == "IOS" ? %w[iphone iphone-large ipad] : %w[mac]
+    plans = []
     localizations.each do |locale|
       language = LOCALES[locale.dig("attributes", "locale")]
       next unless language
       devices.each do |device|
         paths = screenshot_paths(language, device)
-        next if paths.empty?
         group, limit = screenshot_group(catalog, policy, device)
-        place_images(locale, library, group, limit, paths)
+        unless paths.length.between?(1, limit)
+          raise "#{language}/#{device}: erwartet 1 bis #{limit} Bildschirmfotos, gefunden #{paths.length}."
+        end
+        if plans.any? { |plan| plan[:locale].fetch("id") == locale.fetch("id") && plan[:group] == group }
+          raise "Mehrere Gerätegrößen verwenden #{group}. ASC_*_SCREENSHOT_GROUP prüfen."
+        end
+        plans << { locale: locale, group: group, limit: limit, paths: paths }
       end
+    end
+
+    # Alle neuen Bilder der Plattform müssen bereitstehen, bevor bestehende
+    # Platzierungen verändert werden. Ein fehlgeschlagener Upload lässt sie intakt.
+    plans.each do |plan|
+      plan[:images] = plan[:paths].map { |path| image_asset(library, path) }
+      validate_media_images(plan[:images], plan[:limit], plan[:group])
+      existing = screenshot_placements(plan[:locale], plan[:group])
+      media_replacement(existing, plan[:images], plan[:group], replace: replace)
+    end
+    refreshed = versions(platform, version).find { |item| item.fetch("id") == current.fetch("id") }
+    raise "Der Versionsentwurf wurde während des Uploads geändert." unless refreshed
+    ensure_media_editable(refreshed)
+    plans.each do |plan|
+      place_images(plan[:locale], library, plan[:group], plan[:limit], plan[:paths],
+                   replace: replace, images: plan[:images])
+    end
+  end
+
+  def ensure_media_editable(version)
+    state = version_state(version)
+    unless %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED].include?(state)
+      raise "Bildschirmfotos dürfen nur in einem bearbeitbaren Versionsentwurf geändert werden (aktuell: #{state})."
     end
   end
 
   def screenshot_group(catalog, policy, device)
-    preferred = { "iphone" => "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", "mac" => "MAC_PROFILE" }[device]
+    preferred = {
+      "iphone" => "IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE",
+      "iphone-large" => "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+      "ipad" => nil,
+      "mac" => "MAC_PROFILE"
+    }.fetch(device)
     display_ids = catalog.fetch("displayClasses").select do |display|
       display["deviceFamily"] == "IPAD" && (Array(display["screenDimensions"]) & %w[12.9 13 13.0]).any?
     end.map { |display| display.fetch("displayClassId") }
@@ -396,25 +566,86 @@ class AppStoreConnect
       id = group.fetch("placementProfileGroupId")
       allowed.include?(id) && (preferred ? id == preferred : display_ids.include?(group["displayClassId"]) && id.start_with?("IPAD"))
     end
-    override = ENV["ASC_#{device.upcase}_SCREENSHOT_GROUP"]
+    override = ENV["ASC_#{device.tr('-', '_').upcase}_SCREENSHOT_GROUP"]
     group = override || (matches.one? && matches.first.fetch("placementProfileGroupId"))
-    raise "Keine eindeutige Screenshot-Gruppe für #{device}: #{matches.map { |item| item['placementProfileGroupId'] }.join(', ')}." unless allowed.include?(group)
+    known = catalog.fetch("placementProfileGroups").map { |entry| entry.fetch("placementProfileGroupId") }
+    unless allowed.include?(group) && known.include?(group)
+      raise "Keine gültige, eindeutige Screenshot-Gruppe für #{device}: #{matches.map { |item| item['placementProfileGroupId'] }.join(', ')}."
+    end
     limit = policy.fetch("groupLimits").find { |entry| entry.fetch("groupIds").include?(group) }.fetch("maxCount")
     [group, limit]
   end
 
-  def place_images(locale, library, group, limit, paths)
-    query = { "filter[placementType]" => "APP_SCREENSHOT", "filter[placementGroup]" => group, "include" => "image" }
-    existing = list("/v1/appStoreVersionLocalizations/#{locale.fetch('id')}/placements", query)
-    images = paths.map { |path| image_asset(library, path) }.uniq { |image| image.fetch("id") }
-    placed = existing.map { |item| item.dig("relationships", "image", "data", "id") }
-    remaining = images.reject { |image| placed.include?(image.fetch("id")) }
-    raise "#{group} hat zu wenig freie Plätze. Vorhandene Screenshots in App Store Connect prüfen." if existing.length + remaining.length > limit
-    remaining.each do |image|
-      create("appAssetLibraryPlacements", { "placementType" => "APP_SCREENSHOT", "placementGroup" => group },
-             { "image" => { "data" => relation(image) }, "appStoreVersionLocalization" => { "data" => relation(locale) } })
+  def screenshot_placements(locale, group)
+    query = {
+      "filter[placementType]" => "APP_SCREENSHOT", "filter[placementGroup]" => group,
+      "sort" => "placementGroupPosition", "include" => "image"
+    }
+    list("/v1/appStoreVersionLocalizations/#{locale.fetch('id')}/placements", query).tap do |entries|
+      entries.each do |entry|
+        target = entry.dig("relationships", "appStoreVersionLocalization", "data", "id")
+        unless entry.dig("attributes", "placementType") == "APP_SCREENSHOT" &&
+               entry.dig("attributes", "placementGroup") == group &&
+               (target.nil? || target == locale.fetch("id")) &&
+               entry.dig("relationships", "image", "data", "id")
+          raise "Apple lieferte eine unerwartete Platzierung für #{locale.fetch('id')}/#{group}; keine Änderung."
+        end
+      end
     end
-    puts "#{locale.dig('attributes', 'locale')}: #{paths.length} Aufnahmen für #{group} zugeordnet."
+  end
+
+  def validate_media_images(images, limit, group)
+    unless images.length.between?(1, limit) && images.map { |image| image.fetch("id") }.uniq.length == images.length
+      raise "#{group}: erwartet 1 bis #{limit} unterschiedliche Bildschirmfotos."
+    end
+    images.each do |image|
+      attributes = image.fetch("attributes")
+      ready_states = %w[PREPARE_FOR_SUBMISSION READY_FOR_REVIEW WAITING_FOR_REVIEW IN_REVIEW ACCEPTED APPROVED]
+      unless attributes["specId"] && attributes["imageAsset"] &&
+             ready_states.include?(attributes["state"])
+        raise "#{group}: Ein neues Bild ist noch nicht zur Platzierung bereit (#{attributes['state']})."
+      end
+    end
+  end
+
+  def media_replacement(existing, images, group, replace:)
+    wanted = images.map { |image| image.fetch("id") }
+    retained = {}
+    obsolete = existing.reject do |placement|
+      image_id = placement.dig("relationships", "image", "data", "id")
+      next false unless wanted.include?(image_id) && !retained.key?(image_id)
+      retained[image_id] = placement
+    end
+    if !replace && !obsolete.empty?
+      raise "#{group}: Vorhandene Bildschirmfotos würden mit dem neuen Satz vermischt. Für den geprüften Austausch media mit --replace ausführen."
+    end
+    [retained, obsolete]
+  end
+
+  def place_images(locale, library, group, limit, paths, replace: false, images: nil)
+    images ||= paths.map { |path| image_asset(library, path) }
+    validate_media_images(images, limit, group)
+    existing = screenshot_placements(locale, group)
+    retained, obsolete = media_replacement(existing, images, group, replace: replace)
+    # Nur die zuvor über diesen Versionsentwurf, Sprache und Gruppe gelesenen
+    # Platzierungen entfernen. Die Assets und ihre anderen Verwendungen bleiben.
+    obsolete.each { |placement| request("DELETE", "/v1/appAssetLibraryPlacements/#{placement.fetch('id')}") }
+    ordered = images.map do |image|
+      retained[image.fetch("id")] || create("appAssetLibraryPlacements",
+        { "placementType" => "APP_SCREENSHOT", "placementGroup" => group },
+        { "image" => { "data" => relation(image) }, "appStoreVersionLocalization" => { "data" => relation(locale) } })
+    end
+    unless existing.map { |item| item.fetch("id") } == ordered.map { |item| item.fetch("id") }
+      create("appAssetLibraryPlacementOrderingRequests", { "placementGroup" => group }, {
+        "orderedPlacements" => { "data" => ordered.map { |item| relation(item) } },
+        "appStoreVersionLocalization" => { "data" => relation(locale) }
+      })
+    end
+    actual = screenshot_placements(locale, group).map { |item| item.dig("relationships", "image", "data", "id") }
+    unless actual == images.map { |image| image.fetch("id") }
+      raise "#{group}: Apple hat die gewünschte Bildreihenfolge noch nicht bestätigt. Denselben media-Befehl erneut ausführen."
+    end
+    puts "#{locale.dig('attributes', 'locale')}: #{images.length} aktuelle Aufnahmen für #{group} in geprüfter Reihenfolge zugeordnet."
   end
 
   def image_asset(library, path)
@@ -455,11 +686,25 @@ def parse_version_build(version, build)
   end
 end
 
+if __FILE__ == $PROGRAM_NAME
 begin
   action, *args = ARGV
   case action
+  when "fingerprint"
+    puts source_fingerprint
   when "preflight"
-    preflight
+    version = args.first || "1.1"
+    parse_version_build(version, "1")
+    preflight(version)
+  when "metadata"
+    version = args.first || "1.1"
+    parse_version_build(version, "1")
+    destination = args[1] || File.join(ENV.fetch("ANCHORIT_RELEASE_OUTPUT", "build/release"), "Store-#{version}", "Metadata")
+    export_metadata(version, destination)
+  when "package"
+    version = args.first || "1.1"
+    parse_version_build(version, "1")
+    package_store(version)
   when "archive"
     raise "archive <iOS|macOS> <Pfad> <Version> <Build>" unless args.length == 4
     verify_archive(*args)
@@ -472,10 +717,16 @@ begin
       version, build = args
       parse_version_build(version, build)
     elsif %w[media publish].include?(action)
-      platform, version = args
+      platform, version, option = args
+      if action == "media"
+        raise "media <iOS|macOS> <Version> [--replace]" unless args.length.between?(2, 3) && [nil, "--replace"].include?(option)
+      elsif args.length != 2
+        raise "publish <iOS|macOS> <Version>"
+      end
       api_platform = PLATFORMS.fetch(platform)
       parse_version_build(version, "1")
     end
+    preflight(version, [api_platform]) if %w[media submit].include?(action)
     api = AppStoreConnect.new
     case action
     when "status"
@@ -505,16 +756,16 @@ begin
     when "draft"
       api.draft(api_platform, version, build)
     when "media"
-      api.media(api_platform, version)
+      api.media(api_platform, version, replace: option == "--replace")
     when "submit"
-      preflight
       api.submit(api_platform, version, build)
     when "publish"
       api.publish(api_platform, version)
     end
   else
-    abort "Aufruf: ruby Scripts/app-store.rb preflight|status|draft|media|submit|publish"
+    abort "Aufruf: ruby Scripts/app-store.rb metadata|package|preflight|status|draft|media|submit|publish"
   end
 rescue StandardError => error
   abort error.message
+end
 end

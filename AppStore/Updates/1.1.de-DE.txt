@@ -1,0 +1,8 @@
+Anchorit 1.1 bringt eine überarbeitete Oberfläche für iPhone, iPad und Mac.
+
+• Klarere Schrift, übersichtliche Anker und eine neue Navigation erleichtern die Wochenplanung.
+• Auf dem iPhone bleiben Ankernamen auch in der Tagesansicht der Woche sichtbar.
+• Das Mac-Wochenraster bleibt in schmalen Fenstern lesbar und lässt sich seitlich scrollen.
+• Hinweise und Auswahlmenüs helfen dabei, Aufgaben per Texteingabe einem Anker und einem Tag zuzuweisen.
+• Die iCloud-Diagnose bleibt auf dem iPhone erreichbar und unterscheidet Anmeldung, laufende Übertragung und bestätigte Ereignisse genauer.
+• Ankerzuordnungen werden beim Bearbeiten eines Aufgabentitels bewahrt.

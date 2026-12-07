@@ -40,7 +40,22 @@ case "${1:-}" in
         ;;
     preflight)
         check_code
-        "${store[@]}" preflight
+        "${store[@]}" preflight "${2:-1.1}"
+        ;;
+    prepare-store)
+        version="${2:-1.1}"
+        if [[ "$(uname -s)" != Darwin ]]; then
+            echo 'Die vollständige Vorbereitung benötigt einen Mac mit Xcode: Tests, echte Bildschirmfotos und Bildprüfung.' >&2
+            exit 1
+        fi
+        # Texte früh prüfen; die Aufnahmen entstehen anschließend aus dem aktuellen Quellstand.
+        "${store[@]}" metadata "$version"
+        bash Scripts/release.sh verify
+        bash Scripts/store-screenshots.sh all
+        "${store[@]}" package "$version"
+        echo "Fertig vorbereitet: $output/Store-$version"
+        echo 'Als Nächstes Bilder ansehen und den vorgesehenen Build auf den Geräten abnehmen.'
+        echo 'Es wurde kein Archiv hochgeladen und keine Version eingereicht.'
         ;;
     archive|upload)
         action="$1"
@@ -52,6 +67,7 @@ case "${1:-}" in
         fi
         root="$output/$version-$build"
         mkdir -p "$root"
+        fingerprint="$("${store[@]}" fingerprint)"
         auth=()
         if [[ -n "${ASC_ISSUER_ID:-}" && -n "${ASC_KEY_ID:-}" && -n "${ASC_KEY_PATH:-}" ]]; then
             auth=(-authenticationKeyIssuerID "$ASC_ISSUER_ID" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyPath "$ASC_KEY_PATH")
@@ -62,18 +78,38 @@ case "${1:-}" in
                 destination='platform=macOS'
                 if [[ "$platform" == iOS ]]; then destination='generic/platform=iOS'; fi
                 archive="$root/$platform.xcarchive"
+                source_stamp="$root/$platform.source-fingerprint"
+                if [[ -d "$archive" && (! -f "$source_stamp" || "$(cat "$source_stamp")" != "$fingerprint") ]]; then
+                    echo "$archive hat keinen passenden Herkunftsnachweis. Einen neuen Build mit unbenutzter Nummer erstellen." >&2
+                    exit 1
+                fi
                 if [[ ! -d "$archive" ]]; then
+                    # Ein fehlgeschlagener oder währenddessen geänderter Build darf nie als geprüft gelten.
+                    printf '%s\n' 'unverified' > "$source_stamp"
                     run_xcode "$platform-archive" "${project[@]}" -destination "$destination" -configuration Release \
                         -derivedDataPath "$output/DerivedData/$platform" -archivePath "$archive" \
                         MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" \
                         -allowProvisioningUpdates ${auth[@]+"${auth[@]}"} archive
                 fi
                 "${store[@]}" archive "$platform" "$archive" "$version" "$build"
+                if [[ "$("${store[@]}" fingerprint)" != "$fingerprint" ]]; then
+                    printf '%s\n' 'unverified' > "$source_stamp"
+                    echo 'Quellstand während des Archivlaufs geändert. Archiv nicht verwenden; neuen Build erstellen.' >&2
+                    exit 1
+                fi
+                printf '%s\n' "$fingerprint" > "$source_stamp.tmp"
+                mv -f "$source_stamp.tmp" "$source_stamp"
+                git rev-parse HEAD > "$root/$platform.source-commit"
             done
         else
             "${store[@]}" upload-check "$version" "$build"
             for platform in iOS macOS; do
                 archive="$root/$platform.xcarchive"
+                source_stamp="$root/$platform.source-fingerprint"
+                if [[ ! -f "$source_stamp" || "$(cat "$source_stamp")" != "$fingerprint" ]]; then
+                    echo "$archive hat keinen passenden Herkunftsnachweis. Einen neuen Build mit unbenutzter Nummer erstellen." >&2
+                    exit 1
+                fi
                 "${store[@]}" archive "$platform" "$archive" "$version" "$build"
                 if "${store[@]}" uploaded "$platform" "$version" "$build"; then
                     echo "$platform $version ($build) ist bereits in App Store Connect."
@@ -89,7 +125,7 @@ case "${1:-}" in
         fi
         ;;
     *)
-        echo 'Aufruf: bash Scripts/release.sh checks|verify|preflight|archive|upload' >&2
+        echo 'Aufruf: bash Scripts/release.sh checks|verify|preflight|prepare-store|archive|upload' >&2
         exit 2
         ;;
 esac

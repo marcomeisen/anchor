@@ -2,6 +2,9 @@
 
 ## 2026-12-07
 
+- **Store-Unterlagen für 1.1:** Deutsche und englische Beschreibung, Werbetexte, Versionshinweise, Review-Notizen und TestFlight-Testhinweise sind vorbereitet. Die Release-Anleitung und ein Codex-Auftrag führen durch die noch ausstehenden nativen Aufnahmen, Geräteprüfungen und Store-Entwürfe.
+- **Neue Store-Aufnahmen reproduzierbar:** Ein Mac-Aufruf erstellt 44 echte Demobilder für zwei iPhone-Größen, iPad und Mac in beiden Sprachen. Bildgrößen, Vollständigkeit und Quellenfingerabdrücke verhindern die versehentliche Verwendung der alten UI-Aufnahmen; die native Aufnahme und Sichtprüfung stehen noch aus.
+- **Versionsentwurf gezielt aktualisieren:** Der Medien-Upload ersetzt mit `--replace` nur Screenshot-Platzierungen im bearbeitbaren Entwurf und setzt ihre Reihenfolge. Textlimits, verpflichtende Versionshinweise und Archiv-Herkunft werden geprüft; die Vorbereitung löst keine Einreichung oder Veröffentlichung aus.
 - **Ankernamen in der iPhone-Wochenansicht:** „Nach Tag“ zeigt die vorhandenen Anker auch bei eingeklappter Wochenübersicht und ohne zugeordnete Aufgaben dauerhaft mit Namen.
 - **Ankerwahl beim Bearbeiten bewahren:** Der Aufgabeneditor schreibt die Ankerzuordnung nur bei tatsächlich geänderter Auswahl. Eine Titeländerung löst bestehende Beziehungen nicht mehr durch unvollständige oder doppelte Wochen; zwischenzeitlich synchronisierte Zuordnungen bleiben bei unveränderter Auswahl erhalten.
 - **iPhone-Sync-Diagnose jederzeit erreichbar:** Das Wolkensymbol bleibt auch bei „Aktuell“ sichtbar und hat eine vollständig antippbare 44-pt-Fläche. Die Korrekturen sind für iOS und macOS als Version 1.1, Build 26 vorbereitet.

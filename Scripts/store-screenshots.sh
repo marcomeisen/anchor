@@ -2,26 +2,114 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+
+usage() {
+    echo 'Aufruf: bash Scripts/store-screenshots.sh all|ios|iphone|iphone-large|ipad|mac'
+    echo 'all: 44 neue Aufnahmen (Deutsch/Englisch, iPhone, großes iPhone, iPad und Mac).'
+    echo 'Einzelgeräte erzeugen nur Vorschau-Teilsätze; für die Verteilung all oder ios + mac verwenden.'
+}
+
+selection="${1:-}"
+case "$selection" in
+    all|ios|iphone|iphone-large|ipad|mac) ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+if [[ "$#" != 1 ]]; then usage >&2; exit 2; fi
+if [[ "$(uname -s)" != Darwin ]]; then
+    echo 'Echte App-Aufnahmen benötigen macOS mit Xcode. Es wurden keine Bilder erzeugt oder ersetzt.' >&2
+    exit 1
+fi
+for tool in xcodebuild xcrun sips ruby git plutil; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "Für die Bildschirmfotos fehlt: $tool." >&2
+        exit 1
+    fi
+done
+if ! xcodebuild -version >/dev/null 2>&1; then
+    echo 'Vollständiges Xcode aktivieren und einmal öffnen, bevor Bildschirmfotos aufgenommen werden.' >&2
+    exit 1
+fi
+
 output="${ANCHORIT_RELEASE_OUTPUT:-$PWD/build/release}"
 mkdir -p "$output"
 output="$(cd "$output" && pwd)"
-images="$output/Screenshots"
+published_images="$output/Screenshots"
 work="$(mktemp -d "$output/screenshots.XXXXXX")"
+# Erst nach einem vollständigen Aufnahmesatz werden Bilder und Manifest übernommen.
+# Die Bild-Hashes lassen auch eine unterbrochene Übernahme zuverlässig erkennen.
+images="$work/Screenshots"
+mkdir -p "$images/de" "$images/en"
 project=(-project Anchor.xcodeproj -scheme Anchor)
 bundle_id=com.marcomeisen.Anchor
 simulator=
-trap 'if [[ -n "$simulator" ]]; then xcrun simctl shutdown "$simulator" 2>/dev/null || true; xcrun simctl delete "$simulator"; fi' EXIT
+cleanup() {
+    local status="$?"
+    trap - EXIT
+    if [[ -n "$simulator" ]]; then
+        xcrun simctl shutdown "$simulator" 2>/dev/null || true
+        xcrun simctl delete "$simulator" 2>/dev/null || true
+    fi
+    exit "$status"
+}
+trap cleanup EXIT
+
+source_fingerprint() {
+    ruby -rdigest -ropen3 -e '
+      paths, error, status = Open3.capture3("git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--",
+                                           "Anchor", "Anchor.xcodeproj", "Scripts/store-screenshots.sh")
+      abort error unless status.success?
+      digest = Digest::SHA256.new
+      paths.split("\0").uniq.sort.select { |path| File.file?(path) }.each do |path|
+        digest.update("#{path}\0#{Digest::SHA256.file(path).hexdigest}\n")
+      end
+      puts digest.hexdigest
+    '
+}
+source_commit="$(git rev-parse HEAD)"
+source_fingerprint_before="$(source_fingerprint)"
+capture_day="$(date +%F)"
 
 build() {
-    if ! xcodebuild "${project[@]}" "$@" > "$work/xcodebuild.log" 2>&1; then
-        tail -45 "$work/xcodebuild.log" >&2
+    local platform="$1"
+    shift
+    if ! xcodebuild "${project[@]}" "$@" > "$work/xcodebuild-$platform.log" 2>&1; then
+        tail -45 "$work/xcodebuild-$platform.log" >&2
         return 1
     fi
 }
 
+prepare_simulators() {
+    local minimum_ios
+    minimum_ios="$(ruby -e 'puts File.read("Anchor.xcodeproj/project.pbxproj")[/IPHONEOS_DEPLOYMENT_TARGET = ([^;]+);/, 1]')"
+    xcrun simctl list runtimes -j > "$work/runtimes.json"
+    runtime="$(ruby -rjson -e '
+      rows = JSON.parse(File.read(ARGV[0])).fetch("runtimes")
+      requested = ENV["ANCHORIT_SIMULATOR_RUNTIME"]
+      minimum = ARGV[1].split(".").map(&:to_i)
+      available = rows.select do |row|
+        row["isAvailable"] && row["identifier"].include?(".iOS-") &&
+          (row.fetch("version").split(".").map(&:to_i) <=> minimum) >= 0
+      end
+      chosen = if requested && !requested.empty?
+        available.find { |row| row["identifier"] == requested }
+      else
+        available.max_by { |row| row.fetch("version").split(".").map(&:to_i) }
+      end
+      abort "Kein verfügbarer iOS-Simulator ab #{ARGV[1]}. Runtime in Xcode → Settings → Components installieren." unless chosen
+      puts chosen.fetch("identifier")
+    ' "$work/runtimes.json" "$minimum_ios")"
+    xcrun simctl list devicetypes -j > "$work/devicetypes.json"
+    ruby -rjson -e '
+      present = JSON.parse(File.read(ARGV.shift)).fetch("devicetypes").map { |row| row.fetch("identifier") }
+      missing = ARGV - present
+      abort "Simulator-Gerätetyp fehlt: #{missing.join(", ")}. Xcode aktualisieren." unless missing.empty?
+    ' "$work/devicetypes.json" "${simulator_types[@]}"
+}
+
 capture_simulator() {
     local device="$1" type="$2" language locale section screen layout name
-    simulator="$(xcrun simctl create "Anchorit Store $device" "$type" "${ANCHORIT_SIMULATOR_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-26-5}")"
+    simulator="$(xcrun simctl create "Anchorit Store $device" "$type" "$runtime")"
     xcrun simctl boot "$simulator"
     xcrun simctl bootstatus "$simulator" -b
     xcrun simctl ui "$simulator" appearance light
@@ -32,16 +120,16 @@ capture_simulator() {
     for language in de en; do
         locale=de_DE
         if [[ "$language" == en ]]; then locale=en_US; fi
-        mkdir -p "$images/$language"
         for section in '1-heute today byDay' '2-woche week byDay' '3-woche-anker week byAnchor' \
                        '4-setzen setzen byDay' '5-rueckblick review byDay' '6-archiv archive byDay'; do
             read -r name screen layout <<< "$section"
             xcrun simctl launch --terminate-running-process "$simulator" "$bundle_id" \
                 -AnchoritUITest -AnchoritDemoData -AnchoritTab "$screen" -weekLayout "$layout" \
-                -AppleLanguages "($language)" -AppleLocale "$locale"
+                -AppleLanguages "($language)" -AppleLocale "$locale" -appearanceMode light
             sleep 5
             xcrun simctl io "$simulator" screenshot "$work/screen.png"
             sips -s format jpeg "$work/screen.png" --out "$images/$language/$device-$name.jpg" >/dev/null
+            echo "Aufgenommen: $language/$device-$name.jpg"
         done
     done
     xcrun simctl shutdown "$simulator"
@@ -49,47 +137,129 @@ capture_simulator() {
     simulator=
 }
 
-case "${1:-}" in
-    ios|iphone|ipad)
-        build -destination 'generic/platform=iOS Simulator' -derivedDataPath "$output/DerivedData/Screenshots-iOS" \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
-        if [[ "$1" != ipad ]]; then capture_simulator iphone com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max; fi
-        if [[ "$1" != iphone ]]; then capture_simulator ipad com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB; fi
-        ;;
-    mac)
-        derived="$output/DerivedData/Screenshots-macOS"
-        build -destination 'platform=macOS' -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
-        executable="$derived/Build/Products/Debug/Anchorit.app/Contents/MacOS/Anchorit"
-        for language in de en; do
-            locale=de_DE
-            if [[ "$language" == en ]]; then locale=en_US; fi
-            mkdir -p "$images/$language"
-            for section in '1-heute today byDay' '2-raster week byDay' '3-woche-anker week byAnchor' '4-archiv archive byDay'; do
-                read -r name screen layout <<< "$section"
-                destination="$images/$language/mac-$name.jpg"
-                staged="$work/mac-$language-$name.jpg"
-                ruby -rtimeout -e '
-                  ENV["ANCHORIT_STORE_SCREENSHOT_PATH"] = ARGV.shift
-                  pid = Process.spawn(*ARGV)
-                  begin
-                    Timeout.timeout(20) { Process.wait(pid) }
-                  rescue Timeout::Error
-                    Process.kill("TERM", pid) rescue Errno::ESRCH
-                    Process.wait(pid)
-                    abort "Anchorit hat im Aufnahmemodus kein Fenster geöffnet."
-                  end
-                  exit($?.exitstatus || 1)
-                ' "$staged" "$executable" -AnchoritUITest -AnchoritDemoData -AnchoritTab "$screen" \
-                    -weekLayout "$layout" -sidebarVisible YES -AppleLanguages "($language)" -AppleLocale "$locale"
-                if [[ ! -s "$staged" ]]; then echo "Keine Mac-Aufnahme für $language/$name." >&2; exit 1; fi
-                mv "$staged" "$destination"
-            done
+capture_mac() {
+    local derived executable language locale section name screen layout staged
+    derived="$output/DerivedData/Screenshots-macOS"
+    build macOS -destination 'platform=macOS' -derivedDataPath "$derived" -configuration Debug CODE_SIGNING_ALLOWED=NO build
+    mac_info="$derived/Build/Products/Debug/Anchorit.app/Contents/Info.plist"
+    executable="$derived/Build/Products/Debug/Anchorit.app/Contents/MacOS/Anchorit"
+    for language in de en; do
+        locale=de_DE
+        if [[ "$language" == en ]]; then locale=en_US; fi
+        for section in '1-heute today byDay' '2-raster week byDay' '3-woche-anker week byAnchor' '4-archiv archive byDay'; do
+            read -r name screen layout <<< "$section"
+            staged="$images/$language/mac-$name.jpg"
+            ruby -rtimeout -e '
+              ENV["ANCHORIT_STORE_SCREENSHOT_PATH"] = ARGV.shift
+              pid = Process.spawn(*ARGV)
+              begin
+                Timeout.timeout(25) { Process.wait(pid) }
+              rescue Timeout::Error
+                Process.kill("TERM", pid) rescue Errno::ESRCH
+                Process.wait(pid)
+                abort "Anchorit hat im Aufnahmemodus kein Fenster geöffnet."
+              end
+              exit($?.exitstatus || 1)
+            ' "$staged" "$executable" -AnchoritUITest -AnchoritDemoData -AnchoritTab "$screen" \
+                -weekLayout "$layout" -sidebarVisible YES -AppleLanguages "($language)" -AppleLocale "$locale" -appearanceMode light
+            if [[ ! -s "$staged" ]]; then echo "Keine Mac-Aufnahme für $language/$name." >&2; exit 1; fi
+            echo "Aufgenommen: $language/mac-$name.jpg"
         done
-        ;;
-    *)
-        echo 'Aufruf: bash Scripts/store-screenshots.sh ios|iphone|ipad|mac' >&2
-        exit 2
-        ;;
-esac
+    done
+}
 
-echo "Bildschirmfotos: $images"
+write_manifest() {
+    local platform="$1" manifest_name="$2" info="$3" devices="$4" version build_number
+    version="$(plutil -extract CFBundleShortVersionString raw -o - "$info")"
+    build_number="$(plutil -extract CFBundleVersion raw -o - "$info")"
+    ruby -rjson -rdigest -ropen3 -rtime -e '
+      root, name, platform, source_commit, source_fingerprint, version, build, devices = ARGV
+      specifications = {
+        "iphone" => [[1206, 2622]], "iphone-large" => [[1320, 2868]],
+        "ipad" => [[2064, 2752]], "mac" => [[1440, 900], [2880, 1800]]
+      }
+      files = %w[de en].flat_map do |locale|
+        devices.split(",").flat_map do |device|
+          suffixes = device == "mac" ? %w[1-heute 2-raster 3-woche-anker 4-archiv] :
+            %w[1-heute 2-woche 3-woche-anker 4-setzen 5-rueckblick 6-archiv]
+          suffixes.map do |suffix|
+            relative = "#{locale}/#{device}-#{suffix}.jpg"
+            path = File.join(root, relative)
+            abort "Aufnahme fehlt: #{relative}" unless File.file?(path) && File.size?(path)
+            properties, error, status = Open3.capture3("sips", "-g", "pixelWidth", "-g", "pixelHeight", "-g", "hasAlpha", path)
+            abort "#{relative}: #{error}" unless status.success?
+            size = %w[pixelWidth pixelHeight].map { |key| properties[/#{key}: (\d+)/, 1].to_i }
+            unless specifications.fetch(device).include?(size) && properties.include?("hasAlpha: no")
+              abort "#{relative}: #{size.join(" × ")} oder Alphakanal passt nicht zum Store-Format."
+            end
+            { "path" => relative, "sha256" => Digest::SHA256.file(path).hexdigest,
+              "width" => size[0], "height" => size[1] }
+          end
+        end
+      end
+      manifest = { "formatVersion" => 1, "platform" => platform, "sourceCommit" => source_commit,
+                   "sourceFingerprint" => source_fingerprint, "version" => version, "build" => build,
+                   "capturedAt" => Time.now.utc.iso8601, "files" => files }
+      File.write(File.join(root, name), JSON.pretty_generate(manifest) + "\n")
+    ' "$images" "$manifest_name" "$platform" "$source_commit" "$source_fingerprint_before" "$version" "$build_number" "$devices"
+}
+
+publish_manifest() {
+    local name="$1" relative target
+    mkdir -p "$published_images/de" "$published_images/en"
+    while IFS= read -r relative; do
+        target="$published_images/$relative"
+        cp "$images/$relative" "$target.tmp"
+        mv -f "$target.tmp" "$target"
+    done < <(ruby -rjson -e 'puts JSON.parse(File.read(ARGV[0])).fetch("files").map { |file| file.fetch("path") }' "$images/$name")
+    # Das Manifest wird zuletzt atomar übernommen; Prüfer verifizieren jeden Bild-Hash.
+    cp "$images/$name" "$published_images/$name.tmp"
+    mv -f "$published_images/$name.tmp" "$published_images/$name"
+}
+
+simulator_devices=()
+simulator_types=()
+if [[ "$selection" == all || "$selection" == ios || "$selection" == iphone ]]; then
+    simulator_devices+=(iphone)
+    simulator_types+=(com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)
+fi
+if [[ "$selection" == all || "$selection" == ios || "$selection" == iphone-large ]]; then
+    simulator_devices+=(iphone-large)
+    simulator_types+=(com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max)
+fi
+if [[ "$selection" == all || "$selection" == ios || "$selection" == ipad ]]; then
+    simulator_devices+=(ipad)
+    simulator_types+=(com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB)
+fi
+if [[ "$selection" != mac ]]; then
+    prepare_simulators
+    build iOS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$output/DerivedData/Screenshots-iOS" \
+        -configuration Debug ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO build
+    ios_info="$output/DerivedData/Screenshots-iOS/Build/Products/Debug-iphonesimulator/Anchorit.app/Info.plist"
+    for ((index=0; index<${#simulator_devices[@]}; index++)); do
+        capture_simulator "${simulator_devices[$index]}" "${simulator_types[$index]}"
+    done
+fi
+if [[ "$selection" == all || "$selection" == mac ]]; then capture_mac; fi
+
+if [[ "$(source_fingerprint)" != "$source_fingerprint_before" || "$(date +%F)" != "$capture_day" ]]; then
+    echo 'Quellstand oder Kalendertag hat sich während der Aufnahmen geändert. Bitte den vollständigen Lauf wiederholen.' >&2
+    exit 1
+fi
+
+manifests=()
+if [[ "$selection" == all || "$selection" == ios ]]; then
+    write_manifest IOS manifest-ios.json "$ios_info" 'iphone,iphone-large,ipad'
+    manifests+=(manifest-ios.json)
+elif [[ "$selection" != mac ]]; then
+    write_manifest IOS "manifest-$selection.json" "$ios_info" "$selection"
+    manifests+=("manifest-$selection.json")
+fi
+if [[ "$selection" == all || "$selection" == mac ]]; then
+    write_manifest MAC_OS manifest-macos.json "$mac_info" mac
+    manifests+=(manifest-macos.json)
+fi
+for manifest in "${manifests[@]}"; do publish_manifest "$manifest"; done
+
+echo "Neue Bildschirmfotos und Herkunftsnachweise: $published_images"
+echo "Aufnahmeprotokolle: $work"

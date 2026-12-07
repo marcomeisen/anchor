@@ -27,6 +27,8 @@ struct StoreScreenshotWriter: NSViewRepresentable {
             super.viewDidMoveToWindow()
             guard let window, !captureScheduled else { return }
             captureScheduled = true
+            // Store-Bilder bleiben unabhängig vom Farbmodus des aufnehmenden Macs hell.
+            window.appearance = NSAppearance(named: .aqua)
             window.setContentSize(NSSize(width: 1440, height: 900))
             window.center()
 

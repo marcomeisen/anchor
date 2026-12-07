@@ -1,7 +1,10 @@
-# App Store Connect: Angaben für Anchorit 1.0
+# App Store Connect: Angaben für Anchorit 1.1
 
-Alle Felder in der Reihenfolge, in der App Store Connect sie abfragt. Zeichenbegrenzungen in
-Klammern; die Texte halten sie ein. Primärsprache: **Deutsch**.
+Alle Felder in der Reihenfolge, in der App Store Connect sie abfragt. Grenzen in Klammern;
+Schlüsselwörter werden in UTF-8-Bytes gezählt, die übrigen Store-Texte in Zeichen.
+Die Texte halten diese Grenzen ein. Primärsprache: **Deutsch**. Die Texte gelten für die
+iOS- und macOS-Version. Stand: **7. Dezember 2026**, vorbereitet im Repository; die Übernahme
+in App Store Connect und die Freigabe des neuen Builds sind gesonderte Schritte.
 
 ## App-Informationen
 
@@ -15,56 +18,56 @@ Klammern; die Texte halten sie ein. Primärsprache: **Deutsch**.
 | Sekundäre Kategorie | Lifestyle |
 | Inhaltsrechte | Enthält keine Inhalte Dritter (Lucide-Icons sind ISC-lizenziert und mitgeliefert) |
 | Altersfreigabe | Aktuellen Fragebogen in App Store Connect ausfüllen, dort ermittelte Einstufung übernehmen |
-| Preis | festlegen (z. B. kostenlos), Verfügbarkeit: alle Länder oder DACH |
+| Preis und Verfügbarkeit | Bestehende Einstellungen der veröffentlichten App beibehalten; vor der Freigabe im Konto prüfen |
 
-## Version 1.0 — Texte
+## Version 1.1 — Texte
 
 **Werbetext (170)**
 
 ```
-Höchstens vier Dinge, die diese Woche zählen — jedes mit einem Satz, warum. Aufgaben hängen daran. Am Sonntag sagst du ehrlich, was gehalten hat.
+Vier Anker für deine Woche. Plane Aufgaben, behalte deine Ziele im Blick und schließe die Woche bewusst ab. Jetzt mit überarbeiteter Oberfläche für iPhone, iPad und Mac.
 ```
 
 **Beschreibung (4000)**
 
 ```
-Mit Anchorit planst du deine Woche rund um bis zu vier Anker. Ein Anker ist ein Ziel, das dir diese Woche wichtig ist. Zu jedem Anker hältst du in einem Satz fest, warum er zählt. Aufgaben kannst du einem Anker zuordnen oder ohne Anker planen.
+Was zählt diese Woche? Mit Anchorit planst du rund um bis zu vier Anker: Wochenziele, die dir wichtig sind. Halte zu jedem Anker in einem Satz fest, warum er zählt. Ordne Aufgaben einem Anker und einem Tag zu oder lasse sie bewusst offen.
 
-SETZEN
-Am Montag fragt Anchorit: Was zählt diese Woche? Du setzt bis zu vier Anker und übernimmst auf Wunsch, was letzte Woche offen blieb.
+Deine Anker setzen
+Wähle zu Wochenbeginn bis zu vier Ziele. Übernimm auf Wunsch offene Aufgaben aus der Vorwoche und entscheide, was jetzt dran ist.
 
-ERLEDIGEN
-Heute zeigt die Aufgaben des Tages und darüber deine Anker. Jeder Haken füllt einen Punkt beim passenden Anker — so siehst du, worauf dein Tag einzahlt. Neue Aufgaben schreibst du einfach in die Erfassungszeile: „#2“ hängt sie an Anker 2, „fr“ legt sie auf Freitag.
+Heute im Blick
+Sieh deine Anker und die Aufgaben des Tages zusammen. Noch offene Aufgaben aus dieser Woche und Aufgaben ohne Tag bleiben erreichbar. Hake Erledigtes ab und verfolge den Fortschritt deiner Anker.
 
-DIE WOCHE IM BLICK
-Die Woche gibt es in zwei Ansichten mit denselben Daten: nach Tag oder nach Anker. Auf Mac und iPad als Raster, in das du Aufgaben ziehst — auf einen Tag, an einen Anker oder in eine andere Woche.
+Schnell erfassen
+Schreibe Aufgaben in eine Zeile. Mit „Bericht schreiben #2 fr“ ordnest du eine Aufgabe Anker 2 und Freitag zu. Datumswörter wie „morgen“ am Zeilenende und Auswahlmenüs für Anker und Tag helfen beim Einplanen. Aufgaben lassen sich auch mit Siri und Kurzbefehlen erfassen.
 
-PRÜFEN
-Am Sonntag beantwortest du pro Anker: gehalten, teilweise oder nicht. Anchorit rechnet das nicht aus — du sagst es. Offene Aufgaben nimmst du mit in die nächste Woche oder lässt sie los.
+Die Woche planen
+Wechsle auf dem iPhone zwischen „Nach Tag“ und „Nach Anker“. Auf Mac und iPad planst du im Wochenraster oder nach Ankern. Ziehe Aufgaben auf einen anderen Tag, an einen Anker oder in eine andere Woche. Auf dem Mac bleiben auch schmale Fenster nutzbar: Das Raster lässt sich seitlich scrollen.
 
-ABLEGEN
-Das Archiv zeigt dein Jahr als Raster aus Wochen, deine längste Serie und den Anker, der immer wieder liegen bleibt.
+Bewusst zurückblicken
+Am Ende der Woche entscheidest du für jeden Anker: gehalten, teilweise oder nicht. Deine Bewertung bleibt deine Entscheidung. Nimm offene Aufgaben mit in die nächste Woche oder lass sie los. Im Archiv findest du vergangene Wochen und ihre Rückblicke.
 
-RUHIG GESTALTET
-Tinte auf hellem Grau, weiße Karten, eine einzige Farbe für „erledigt“ und „heute“. Mit hellem und dunklem Erscheinungsbild.
+Für deinen Alltag
+Plane wiederkehrende Aufgaben und aktiviere auf Wunsch Erinnerungen an den Wochenstart und den Rückblick. Bestehende Aufgaben kannst du aus ausgewählten Listen in Apple Erinnerungen importieren.
 
-DEINE DATEN GEHÖREN DIR
-Keine Anmeldung, keine Werbung, kein Tracking, keine Analyse. Deine Daten liegen auf deinem Gerät und, wenn du willst, in deiner privaten iCloud — so bleiben iPhone, iPad und Mac gleich. Du kannst deine Planung als JSON exportieren und lokale sowie synchronisierte Inhalte löschen.
+Ruhig gestaltet
+Klare Schrift, übersichtliche Anker und eine reduzierte Oberfläche. Blau markiert „heute“ und „erledigt“. Mit hellem und dunklem Erscheinungsbild, auf Deutsch und Englisch.
 
-Für iPhone, iPad und Mac.
+Deine Daten
+Kein eigenes App-Konto, keine Werbung und kein Tracking. Nutze Anchorit lokal oder aktiviere den Abgleich über deine private iCloud auf iPhone, iPad und Mac. Du kannst deine Planung als JSON exportieren und deine Daten in der App löschen.
 ```
 
-**Schlüsselwörter (100, kommagetrennt, ohne Leerzeichen)**
+**Schlüsselwörter (100 Bytes, kommagetrennt, ohne Leerzeichen)**
 
 ```
 wochenplaner,wochenziele,ziele,fokus,aufgaben,todo,planer,wochenrückblick,produktivität,gewohnheit
 ```
 
-**Neuerungen (nur ab Version 1.1 nötig)**
+**Neuerungen (4000)**
 
-```
-Erste Version.
-```
+Die kopierfertige Fassung liegt in [Updates/1.1.de-DE.txt](Updates/1.1.de-DE.txt).
+`Scripts/app-store.rb draft` übernimmt diese Datei als „Neu in dieser Version“.
 
 ### Englisch (U.S.) — zweite Lokalisierung in App Store Connect
 
@@ -75,41 +78,45 @@ Erste Version.
 **Promotional text (170)**
 
 ```
-At most four things that matter this week — each with one sentence on why. Tasks hang on them. On Sunday you say honestly what held.
+Four anchors for your week. Plan tasks, keep your goals in sight and reflect on what mattered. Now with a refreshed interface for iPhone, iPad and Mac.
 ```
 
 **Description**
 
 ```
-Plan your week around up to four anchors. An anchor is a goal that matters to you this week. Write one sentence about why each anchor matters. You can link tasks to an anchor or plan them independently.
+What matters this week? Plan around up to four anchors: weekly goals that matter to you. Write one sentence about why each anchor counts. Link tasks to an anchor and a day, or leave them open until you are ready.
 
-SET
-On Monday Anchorit asks: what matters this week? Set up to four anchors and carry over what stayed open last week.
+Set your anchors
+Choose up to four goals at the start of the week. Carry over open tasks from the previous week and decide what needs your attention now.
 
-DO
-Today shows the day’s tasks with your anchors above them. Every check fills a dot on its anchor — so you see what your day adds up to. Capture new tasks in one line: “#2” links to anchor 2, “fr” puts it on Friday.
+Focus on today
+See your anchors alongside the day’s tasks. Unfinished tasks from this week and tasks with no day remain within reach. Check off completed tasks and follow each anchor’s progress.
 
-THE WEEK AT A GLANCE
-Two views of the same week: by day or by anchor. On Mac and iPad as a grid you drag tasks into — onto a day, an anchor or another week.
+Capture in one line
+Type “Write report #2 fr” to link a task to anchor 2 and schedule it for Friday. Date words such as “tomorrow” at the end of a line, plus anchor and day menus, help you plan as you type. You can also capture tasks with Siri and Shortcuts.
 
-REVIEW
-On Sunday you answer for each anchor: held, partly or missed. Anchorit doesn’t calculate it — you say it. Open tasks are carried over or let go.
+Plan the week
+On iPhone, switch between By day and By anchor. On Mac and iPad, use the weekly grid or group tasks by anchor. Drag tasks to another day, anchor or week. On Mac, the grid scrolls sideways to keep tasks readable in smaller windows.
 
-ARCHIVE
-Your year as a grid of weeks, your longest streak and the anchor that keeps slipping.
+Reflect on what mattered
+At the end of the week, mark each anchor as Held, Partly or Missed. You make that judgment. Carry open tasks into the next week or let them go. The archive keeps past weeks and their reviews together.
 
-CALM BY DESIGN
-Ink on light grey, white cards, a single color for “done” and “today”. Light and dark appearance.
+Make it part of your routine
+Schedule recurring tasks and choose reminders for setting your anchors and reviewing the week. Import existing tasks from selected lists in Apple Reminders.
 
-YOUR DATA IS YOURS
-No sign-up, no ads, no tracking, no analytics. Your data stays on your device and, if you like, in your private iCloud — so iPhone, iPad and Mac stay in step. Export your plans as JSON and delete local and synced content.
+Calm by design
+Clear type, visible anchors and a simple interface. Blue marks today and completed tasks. Light and dark appearance, in English and German.
 
-For iPhone, iPad and Mac. In English and German.
+Your data
+No app account, no ads and no tracking. Use Anchorit on one device or enable sync through your private iCloud on iPhone, iPad and Mac. Export your plans as JSON and delete your data from within the app.
 ```
 
-**Keywords (100):** `weekly planner,weekly goals,focus,tasks,todo,planner,weekly review,productivity,habits,anchors`
+**Keywords (100 Bytes):** `weekly planner,weekly goals,focus,tasks,todo,planner,weekly review,productivity,habits,anchors`
 
-Englische Bildschirmfotos: wie unten, zusätzlich mit `-AppleLanguages "(en)" -AppleLocale en_US`.
+**What’s new (4000)**
+
+Die englische Fassung liegt in [Updates/1.1.en-US.txt](Updates/1.1.en-US.txt).
+Für TestFlight stehen beide Sprachen in [TestFlight-1.1.md](TestFlight-1.1.md).
 
 | Feld | Wert |
 |---|---|
@@ -127,12 +134,18 @@ Englische Bildschirmfotos: wie unten, zusätzlich mit `-AppleLanguages "(en)" -A
 | Feld | Wert |
 |---|---|
 | Anmeldung erforderlich | Nein (Haken bei „Anmeldung erforderlich“ entfernen) |
-| Kontakt | Vorname, Nachname, Telefon, E-Mail |
+| Kontakt | Vorhandenen Review-Kontakt im App-Store-Connect-Konto auf Aktualität prüfen |
+
+Die deutschen und englischen Notizen werden vom Skript zu einem gemeinsamen Review-Feld
+zusammengefügt: **2.717 von 4.000 UTF-8-Bytes**, einschließlich Trenner.
+[Apple: Plattform- und Review-Angaben](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
 
 **Notizen für die Prüfung auf Deutsch**
 
 ```
-Anchorit braucht kein eigenes Konto. Wähle beim Start „Nur auf diesem Gerät“. Lege einen Wochenanker an und schreibe eine Aufgabe wie „Bericht #1 fr“ in die Erfassungszeile. Unter „Woche“ findest du den Rückblick. In „Einstellungen → Daten und Datenschutz“ kannst du JSON exportieren und Testdaten löschen.
+Version 1.1 überarbeitet die Oberfläche auf iPhone, iPad und Mac. Auf dem iPhone bleiben Ankernamen auch in der Wochenansicht „Nach Tag“ sichtbar; das Mac-Raster lässt sich bei schmalen Fenstern seitlich scrollen. Die Hilfe zur Texteingabe und die iCloud-Statusanzeige wurden überarbeitet.
+
+Anchorit braucht kein eigenes App-Konto. Wähle beim ersten Start „Nur auf diesem Gerät“. Lege einen Wochenanker an und schreibe eine Aufgabe wie „Bericht #1 fr“ in die Erfassungszeile. Prüfe in „Woche“ die Ansichten nach Tag beziehungsweise Raster und nach Anker. Öffne anschließend den Rückblick. In „Einstellungen → Daten und Datenschutz“ kannst du JSON exportieren und Testdaten löschen.
 
 Für die Siri-Erfassung sage „Neue Aufgabe in Anchorit“ und diktiere anschließend „Bericht schreiben morgen“. Die Aufgabe erscheint am Folgetag in der Woche. „Aufgabe erfassen“ steht auch in der Kurzbefehle-App zur Verfügung.
 
@@ -142,7 +155,9 @@ Für den optionalen Import lege in Apple Erinnerungen eine offene Test-Erinnerun
 **Review notes in English**
 
 ```
-Anchorit has no app account. Choose “Only on this device” at first launch. Set a weekly anchor, then type a task such as “Write report #1 fr” into the capture bar. Open the weekly review from Week. Settings → Data & Privacy provides JSON export and deletion of test data.
+Version 1.1 refreshes the interface on iPhone, iPad and Mac. On iPhone, anchor names remain visible in the By day weekly view. The Mac grid scrolls horizontally in narrower windows. Capture hints and the iCloud status display have also been updated.
+
+Anchorit has no app account. Choose “Only on this device” at first launch. Set a weekly anchor, then type a task such as “Write report #1 fr” into the capture bar. In Week, check the By day or grid view and the By anchor view, then open the weekly review. Settings → Data & Privacy provides JSON export and deletion of test data.
 
 For Siri capture, say “New task in Anchorit”, then dictate “Write report tomorrow”. The task appears on the following day in the week view. The action is also available in Shortcuts.
 
@@ -155,40 +170,58 @@ Beantwortet über `ITSAppUsesNonExemptEncryption = false` in der Info.plist. Kei
 
 ## Bildschirmfotos
 
-Pflichtgrößen (je 1 bis 10 Bilder, PNG oder JPEG, ohne Alphakanal):
+Der Aufnahmeplan für 1.1 umfasst **44 neue Bilder** in Deutsch und Englisch. Pro Gerätegröße
+erlaubt Apple ein bis zehn Bilder als PNG oder JPEG ohne Alphakanal; die vorgesehenen Gruppen
+halten diese Spanne ein.
 
-| Gerät | Größe (Hochformat) | Hinweis |
-|---|---|---|
-| iPhone 6,9" | 1320 × 2868 | genügt für alle iPhones |
-| iPad 13" | 2064 × 2752 | genügt für alle iPads |
-| Mac | 2880 × 1800 | 16:10, auch 1440 × 900 erlaubt |
+| Aufnahmegerät | Größe in Pixeln | Bilder je Sprache | Verwendung |
+|---|---|---:|---|
+| iPhone 17 Pro | 1206 × 2622, Hochformat | 6 | Pflichtgruppe „Dynamic Island, mittleres Display“ |
+| iPhone 17 Pro Max | 1320 × 2868, Hochformat | 6 | Zusätzliche Aufnahmen für das große Display |
+| iPad Pro 13" | 2064 × 2752, Hochformat | 6 | Pflichtgruppe für die iPad-Unterstützung |
+| Mac | 1440 × 900 oder 2880 × 1800, Querformat | 4 | Pflichtgruppe für macOS, Seitenverhältnis 16:10 |
 
-Die aktuellen Aufnahmen liegen unter [Screenshots/de](Screenshots/de/) und
-[Screenshots/en](Screenshots/en/). Der [Release-Ablauf](Release.md#bilder-für-beide-sprachen-erzeugen)
-zeigt, wie sich die Bilder mit Demodaten neu aufnehmen und prüfen lassen.
+[Apple: Screenshot-Spezifikationen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+
+**Die neuen nativen Aufnahmen stehen noch aus.** Nach einem erfolgreichen
+`bash Scripts/release.sh prepare-store 1.1` liegen sie im Store-Paket unter
+`build/release/Store-1.1/Screenshots/de` und `en`; die ursprünglichen Aufnahmen und ihre
+Manifeste liegen unter `build/release/Screenshots`. Die vorhandenen Bilder in
+[Screenshots/de](Screenshots/de/) und [Screenshots/en](Screenshots/en/) sind ältere Bestände
+und belegen die neue Oberfläche nicht.
+
+Der [Release-Ablauf](Release.md) beschreibt die Aufnahme mit Demodaten und die anschließende
+Sichtprüfung. Reihenfolge und Abnahme sind in [Screenshots-1.1.md](Screenshots-1.1.md) beschrieben.
+Die privaten Aufgaben aus Fehlerberichten und Datenexporten gehören nicht in die Store-Aufnahmen.
 
 Vorgeschlagene Reihenfolge und Bildunterschriften:
 
-1. **Heute** — „Was du heute tust, zahlt auf etwas ein.“
-2. **Woche nach Tag** — „Deine Woche mit allen Ankern im Blick.“
-3. **Woche nach Anker** — „Vier Anker. Jede Aufgabe hat ihren Platz.“
-4. **Setzen** — „Montag: Was zählt diese Woche?“
-5. **Rückblick** — „Sonntag: ehrlich sagen, was gehalten hat.“
-6. **Archiv** — „Dein Jahr in Wochen.“
+| Motiv | Deutsch | Englisch |
+|---|---|---|
+| Heute | Deine Anker. Dein Tag. | Your anchors. Your day. |
+| Woche nach Tag / Raster | Deine Woche im Blick. | Your week at a glance. |
+| Woche nach Anker | Jede Aufgabe findet ihren Platz. | Give each task a place. |
+| Setzen | Was zählt diese Woche? | What matters this week? |
+| Rückblick | Entscheide, was gehalten hat. | Reflect on what held. |
+| Archiv | Dein Jahr in Wochen. | Your year in weeks. |
 
-## Vor dem Einreichen
+Die Bildtexte sind für die redaktionelle Auswahl vorbereitet. Die App-Bilder selbst müssen die
+wirklich gerenderte Oberfläche zeigen. Auf Mac verwendet die vorhandene Aufnahmefolge Heute,
+Raster, Nach Anker und Archiv; auf iPhone und iPad werden alle sechs Motive aufgenommen.
+
+## Vor dem Einreichen von Version 1.1
 
 Builds, Screenshots und App Store Connect werden über den [Release-Ablauf](Release.md) vorbereitet.
 
-VoiceOver und größere Schrift als Accessibility Nutrition Labels erst je Plattform angeben, wenn die Kernabläufe am Gerät geprüft sind.
+VoiceOver und größere Schrift als Accessibility Nutrition Labels erst je Plattform angeben,
+wenn die Kernabläufe am Gerät geprüft sind. Der historische Prüfbericht zu 1.0 in
+[Review-Befunde.md](Review-Befunde.md) ist keine Freigabe für den neuen Build.
 
-- [x] Benötigte CloudKit-Felder in Production verifiziert ([CloudKit_Schema_Anleitung.md](../CloudKit_Schema_Anleitung.md))
-- [x] Name, Anschrift und E-Mail in `LegalInfo` ([Anchor/LegalScreens.swift](../Anchor/LegalScreens.swift)) eingetragen
-- [x] Kontaktangaben in `docs/datenschutz.html` und `docs/support.html` eingetragen
-- [x] GitHub Pages aktiviert: Branch `anchorit-pages`, Ordner `/docs`
-- [x] Beide Pflicht-URLs liefern die veröffentlichten Seiten. Support-URL und Copyright sind in den deutschen Entwürfen für iOS und macOS gespeichert. Die Datenschutz-URL ist unter App-Datenschutz hinterlegt.
-- [x] App Store Connect hat Version 1.0, Build 24, für iOS und macOS angenommen.
-- [ ] TestFlight-Build auf zwei Geräten: Anker auf einem anlegen, auf dem anderen sehen
-- [x] App-Name in App Store Connect lautet „Anchorit“
-- [x] iOS und macOS sind in App Store Connect auf manuelle Veröffentlichung gestellt.
-- [x] Alle 32 Bildschirmfotos sind den iOS- und macOS-Entwürfen in Deutsch und Englisch (USA) zugeordnet.
+- [x] Deutsche und englische Beschreibung, Werbetexte, Versionshinweise und Review-Notizen für 1.1 vorbereitet.
+- [x] TestFlight-Testhinweise für die überarbeitete Oberfläche, Erfassung, Ankerzuordnung und iCloud-Diagnose vorbereitet.
+- [ ] Den vorgesehenen neuen Build auf iPhone, iPad und Mac prüfen; verwendete Buildnummer dokumentieren.
+- [ ] Neue deutsche und englische Screenshots aufnehmen und auf Inhalt, Zuschnitt und Lesbarkeit prüfen.
+- [ ] Anker und zugeordnete Aufgaben mit demselben TestFlight-Stand in beide Richtungen zwischen iPhone und Mac prüfen.
+- [ ] Version 1.1 je Plattform anlegen, den geprüften Build wählen und die vorbereiteten Texte und Bilder übernehmen.
+- [ ] Support-/Datenschutz-URLs, Datenschutzangaben, Review-Kontakt und manuelle Veröffentlichung im Konto bestätigen.
+- [ ] Erst nach der Abnahme an App Review senden.

@@ -1,0 +1,8 @@
+Anchorit 1.1 brings a refreshed interface to iPhone, iPad and Mac.
+
+• Clearer type, visible anchors and updated navigation make weekly planning easier to follow.
+• On iPhone, anchor names remain visible in the By day weekly view.
+• The Mac weekly grid stays readable in narrower windows and scrolls horizontally.
+• Capture hints and selection menus help you assign tasks to an anchor and a day as you type.
+• iCloud diagnostics remain accessible on iPhone and distinguish account access, ongoing transfers and confirmed events more clearly.
+• Editing a task title preserves its anchor assignment.
