@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07
+
+- **Lesbare Aufgaben auf kleinen Mac-Fenstern:** Checkbox und Titel bleiben nebeneinander; lange Titel nutzen bis zu zwei Zeilen und sind vollständig per Tooltip lesbar. Die Tagesspalten sind mindestens 144 pt breit, „Ohne Tag“ 168 pt. Bei wenig Platz scrollt das Raster waagerecht, während die Ankernamen sichtbar bleiben. Eine gemeinsame Spaltenbreite hält Tagesköpfe und Aufgaben sauber ausgerichtet.
+- **Ruhigere Navigation:** Wochenwechsel werden ohne Zwischenziel übernommen. Identische Rückmeldungen von Bereichswahl, Menü, Seitenleiste und wiederhergestelltem Zustand erzeugen keine zusätzlichen Navigationsänderungen.
+
 ## 2026-12-06
 
 - **Mac-Kopfleiste gemäß Designentwurf:** Heute, Woche und Archiv sind einzelne Tabs mit Kalender-/Archiv-Icons; nur der aktive Bereich erhält eine Fläche. Rückblick und Suche sind durch feine Trenner gruppiert. Die Wochenansicht liegt mit Kopf und Erfassung auf einem gemeinsamen weißen Blatt. Die kompaktere Umschaltung „Raster / Nach Anker“ hat eigene Icons. Der Sync-Status steht bei geöffneter Seitenleiste nur dort; bei geschlossener Leiste bleibt er im Kopf erreichbar.

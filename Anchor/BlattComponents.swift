@@ -264,6 +264,22 @@ struct TaskChip: View {
     @ViewBuilder
     private var chipContent: some View {
         if compact {
+#if os(macOS)
+            // Ein Umbruch verändert nur den Titel, nicht die Position des Kästchens.
+            // Das Wochenraster sichert die nötige Textbreite durch seine Mindestspalten.
+            HStack(alignment: .top, spacing: AnkerSpacing.s1h) {
+                VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
+                    chipMarks
+                    recurrenceMark
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.top, AnkerSpacing.s0)
+                chipTitle(lines: 2)
+                    .truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+#else
             // In schmalen Spalten bekommt ein längerer Titel die volle Breite, statt
             // zwischen Kästchen und Rand bis auf einzelne Buchstaben zusammengedrückt zu werden.
             ViewThatFits(in: .horizontal) {
@@ -281,6 +297,7 @@ struct TaskChip: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+#endif
         } else {
             HStack(spacing: AnkerSpacing.s1 + 2) {
                 chipMarks
@@ -290,9 +307,17 @@ struct TaskChip: View {
         }
     }
 
+    private var horizontalPadding: CGFloat {
+#if os(macOS)
+        compact ? AnkerSpacing.s1 : AnkerSpacing.s2
+#else
+        AnkerSpacing.s2
+#endif
+    }
+
     private var chip: some View {
         chipContent
-        .padding(.horizontal, AnkerSpacing.s2)
+        .padding(.horizontal, horizontalPadding)
         .padding(.vertical, AnkerSpacing.s1h)
         .frame(maxWidth: compact ? .infinity : nil, alignment: .leading)
         .background(

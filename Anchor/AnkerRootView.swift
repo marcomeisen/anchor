@@ -136,7 +136,7 @@ struct AnkerRootView: View {
             refreshNow()
         }
 #endif
-        .focusedSceneValue(\.ankerNavigation, needsOnboarding ? nil : $navigation)
+        .focusedSceneValue(\.ankerNavigation, needsOnboarding ? nil : navigationBinding)
         .focusedSceneValue(\.ankerSceneActions, needsOnboarding ? nil : sceneActions)
     }
 
@@ -238,12 +238,10 @@ struct AnkerRootView: View {
                 selectedWeekStart: navigation.weekStart,
                 now: now,
                 onSelectWeek: { monday in
-                    navigation.moveToWeek(startingAt: monday)
-                    navigation.select(.week)
+                    navigation.moveToPlannedDate(monday)
                 },
                 onToday: {
-                    navigation.moveToToday(now: now)
-                    navigation.select(.week)
+                    navigation.moveToPlannedDate(now)
                 }
             )
             .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 320)
@@ -283,7 +281,11 @@ struct AnkerRootView: View {
     private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
         Binding(
             get: { isSidebarVisible ? .all : .detailOnly },
-            set: { isSidebarVisible = $0 != .detailOnly }
+            set: { visibility in
+                let isVisible = visibility != .detailOnly
+                guard isSidebarVisible != isVisible else { return }
+                isSidebarVisible = isVisible
+            }
         )
     }
 
@@ -353,7 +355,7 @@ struct AnkerRootView: View {
                 WeekStepper(
                     onPrevious: { navigation.moveWeek(by: -1) },
                     onNext: { navigation.moveWeek(by: 1) },
-                    onToday: { navigation.moveToToday(now: now); navigation.select(.week) },
+                    onToday: { navigation.moveToPlannedDate(now) },
                     isCurrent: isCurrent
                 )
             }
@@ -411,7 +413,7 @@ struct AnkerRootView: View {
                         WeekStepper(
                             onPrevious: { navigation.moveWeek(by: -1) },
                             onNext: { navigation.moveWeek(by: 1) },
-                            onToday: { navigation.moveToToday(now: now); navigation.select(.week) },
+                            onToday: { navigation.moveToPlannedDate(now) },
                             isCurrent: isCurrent
                         )
                     }
@@ -542,6 +544,18 @@ struct AnkerRootView: View {
 
     // MARK: - Bindungen
 
+    /// Auch Menübefehle lesen und ändern denselben Wert. Identische Rückmeldungen der
+    /// Navigation dürfen keinen weiteren Zustandswechsel während der Darstellung auslösen.
+    private var navigationBinding: Binding<AnkerNavigationState> {
+        Binding(
+            get: { navigation },
+            set: { target in
+                guard navigation != target else { return }
+                navigation = target
+            }
+        )
+    }
+
     private var pushedPath: Binding<[AppDestination]> {
         Binding(
             get: { navigation.isPushed ? [navigation.destination] : [] },
@@ -561,7 +575,11 @@ struct AnkerRootView: View {
                 default: navigation.topLevel
                 }
             },
-            set: { navigation.select($0) }
+            set: { destination in
+                var target = navigation
+                target.select(destination)
+                navigationBinding.wrappedValue = target
+            }
         )
     }
 
@@ -621,7 +639,8 @@ struct AnkerRootView: View {
         }
 #endif
         let mode = StartupViewMode(rawValue: startupViewRaw) ?? .lastView
-        guard let initial = mode.initialNavigation(storedNavigation: storedNavigation) else { return }
+        guard let initial = mode.initialNavigation(storedNavigation: storedNavigation),
+              initial != navigation else { return }
         navigation = initial
     }
 }

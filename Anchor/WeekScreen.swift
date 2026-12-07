@@ -633,46 +633,63 @@ struct WeekGrid: View {
 
     @State private var targetedCell: DropTarget?
 
+    private let gridCoordinateSpace = "weekGridViewport"
+
+#if os(macOS)
+    /// Lesbare Titel haben Vorrang vor sieben zusammengedrückten Spalten. Die Anker
+    /// bleiben beim waagerechten Scrollen sichtbar, der Vorrat erhält etwas mehr Platz.
+    private let looseColumn: CGFloat = 168
+    private let minimumDayColumn: CGFloat = 144
+#else
     private let looseColumn: CGFloat = 116
-
-    /// Unter dieser Breite wird ein Chip unlesbar; dann scrollt das Raster waagerecht. Mit
-    /// 150 + 116 + 7 × 84 = 854 passt das Raster bei 960pt Inhalt samt Rand ohne Querscroll.
     private let minimumDayColumn: CGFloat = 84
+#endif
 
-    /// Die Ankerspalte wächst mit dem Fenster, aber nie unter 150 und nie über 210.
+    /// Auf dem Mac bleibt die Ankerspalte schmal, damit der Platz den Aufgaben zugutekommt.
     static func anchorColumnWidth(for available: CGFloat) -> CGFloat {
+#if os(macOS)
+        min(180, max(150, (available * 0.15).rounded()))
+#else
         min(210, max(150, (available * 0.18).rounded()))
+#endif
     }
 
     var body: some View {
         GeometryReader { proxy in
             // Die Polsterung liegt außen, die Breite kommt aus dem Fenster: so füllt das Raster
             // den Platz, statt bei breitem Fenster in der Mitte zu hängen.
-            let available = proxy.size.width - 2 * AnkerSpacing.screenPadding
+            let available = max(0, proxy.size.width - 2 * AnkerSpacing.screenPadding)
             let anchorColumn = Self.anchorColumnWidth(for: available)
             let minimum = anchorColumn + looseColumn + 7 * minimumDayColumn
+            let gridWidth = max(available, minimum)
+            // Ein gemeinsames Maß verhindert, dass längere Titel einzelne HStacks anders
+            // aufteilen als die Datumszeile oder die anderen Anker.
+            let dayColumn = (gridWidth - anchorColumn - looseColumn) / 7
             ScrollView(available < minimum ? [.vertical, .horizontal] : .vertical) {
                 VStack(spacing: 0) {
-                    headerRow(anchorColumn: anchorColumn)
+                    headerRow(anchorColumn: anchorColumn, dayColumn: dayColumn)
                     AnkerRule(weight: .row)
                     ForEach(Array(sheet.lanes.enumerated()), id: \.element.id) { index, lane in
                         if index > 0 { AnkerRule(weight: .row) }
-                        row(lane, anchorColumn: anchorColumn)
+                        row(lane, anchorColumn: anchorColumn, dayColumn: dayColumn)
                     }
                 }
                 .ankerCard(elevated: false)
-                .frame(width: max(available, minimum))
+                .frame(width: gridWidth)
                 .padding(.horizontal, AnkerSpacing.screenPadding)
                 .padding(.bottom, AnkerSpacing.s4)
                 .frame(minHeight: proxy.size.height, alignment: .top)
             }
+            .coordinateSpace(name: gridCoordinateSpace)
         }
         .onChange(of: sheet.monday) { _, _ in targetedCell = nil }
     }
 
-    private func headerRow(anchorColumn: CGFloat) -> some View {
+    private func headerRow(anchorColumn: CGFloat, dayColumn: CGFloat) -> some View {
         HStack(spacing: 0) {
-            Color.clear.frame(width: anchorColumn, height: 40)
+            pinnedAnchorColumn(fill: .clear) {
+                Color.clear.frame(width: anchorColumn, height: 40)
+            }
             ForEach(Array(sheet.dates.enumerated()), id: \.offset) { index, date in
                 let isToday = BlattDates.isToday(date, now: now)
                 Button { onOpenDay(date) } label: {
@@ -689,6 +706,7 @@ struct WeekGrid: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .frame(width: dayColumn)
             }
             Text("Ohne Tag")
                 .ankerType(AnkerType.caption)
@@ -699,12 +717,15 @@ struct WeekGrid: View {
         }
     }
 
-    private func row(_ lane: WeekSheet.Lane, anchorColumn: CGFloat) -> some View {
+    private func row(_ lane: WeekSheet.Lane, anchorColumn: CGFloat, dayColumn: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            laneHeader(lane)
-                .frame(width: anchorColumn, alignment: .topLeading)
+            pinnedAnchorColumn(fill: lane.isLoose ? AnkerColor.surface.opacity(0.5) : .clear) {
+                laneHeader(lane)
+                    .frame(width: anchorColumn, alignment: .topLeading)
+            }
             ForEach(Array(sheet.dates.enumerated()), id: \.offset) { _, date in
                 cell(lane, date: date)
+                    .frame(width: dayColumn)
                     .background(BlattDates.isToday(date, now: now) ? AnkerColor.todayTint : Color.clear)
                     .ankerEdge(.leading, color: AnkerColor.cardDivider.opacity(0.55))
             }
@@ -716,6 +737,33 @@ struct WeekGrid: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(minHeight: 96)
         .background(lane.isLoose ? AnkerColor.surface.opacity(0.5) : Color.clear)
+    }
+
+    /// Nur die Darstellung wird verschoben; der Effekt schreibt keinen Scrollwert in den
+    /// View-Zustand und löst so keine zusätzliche Layout-Runde pro Scroll-Frame aus.
+    /// Der Hintergrund deckt vorbeiziehende Aufgaben einschließlich des linken Randes ab.
+    @ViewBuilder
+    private func pinnedAnchorColumn<Content: View>(
+        fill: Color,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+#if os(macOS)
+        let leadingInset = AnkerSpacing.screenPadding
+        let coordinateSpace = gridCoordinateSpace
+        content()
+            .background {
+                AnkerColor.card
+                    .overlay(fill)
+                    .padding(.leading, -leadingInset)
+            }
+            .ankerEdge(.trailing, color: AnkerColor.cardDivider)
+            .visualEffect { view, geometry in
+                view.offset(x: max(0, leadingInset - geometry.frame(in: .named(coordinateSpace)).minX))
+            }
+            .zIndex(1)
+#else
+        content()
+#endif
     }
 
     private func laneHeader(_ lane: WeekSheet.Lane) -> some View {
