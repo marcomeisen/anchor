@@ -61,7 +61,16 @@ struct AnkerRootView: View {
 
     var body: some View {
         Group {
-            if needsOnboarding {
+            if !restoredNavigation {
+                // Den gespeicherten Zustand auflösen, bevor SwiftUI einen Navigationsstapel
+                // anlegt. Sonst startet der Stapel mit „Heute“ und leerem Pfad und wird noch
+                // während seines Aufbaus auf die zuletzt geöffnete Ansicht umgestellt.
+                AnkerColor.ground
+#if os(macOS)
+                    .frame(minWidth: 960, minHeight: 620)
+#endif
+                    .accessibilityHidden(true)
+            } else if needsOnboarding {
                 OnboardingView(
                     weekIntervalTitle: currentWeekTitle,
                     isAwaitingFirstSync: isAwaitingFirstSync,
@@ -105,8 +114,9 @@ struct AnkerRootView: View {
             guard !Task.isCancelled, cloudSyncStatus.phase != .syncing else { return }
             StoreMaintenance.run(modelContext: modelContext)
         }
-        .task(id: navigation) { [navigation] in
-            await Task.yield()
+        .task(id: restoredNavigation ? navigation : nil) { [navigation, restoredNavigation] in
+            // Auch „bereit“ gehört zum Schlüssel: Selbst ohne Zielwechsel wird erst nach
+            // der Wiederherstellung gespeichert, nie der vorläufige Startzustand.
             guard restoredNavigation, !Task.isCancelled, navigation == self.navigation else { return }
             let encoded = navigation.encoded
             if storedNavigation != encoded {
@@ -121,8 +131,8 @@ struct AnkerRootView: View {
                 target.select(.week)
                 reviewTarget = target.weekStart
             }
-            restoredNavigation = true
             if navigation != target { navigation = target }
+            restoredNavigation = true
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshNow() }
@@ -136,8 +146,8 @@ struct AnkerRootView: View {
             refreshNow()
         }
 #endif
-        .focusedSceneValue(\.ankerNavigation, needsOnboarding ? nil : navigationBinding)
-        .focusedSceneValue(\.ankerSceneActions, needsOnboarding ? nil : sceneActions)
+        .focusedSceneValue(\.ankerNavigation, !restoredNavigation || needsOnboarding ? nil : navigationBinding)
+        .focusedSceneValue(\.ankerSceneActions, !restoredNavigation || needsOnboarding ? nil : sceneActions)
     }
 
     private var maintenanceTrigger: String {
@@ -639,7 +649,7 @@ struct AnkerRootView: View {
         }
 #endif
         let mode = StartupViewMode(rawValue: startupViewRaw) ?? .lastView
-        guard let initial = mode.initialNavigation(storedNavigation: storedNavigation),
+        guard let initial = mode.initialNavigation(storedNavigation: storedNavigation, now: now),
               initial != navigation else { return }
         navigation = initial
     }

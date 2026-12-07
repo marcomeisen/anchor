@@ -1,6 +1,38 @@
 # Anchorit im App Store veröffentlichen
 
-## Lokale Prüfung und Archiv
+## TestFlight 1.1 vorbereiten
+
+Das App-Target `Anchor` ist in Debug und Release auf **Version 1.1, Build 25** eingestellt.
+Diese Werte gelten für iOS und macOS. Ausgangspunkt ist der bereits hochgeladene Build 24;
+falls inzwischen ein höherer Build verwendet wurde, muss auch die nächste Nummer höher sein.
+
+1. Für den neuen Stand ausdrücklich den Branch **`feature/ui-modernisierung-ios-macos`**
+   auswählen — sowohl beim lokalen Checkout als auch beim späteren manuellen Xcode-Cloud-Lauf.
+2. In **App Store Connect → Anchorit → Xcode Cloud → Einstellungen → Buildnummer → Nächste
+   Buildnummer → Bearbeiten** den Cloud-Zähler auf **25** setzen. Xcode Cloud führt einen eigenen
+   Zähler; die Änderung von `CURRENT_PROJECT_VERSION` im Projekt allein korrigiert ihn nicht.
+   Für macOS muss die Buildnummer auch über Versionswechsel hinweg steigen.
+   [Apple: Nächste Buildnummer für Xcode Cloud festlegen](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds)
+3. Nach Übernahme der Änderungen ein **neues Archiv bzw. einen neuen Cloud-Lauf** mit dem
+   vorgesehenen Commit erstellen. Ein bereits erzeugtes Archiv behält seine alte Version und
+   Buildnummer. Die erzeugten iOS- und macOS-Bundles müssen `CFBundleShortVersionString = 1.1`
+   und `CFBundleVersion = 25` beziehungsweise die inzwischen höhere gewählte Nummer enthalten.
+
+Für einen späteren lokalen Archivlauf erzeugt der bestehende Befehl beide Plattformarchive und
+prüft ihre Versionswerte:
+
+```bash
+bash Scripts/release.sh archive 1.1 25
+```
+
+Die Versionsvorbereitung legt keinen `release-*`-Tag an und startet keinen Upload. Der unten
+beschriebene Release-Workflow verteilt Builds automatisch; ein Tag oder Cloud-Lauf mit
+Verteilung ist deshalb ein eigener, ausdrücklich auszulösender Schritt.
+
+## Lokale Prüfung und Archiv — historisches Beispiel 1.0
+
+Die folgenden `1.0`-/`24`-Befehle dokumentieren den früheren Ablauf. Für TestFlight 1.1 gelten
+die Version, Buildnummer und Branch-Auswahl im Abschnitt oben.
 
 ```bash
 bash Scripts/release.sh verify
@@ -54,7 +86,10 @@ Designregeln, Übersetzungen und Property-Listen.
 [Apple zu Release-Workflows](https://developer.apple.com/documentation/xcode/creating-a-workflow-that-builds-your-app-for-distribution) ·
 [Apple zur Buildnummer](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds)
 
-## TestFlight und App Review
+## TestFlight und App Review — historisches Beispiel 1.0
+
+Auch die folgenden Upload- und Review-Befehle zeigen den früheren Stand `1.0 (24)`; sie sind
+keine Anweisung, diese Version erneut zu verteilen.
 
 Vor Freigabe eines TestFlight-Builds [CloudKit Production prüfen](../CloudKit_Schema_Anleitung.md).
 Für einen Upload außerhalb von Xcode Cloud das geprüfte Archiv verwenden.
