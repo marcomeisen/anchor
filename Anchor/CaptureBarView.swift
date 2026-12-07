@@ -41,8 +41,9 @@ struct CaptureBar: View {
         return CaptureSyntax.resolve(input, weekStart: weekStart, fallbackDate: fallbackDate)
     }
 
-    private var hint: String? {
-        guard !raw.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+    /// Auch die leere Zeile erklärt die weiterhin verfügbare Tastatursyntax.
+    /// Sobald Text eingegeben wird, zeigt derselbe Platz das aufgelöste Ziel.
+    private var hint: String {
         let count = week.map { GoalOrdering.anchors(in: $0).count } ?? 0
         return CaptureSyntax.hint(raw: raw, target: target, anchorCount: count)
     }
@@ -61,6 +62,7 @@ struct CaptureBar: View {
                     .onSubmit(commit)
                     .submitLabel(.done)
                     .accessibilityLabel("Aufgabe erfassen")
+                    .accessibilityHint(CaptureSyntax.syntaxHelp)
                     .accessibilityIdentifier("captureBar.field")
 
                 Button(action: commit) {
@@ -98,14 +100,12 @@ struct CaptureBar: View {
                 .accessibilityElement(children: .contain)
             }
 
-            if let hint {
-                Text(verbatim: hint)
-                    .ankerType(AnkerType.caption)
-                    .foregroundStyle(AnkerColor.inkSecond)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, AnkerSpacing.s2)
-                    .accessibilityIdentifier("captureBar.hint")
-            }
+            Text(verbatim: hint)
+                .ankerType(AnkerType.caption)
+                .foregroundStyle(AnkerColor.inkSecond)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, AnkerSpacing.s2)
+                .accessibilityIdentifier("captureBar.hint")
         }
 #if os(macOS)
         .onExitCommand {

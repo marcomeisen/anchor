@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+- **Syntax-Erfassung wieder erkennbar:** Die leere Eingabe zeigt erneut die Hilfe für Anker- und Tageskürzel. Beim Tippen erscheint an derselben Stelle die aufgelöste Zuordnung; VoiceOver nennt die Syntax direkt am Eingabefeld. Tastaturkürzel und Auswahlmenüs bleiben gemeinsam nutzbar.
 - **Lesbare Aufgaben auf kleinen Mac-Fenstern:** Checkbox und Titel bleiben nebeneinander; lange Titel nutzen bis zu zwei Zeilen und sind vollständig per Tooltip lesbar. Die Tagesspalten sind mindestens 144 pt breit, „Ohne Tag“ 168 pt. Bei wenig Platz scrollt das Raster waagerecht, während die Ankernamen sichtbar bleiben. Eine gemeinsame Spaltenbreite hält Tagesköpfe und Aufgaben sauber ausgerichtet.
 - **Ruhigere Navigation:** Wochenwechsel werden ohne Zwischenziel übernommen. Identische Rückmeldungen von Bereichswahl, Menü, Seitenleiste und wiederhergestelltem Zustand erzeugen keine zusätzlichen Navigationsänderungen.
 
