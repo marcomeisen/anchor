@@ -108,7 +108,8 @@ prepare_simulators() {
 }
 
 capture_simulator() {
-    local device="$1" type="$2" language locale section screen layout name
+    local device="$1" type="$2" language locale section screen layout name sidebar
+    local settle_seconds=40
     simulator="$(xcrun simctl create "Anchorit Store $device" "$type" "$runtime")"
     xcrun simctl boot "$simulator"
     xcrun simctl bootstatus "$simulator" -b
@@ -123,10 +124,15 @@ capture_simulator() {
         for section in '1-heute today byDay' '2-woche week byDay' '3-woche-anker week byAnchor' \
                        '4-setzen setzen byDay' '5-rueckblick review byDay' '6-archiv archive byDay'; do
             read -r name screen layout <<< "$section"
+            sidebar=YES
+            # Im iPad-Hochformat brauchen die Wochenansichten die volle Breite.
+            if [[ "$device" == ipad && "$screen" != today && "$screen" != archive ]]; then sidebar=NO; fi
             xcrun simctl launch --terminate-running-process "$simulator" "$bundle_id" \
-                -AnchoritUITest -AnchoritDemoData -AnchoritTab "$screen" -weekLayout "$layout" \
+                -AnchoritUITest -AnchoritDemoData -AnchoritTab "$screen" -weekLayout "$layout" -sidebarVisible "$sidebar" \
                 -AppleLanguages "($language)" -AppleLocale "$locale" -appearanceMode light
-            sleep 5
+            # Frische Simulatoren können nach dem ersten Start Systemhinweise einblenden.
+            sleep "$settle_seconds"
+            settle_seconds=5
             xcrun simctl io "$simulator" screenshot "$work/screen.png"
             sips -s format jpeg "$work/screen.png" --out "$images/$language/$device-$name.jpg" >/dev/null
             echo "Aufgenommen: $language/$device-$name.jpg"
@@ -138,7 +144,7 @@ capture_simulator() {
 }
 
 capture_mac() {
-    local derived executable language locale section name screen layout staged
+    local derived executable language locale section name screen layout sidebar staged
     derived="$output/DerivedData/Screenshots-macOS"
     build macOS -destination 'platform=macOS' -derivedDataPath "$derived" -configuration Debug CODE_SIGNING_ALLOWED=NO build
     mac_info="$derived/Build/Products/Debug/Anchorit.app/Contents/Info.plist"
@@ -146,8 +152,10 @@ capture_mac() {
     for language in de en; do
         locale=de_DE
         if [[ "$language" == en ]]; then locale=en_US; fi
-        for section in '1-heute today byDay' '2-raster week byDay' '3-woche-anker week byAnchor' '4-archiv archive byDay'; do
-            read -r name screen layout <<< "$section"
+        # Ohne Seitenleiste passt im Raster auch die letzte Spalte ins Store-Format.
+        for section in '1-heute today byDay YES' '2-raster week byDay NO' \
+                       '3-woche-anker week byAnchor YES' '4-archiv archive byDay YES'; do
+            read -r name screen layout sidebar <<< "$section"
             staged="$images/$language/mac-$name.jpg"
             ruby -rtimeout -e '
               ENV["ANCHORIT_STORE_SCREENSHOT_PATH"] = ARGV.shift
@@ -161,7 +169,7 @@ capture_mac() {
               end
               exit($?.exitstatus || 1)
             ' "$staged" "$executable" -AnchoritUITest -AnchoritDemoData -AnchoritTab "$screen" \
-                -weekLayout "$layout" -sidebarVisible YES -AppleLanguages "($language)" -AppleLocale "$locale" -appearanceMode light
+                -weekLayout "$layout" -sidebarVisible "$sidebar" -AppleLanguages "($language)" -AppleLocale "$locale" -appearanceMode light
             if [[ ! -s "$staged" ]]; then echo "Keine Mac-Aufnahme für $language/$name." >&2; exit 1; fi
             echo "Aufgenommen: $language/mac-$name.jpg"
         done

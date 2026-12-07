@@ -2,6 +2,10 @@
 
 ## 2026-12-07
 
+- **Store-Supportadresse:** Die deutschen und englischen Store-Texte verweisen auf die Supportseite von Anchorit.
+- **Store-Aufnahmen:** Die Wochenbilder nutzen auf dem iPad und im Mac-Raster die volle Breite. Die iOS-Aufnahme wartet nach dem ersten App-Start auf das Ausblenden der Systemhinweise.
+- **Übersetzungskatalog bereinigt:** Dreizehn nicht mehr verwendete Einträge sind entfernt.
+
 - **Store-Unterlagen für 1.1:** Deutsche und englische Beschreibung, Werbetexte, Versionshinweise, Review-Notizen und TestFlight-Testhinweise sind vorbereitet. Die Release-Anleitung und ein Codex-Auftrag führen durch die noch ausstehenden nativen Aufnahmen, Geräteprüfungen und Store-Entwürfe.
 - **Neue Store-Aufnahmen reproduzierbar:** Ein Mac-Aufruf erstellt 44 echte Demobilder für zwei iPhone-Größen, iPad und Mac in beiden Sprachen. Bildgrößen, Vollständigkeit und Quellenfingerabdrücke verhindern die versehentliche Verwendung der alten UI-Aufnahmen; die native Aufnahme und Sichtprüfung stehen noch aus.
 - **Versionsentwurf gezielt aktualisieren:** Der Medien-Upload ersetzt mit `--replace` nur Screenshot-Platzierungen im bearbeitbaren Entwurf und setzt ihre Reihenfolge. Textlimits, verpflichtende Versionshinweise und Archiv-Herkunft werden geprüft; die Vorbereitung löst keine Einreichung oder Veröffentlichung aus.

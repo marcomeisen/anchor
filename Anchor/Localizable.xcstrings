@@ -1,226 +1,50 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
-    "Abgleich noch nicht bestätigt" : {
+    "„%@“ ist für den %@ eingetragen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abgleich noch nicht bestätigt"
+            "value" : "„%@“ ist für den %@ eingetragen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync not yet confirmed"
+            "value" : "“%1$@” is scheduled for %2$@."
           }
         }
       }
     },
-    "Der iCloud-Account ist angemeldet. In dieser Prüfung wurde kein neuer Abgleich bestätigt; ob alle Änderungen übertragen sind, ist noch unbekannt." : {
+    "„%@“ ist für heute eingetragen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der iCloud-Account ist angemeldet. In dieser Prüfung wurde kein neuer Abgleich bestätigt; ob alle Änderungen übertragen sind, ist noch unbekannt."
+            "value" : "„%@“ ist für heute eingetragen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The iCloud account is signed in. No new sync was confirmed during this check; whether all changes have been transferred is still unknown."
+            "value" : "“%@” is scheduled for today."
           }
         }
       }
     },
-    "Alle %lld ansehen" : {
+    "„%@“ ist für morgen eingetragen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle %lld ansehen"
+            "value" : "„%@“ ist für morgen eingetragen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "View all %lld"
-          }
-        }
-      }
-    },
-    "Alle Aufgaben sichtbar" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Aufgaben sichtbar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All tasks visible"
-          }
-        }
-      }
-    },
-    "Alle offenen Aufgaben anzeigen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle offenen Aufgaben anzeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show all open tasks"
-          }
-        }
-      }
-    },
-    "Antippen, dann einen Tag wählen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antippen, dann einen Tag wählen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap, then choose a day"
-          }
-        }
-      }
-    },
-    "Aufgabe hinzufügen …" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgabe hinzufügen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add task …"
-          }
-        }
-      }
-    },
-    "Ausgeklappt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgeklappt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expanded"
-          }
-        }
-      }
-    },
-    "Eingeklappt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eingeklappt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapsed"
-          }
-        }
-      }
-    },
-    "Heute geplant" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute geplant"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planned for today"
-          }
-        }
-      }
-    },
-    "Noch offen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch offen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still open"
-          }
-        }
-      }
-    },
-    "Noch offen aus dieser Woche · %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch offen aus dieser Woche · %lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still open this week · %lld"
-          }
-        }
-      }
-    },
-    "Offene Aufgaben einklappen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offene Aufgaben einklappen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapse open tasks"
-          }
-        }
-      }
-    },
-    "Wochenübersicht" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wochenübersicht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Week overview"
+            "value" : "“%@” is scheduled for tomorrow."
           }
         }
       }
@@ -317,54 +141,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · set %2$lld×, held %3$lld×"
-          }
-        }
-      }
-    },
-    "%@ · letzter Tag" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · letzter Tag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · last day"
-          }
-        }
-      }
-    },
-    "%@ · noch %lld Tage" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · noch %2$lld Tage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$lld days left"
-          }
-        }
-      }
-    },
-    "%@ · noch 1 Tag" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · noch 1 Tag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 1 day left"
           }
         }
       }
@@ -577,6 +353,22 @@
         }
       }
     },
+    "%@, %@, %@ und %@ werden auf diesem Gerät dauerhaft gelöscht. Ist iCloud verfügbar, wird auch der gesamte iCloud-Bestand gelöscht. Sichere vorher einen Export, wenn du deine Planung behalten möchtest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, %@ und %@ werden auf diesem Gerät dauerhaft gelöscht. Ist iCloud verfügbar, wird auch der gesamte iCloud-Bestand gelöscht. Sichere vorher einen Export, wenn du deine Planung behalten möchtest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@ and %4$@ will be permanently deleted from this device. If iCloud is available, all of your iCloud data will be deleted too. Export first if you want to keep your planning."
+          }
+        }
+      }
+    },
     "%@, %@, erledigt" : {
       "localizations" : {
         "de" : {
@@ -589,22 +381,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, done"
-          }
-        }
-      }
-    },
-    "%@, %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@"
           }
         }
       }
@@ -717,6 +493,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@"
+          }
+        }
+      }
+    },
+    "%lld Anker" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Anker"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld anchors"
+          }
+        }
+      }
+    },
+    "%lld Anker werden beim Beginnen entfernt. Ihre Aufgaben bleiben, ohne Anker." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Anker werden beim Beginnen entfernt. Ihre Aufgaben bleiben, ohne Anker."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld anchors will be removed when you start the week. Their tasks stay, without an anchor."
           }
         }
       }
@@ -1233,6 +1041,38 @@
         }
       }
     },
+    "%lld Zeitblöcke" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Zeitblöcke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld time blocks"
+          }
+        }
+      }
+    },
+    "1 Anker" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Anker"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 anchor"
+          }
+        }
+      }
+    },
     "1 Aufgabe" : {
       "localizations" : {
         "de" : {
@@ -1377,6 +1217,22 @@
         }
       }
     },
+    "1 Zeitblock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Zeitblock"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 time block"
+          }
+        }
+      }
+    },
     "ab So" : {
       "localizations" : {
         "de" : {
@@ -1409,18 +1265,18 @@
         }
       }
     },
-    "Abgleich angefordert" : {
+    "Abgleich noch nicht bestätigt" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abgleich angefordert"
+            "value" : "Abgleich noch nicht bestätigt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync requested"
+            "value" : "Sync not yet confirmed"
           }
         }
       }
@@ -1521,6 +1377,22 @@
         }
       }
     },
+    "Alle %lld ansehen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View all %lld"
+          }
+        }
+      }
+    },
     "Alle 2 Wochen" : {
       "localizations" : {
         "de" : {
@@ -1549,6 +1421,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All to today"
+          }
+        }
+      }
+    },
+    "Alle Aufgaben sichtbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Aufgaben sichtbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All tasks visible"
           }
         }
       }
@@ -1613,6 +1501,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete all data permanently"
+          }
+        }
+      }
+    },
+    "Alle offenen Aufgaben anzeigen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle offenen Aufgaben anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all open tasks"
           }
         }
       }
@@ -1809,18 +1713,18 @@
         }
       }
     },
-    "Anchorit prüft den iCloud-Account und wartet auf den nächsten Abgleich." : {
+    "Anchorit öffnen" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anchorit prüft den iCloud-Account und wartet auf den nächsten Abgleich."
+            "value" : "Anchorit öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anchorit is checking the iCloud account and waiting for the next sync."
+            "value" : "Open Anchorit"
           }
         }
       }
@@ -2013,6 +1917,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anchor %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "Anker %lld entfernen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anker %lld entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove anchor %lld"
           }
         }
       }
@@ -2253,6 +2173,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anchor order fixed in %lld weeks"
+          }
+        }
+      }
+    },
+    "Antippen, dann einen Tag wählen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antippen, dann einen Tag wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap, then choose a day"
           }
         }
       }
@@ -2593,6 +2529,22 @@
         }
       }
     },
+    "Aufgabe hinzufügen …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe hinzufügen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add task …"
+          }
+        }
+      }
+    },
     "Aufgabe löschen" : {
       "localizations" : {
         "de" : {
@@ -2749,6 +2701,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import from Reminders"
+          }
+        }
+      }
+    },
+    "Ausgeklappt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeklappt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
           }
         }
       }
@@ -3329,6 +3297,22 @@
         }
       }
     },
+    "Der iCloud-Account ist angemeldet. In dieser Prüfung wurde kein neuer Abgleich bestätigt; ob alle Änderungen übertragen sind, ist noch unbekannt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iCloud-Account ist angemeldet. In dieser Prüfung wurde kein neuer Abgleich bestätigt; ob alle Änderungen übertragen sind, ist noch unbekannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud account is signed in. No new sync was confirmed during this check; whether all changes have been transferred is still unknown."
+          }
+        }
+      }
+    },
     "Der iCloud-Account ist eingeschränkt, etwa durch Bildschirmzeit oder eine Geräteverwaltung." : {
       "localizations" : {
         "de" : {
@@ -3345,22 +3329,6 @@
         }
       }
     },
-    "Der iCloud-Account ist erreichbar, und es lag keine Änderung zum Abgleich an." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der iCloud-Account ist erreichbar, und es lag keine Änderung zum Abgleich an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The iCloud account is reachable and there was nothing to sync."
-          }
-        }
-      }
-    },
     "Der iCloud-Account ist gerade nicht verfügbar. Das legt sich meist von selbst." : {
       "localizations" : {
         "de" : {
@@ -3373,6 +3341,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The iCloud account is unavailable right now. This usually resolves itself."
+          }
+        }
+      }
+    },
+    "Der iCloud-Account ließ sich nicht abfragen. Ob etwas zu übertragen ist, ist deshalb unbekannt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iCloud-Account ließ sich nicht abfragen. Ob etwas zu übertragen ist, ist deshalb unbekannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud account could not be checked, so it is unknown whether anything needs to sync."
           }
         }
       }
@@ -3521,6 +3505,22 @@
         }
       }
     },
+    "Die Aufgabe konnte nicht gespeichert werden." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe konnte nicht gespeichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task couldn’t be saved."
+          }
+        }
+      }
+    },
     "Die Daten in iCloud wurden gelöscht." : {
       "localizations" : {
         "de" : {
@@ -3645,22 +3645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Service unavailable right now"
-          }
-        }
-      }
-    },
-    "Die Aufgabe konnte nicht gespeichert werden." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Aufgabe konnte nicht gespeichert werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The task couldn’t be saved."
           }
         }
       }
@@ -3825,6 +3809,22 @@
         }
       }
     },
+    "Ein Anker wird beim Beginnen entfernt. Seine Aufgaben bleiben, ohne Anker." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Anker wird beim Beginnen entfernt. Seine Aufgaben bleiben, ohne Anker."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One anchor will be removed when you start the week. Its tasks stay, without an anchor."
+          }
+        }
+      }
+    },
     "Ein Satz genügt" : {
       "localizations" : {
         "de" : {
@@ -3869,6 +3869,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox · priority %@"
+          }
+        }
+      }
+    },
+    "Eingeklappt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeklappt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
           }
         }
       }
@@ -4401,6 +4417,22 @@
         }
       }
     },
+    "Heute geplant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute geplant"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned for today"
+          }
+        }
+      }
+    },
     "Heute, %@" : {
       "localizations" : {
         "de" : {
@@ -4641,6 +4673,22 @@
         }
       }
     },
+    "iCloud-Account nicht erreichbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Account nicht erreichbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud account unreachable"
+          }
+        }
+      }
+    },
     "iCloud-Export" : {
       "localizations" : {
         "de" : {
@@ -4753,22 +4801,6 @@
         }
       }
     },
-    "iCloud: %@, %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "iCloud: %1$@, %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud: %1$@, %2$@"
-          }
-        }
-      }
-    },
     "Import fehlgeschlagen" : {
       "localizations" : {
         "de" : {
@@ -4813,6 +4845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected lists have no open reminders."
+          }
+        }
+      }
+    },
+    "In den Eingang gelegt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Eingang gelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to the inbox"
           }
         }
       }
@@ -5090,6 +5138,22 @@
         }
       }
     },
+    "Legt eine Aufgabe in Anchorit an. Sage zum Beispiel am Ende „morgen“, um sie für morgen einzuplanen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt eine Aufgabe in Anchorit an. Sage zum Beispiel am Ende „morgen“, um sie für morgen einzuplanen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a task in Anchorit. For example, say “tomorrow” at the end to schedule it for tomorrow."
+          }
+        }
+      }
+    },
     "Legt eine JSON-Datei mit allen gespeicherten Daten an — vollständig und maschinenlesbar, für ein eigenes Backup oder den Umzug in eine andere App." : {
       "localizations" : {
         "de" : {
@@ -5202,18 +5266,18 @@
         }
       }
     },
-    "Legt eine Aufgabe in Anchorit an. Sage zum Beispiel am Ende „morgen“, um sie für morgen einzuplanen." : {
+    "Löscht deine Planung und die Importhistorie auf diesem Gerät. Anchorit versucht anschließend, deine Daten in iCloud zu löschen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legt eine Aufgabe in Anchorit an. Sage zum Beispiel am Ende „morgen“, um sie für morgen einzuplanen."
+            "value" : "Löscht deine Planung und die Importhistorie auf diesem Gerät. Anchorit versucht anschließend, deine Daten in iCloud zu löschen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds a task in Anchorit. For example, say “tomorrow” at the end to schedule it for tomorrow."
+            "value" : "Deletes your plans and import history on this device. Anchorit then attempts to delete your iCloud data."
           }
         }
       }
@@ -5230,22 +5294,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Let go"
-          }
-        }
-      }
-    },
-    "Löscht deine Planung und die Importhistorie auf diesem Gerät. Anchorit versucht anschließend, deine Daten in iCloud zu löschen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Löscht deine Planung und die Importhistorie auf diesem Gerät. Anchorit versucht anschließend, deine Daten in iCloud zu löschen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletes your plans and import history on this device. Anchorit then attempts to delete your iCloud data."
           }
         }
       }
@@ -5730,22 +5778,6 @@
         }
       }
     },
-    "Nichts zu übertragen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts zu übertragen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing to send"
-          }
-        }
-      }
-    },
     "Nie" : {
       "localizations" : {
         "de" : {
@@ -5826,18 +5858,34 @@
         }
       }
     },
-    "Noch offen aus dieser Woche" : {
+    "Noch offen" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch offen aus dieser Woche"
+            "value" : "Noch offen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Still open this week"
+            "value" : "Still open"
+          }
+        }
+      }
+    },
+    "Noch offen aus dieser Woche · %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch offen aus dieser Woche · %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still open this week · %lld"
           }
         }
       }
@@ -6018,6 +6066,22 @@
         }
       }
     },
+    "Offene Aufgaben einklappen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offene Aufgaben einklappen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse open tasks"
+          }
+        }
+      }
+    },
     "Öffne Anchorit und wähle zuerst, ob deine Aufgaben über iCloud synchronisiert werden sollen." : {
       "localizations" : {
         "de" : {
@@ -6158,6 +6222,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Without anchors there’s nothing to answer. You can set anchors afterwards or close the week as it is."
+          }
+        }
+      }
+    },
+    "Ohne Anker gibt es nichts zu beantworten. Du kannst die Woche nachträglich setzen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Anker gibt es nichts zu beantworten. Du kannst die Woche nachträglich setzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without anchors there’s nothing to answer. You can set anchors afterwards."
           }
         }
       }
@@ -6350,6 +6430,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remote change received"
+          }
+        }
+      }
+    },
+    "Richte Anchorit zuerst im Fenster ein — dort entscheidest du auch, ob iCloud synchronisiert." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte Anchorit zuerst im Fenster ein — dort entscheidest du auch, ob iCloud synchronisiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up Anchorit in its window first — that is also where you decide whether iCloud syncs."
           }
         }
       }
@@ -7218,54 +7314,6 @@
         }
       }
     },
-    "„%@“ ist für den %@ eingetragen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ ist für den %@ eingetragen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” is scheduled for %2$@."
-          }
-        }
-      }
-    },
-    "„%@“ ist für heute eingetragen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ ist für heute eingetragen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is scheduled for today."
-          }
-        }
-      }
-    },
-    "„%@“ ist für morgen eingetragen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ ist für morgen eingetragen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is scheduled for tomorrow."
-          }
-        }
-      }
-    },
     "Über iCloud synchronisieren" : {
       "localizations" : {
         "de" : {
@@ -7794,22 +7842,6 @@
         }
       }
     },
-    "Was steht an diesem Tag an?  ·  #1–#4 Anker" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was steht an diesem Tag an?  ·  #1–#4 Anker"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What’s on for this day?  ·  #1–#4 anchor"
-          }
-        }
-      }
-    },
     "Was steht an?" : {
       "localizations" : {
         "de" : {
@@ -7822,38 +7854,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What’s next?"
-          }
-        }
-      }
-    },
-    "Was steht an?  ·  #1–#4 Anker, mo–so Tag" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was steht an?  ·  #1–#4 Anker, mo–so Tag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What’s next?  ·  #1–#4 anchor, mo–su day"
-          }
-        }
-      }
-    },
-    "Was steht an?  ·  #1–#4 Anker, morgen, Fr, 24.11." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was steht an?  ·  #1–#4 Anker, morgen, Fr, 24.11."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What’s next?  ·  #1–#4 anchor, tomorrow, fri, Nov 24"
           }
         }
       }
@@ -8018,22 +8018,6 @@
         }
       }
     },
-    "Wie lief die Woche?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie lief die Woche?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How did the week go?"
-          }
-        }
-      }
-    },
     "Wie lautet die Aufgabe?" : {
       "localizations" : {
         "de" : {
@@ -8046,6 +8030,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What’s the task?"
+          }
+        }
+      }
+    },
+    "Wie lief die Woche?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lief die Woche?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How did the week go?"
           }
         }
       }
@@ -8402,6 +8402,22 @@
         }
       }
     },
+    "Wochenübersicht" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenübersicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week overview"
+          }
+        }
+      }
+    },
     "Worauf kommt es heute an?" : {
       "localizations" : {
         "de" : {
@@ -8574,230 +8590,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Second anchor"
-          }
-        }
-      }
-    },
-    "Anchorit öffnen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anchorit öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Anchorit"
-          }
-        }
-      }
-    },
-    "Der iCloud-Account ließ sich nicht abfragen. Ob etwas zu übertragen ist, ist deshalb unbekannt." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der iCloud-Account ließ sich nicht abfragen. Ob etwas zu übertragen ist, ist deshalb unbekannt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The iCloud account could not be checked, so it is unknown whether anything needs to sync."
-          }
-        }
-      }
-    },
-    "Richte Anchorit zuerst im Fenster ein — dort entscheidest du auch, ob iCloud synchronisiert." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richte Anchorit zuerst im Fenster ein — dort entscheidest du auch, ob iCloud synchronisiert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set up Anchorit in its window first — that is also where you decide whether iCloud syncs."
-          }
-        }
-      }
-    },
-    "iCloud-Account nicht erreichbar" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud-Account nicht erreichbar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud account unreachable"
-          }
-        }
-      }
-    },
-    "%@, %@, %@ und %@ werden auf diesem Gerät dauerhaft gelöscht. Ist iCloud verfügbar, wird auch der gesamte iCloud-Bestand gelöscht. Sichere vorher einen Export, wenn du deine Planung behalten möchtest." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, %@, %@ und %@ werden auf diesem Gerät dauerhaft gelöscht. Ist iCloud verfügbar, wird auch der gesamte iCloud-Bestand gelöscht. Sichere vorher einen Export, wenn du deine Planung behalten möchtest."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@, %3$@ and %4$@ will be permanently deleted from this device. If iCloud is available, all of your iCloud data will be deleted too. Export first if you want to keep your planning."
-          }
-        }
-      }
-    },
-    "%lld Anker" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Anker"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld anchors"
-          }
-        }
-      }
-    },
-    "%lld Anker werden beim Beginnen entfernt. Ihre Aufgaben bleiben, ohne Anker." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Anker werden beim Beginnen entfernt. Ihre Aufgaben bleiben, ohne Anker."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld anchors will be removed when you start the week. Their tasks stay, without an anchor."
-          }
-        }
-      }
-    },
-    "%lld Zeitblöcke" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Zeitblöcke"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld time blocks"
-          }
-        }
-      }
-    },
-    "1 Anker" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Anker"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 anchor"
-          }
-        }
-      }
-    },
-    "1 Zeitblock" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Zeitblock"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 time block"
-          }
-        }
-      }
-    },
-    "Anker %lld entfernen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anker %lld entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove anchor %lld"
-          }
-        }
-      }
-    },
-    "Ein Anker wird beim Beginnen entfernt. Seine Aufgaben bleiben, ohne Anker." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Anker wird beim Beginnen entfernt. Seine Aufgaben bleiben, ohne Anker."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One anchor will be removed when you start the week. Its tasks stay, without an anchor."
-          }
-        }
-      }
-    },
-    "In den Eingang gelegt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In den Eingang gelegt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moved to the inbox"
-          }
-        }
-      }
-    },
-    "Ohne Anker gibt es nichts zu beantworten. Du kannst die Woche nachträglich setzen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Anker gibt es nichts zu beantworten. Du kannst die Woche nachträglich setzen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without anchors there’s nothing to answer. You can set anchors afterwards."
           }
         }
       }

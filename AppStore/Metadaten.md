@@ -120,7 +120,7 @@ Für TestFlight stehen beide Sprachen in [TestFlight-1.1.md](TestFlight-1.1.md).
 
 | Feld | Wert |
 |---|---|
-| Support-URL | https://marcomeisen.github.io/anchor/support.html |
+| Support-URL | http://anchorit.me/support.html |
 | Datenschutz-URL | https://marcomeisen.github.io/anchor/datenschutz.html |
 | Support-E-Mail | support@anchorit.me |
 | Copyright | `2026 PerspektivWechsel UG` |

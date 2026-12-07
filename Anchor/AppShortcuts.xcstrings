@@ -2,7 +2,6 @@
   "sourceLanguage" : "de",
   "strings" : {
     "Neue Aufgabe in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringSet" : {

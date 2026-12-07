@@ -29,7 +29,7 @@ end
 def localized_metadata(version = nil)
   markdown = File.read("AppStore/Metadaten.md")
   german, english = markdown.split(/^### Englisch .*$/, 2)
-  support = markdown[/^\| Support-URL \| (https:\/\/\S+) \|$/, 1] or raise "Support-URL fehlt in Metadaten.md."
+  support = markdown[/^\| Support-URL \| (https?:\/\/\S+) \|$/, 1] or raise "Support-URL fehlt in Metadaten.md."
   privacy = markdown[/^\| Datenschutz-URL \| (https:\/\/\S+) \|$/, 1] or raise "Datenschutz-URL fehlt in Metadaten.md."
   copyright = markdown[/^\| Copyright \| `([^`]+)` \|$/, 1] or raise "Copyright fehlt in Metadaten.md."
   entries = {
@@ -192,17 +192,18 @@ def package_store(version)
   puts "Store-Unterlagen zusammengestellt: #{destination}"
 end
 
-def http_request(uri, request)
-  raise "Nur HTTPS wird unterstützt." unless uri.is_a?(URI::HTTPS)
-  Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 15, read_timeout: 40) do |http|
+def http_request(uri, request, allow_http: false)
+  secure = uri.is_a?(URI::HTTPS)
+  raise "Nur HTTPS wird unterstützt." unless secure || (allow_http && uri.is_a?(URI::HTTP))
+  Net::HTTP.start(uri.host, uri.port, use_ssl: secure, open_timeout: 15, read_timeout: 40) do |http|
     http.request(request)
   end
 end
 
-def check_public_page(url)
+def check_public_page(url, allow_http: false)
   uri = URI(url)
   5.times do
-    response = http_request(uri, Net::HTTP::Get.new(uri))
+    response = http_request(uri, Net::HTTP::Get.new(uri), allow_http: allow_http)
     if response.is_a?(Net::HTTPRedirection) && response["location"]
       uri = URI.join(uri, response["location"])
     else
@@ -241,8 +242,8 @@ def preflight(version, platforms = PLATFORMS.values)
     end
   end
 
-  [texts.fetch("de-DE").fetch("supportUrl"), privacy].each do |url|
-    check_public_page(url)
+  [[texts.fetch("de-DE").fetch("supportUrl"), true], [privacy, false]].each do |url, allow_http|
+    check_public_page(url, allow_http: allow_http)
   rescue SocketError, IOError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError, RuntimeError => error
     errors << "#{url}: #{error.message}."
   end
@@ -394,7 +395,7 @@ class AppStoreConnect
     raise "Kein verwendbarer Build #{version} (#{build}) für #{platform}." unless build_resource
 
     raise "Für den App-Store-Entwurf fehlt der verbindliche Copyright-Name." if copyright.match?(PLACEHOLDER)
-    check_public_page(texts.fetch("de-DE").fetch("supportUrl"))
+    check_public_page(texts.fetch("de-DE").fetch("supportUrl"), allow_http: true)
     check_public_page(privacy)
     current = versions(platform, version).first
     if current && !%w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED].include?(version_state(current))
