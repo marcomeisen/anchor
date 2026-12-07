@@ -240,6 +240,10 @@ struct WeekScreen: View {
             }
             .buttonStyle(.plain)
         } else {
+            // Ankernamen bleiben auch ohne zugewiesene Aufgaben sichtbar. Das Raster
+            // der optionalen Wochenübersicht zeigt nur Nummern und Tagesbelegung.
+            BlattAnchorStrip(sheet: sheet, onSelect: onOpenAnchor, onAddAnchor: onStartWeek)
+
             VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
                 Button {
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {

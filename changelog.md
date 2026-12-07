@@ -2,6 +2,8 @@
 
 ## 2026-12-07
 
+- **Ankernamen in der iPhone-Wochenansicht:** „Nach Tag“ zeigt die vorhandenen Anker auch bei eingeklappter Wochenübersicht und ohne zugeordnete Aufgaben dauerhaft mit Namen.
+- **Ankerwahl beim Bearbeiten bewahren:** Der Aufgabeneditor schreibt die Ankerzuordnung nur bei tatsächlich geänderter Auswahl. Eine Titeländerung löst bestehende Beziehungen nicht mehr durch unvollständige oder doppelte Wochen; zwischenzeitlich synchronisierte Zuordnungen bleiben bei unveränderter Auswahl erhalten.
 - **iPhone-Sync-Diagnose jederzeit erreichbar:** Das Wolkensymbol bleibt auch bei „Aktuell“ sichtbar und hat eine vollständig antippbare 44-pt-Fläche. Die Korrekturen sind für iOS und macOS als Version 1.1, Build 26 vorbereitet.
 - **iCloud-Status ohne falsche Entwarnung:** Eine manuelle Prüfung bestätigt nur die Anmeldung und beobachtete Sync-Ereignisse. Ohne neues Ereignis steht „Abgleich noch nicht bestätigt“; ausstehende Exporte, laufende Übertragungen und konkrete Fehler bleiben sichtbar. Ein mit Fehler beendeter Import gilt nicht mehr als erfolgreicher erster Abgleich.
 - **TestFlight 1.1 vorbereitet:** Das App-Target verwendet in Debug und Release Version 1.1 und Build 25 für iOS und macOS. Die Release-Anleitung erklärt zusätzlich den eigenen Xcode-Cloud-Buildzähler, der vor dem nächsten Cloud-Upload über dem bereits hochgeladenen Build 24 liegen muss.

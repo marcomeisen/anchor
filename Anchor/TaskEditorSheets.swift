@@ -21,6 +21,9 @@ struct TaskEditorSheet: View {
     /// `nil` heißt „ohne Tag".
     @State private var selectedDate: Date?
     @State private var selectedGoalID: UUID?
+    /// Unveränderte Auswahl nicht zurückschreiben: während der Editor offen ist, kann
+    /// iCloud eine andere Zuordnung bringen oder die Woche des Ankers noch fehlen.
+    @State private var originalGoalID: UUID?
     /// `nil` heißt „Nie".
     @State private var recurrence: TaskRecurrence?
     @State private var hasLoadedTask = false
@@ -317,6 +320,7 @@ struct TaskEditorSheet: View {
             ?? Date()
         selectedWeekStart = AnkerCalendar.weekInterval(containing: anchorDate).monday
         selectedGoalID = task.linkedGoal?.id
+        originalGoalID = selectedGoalID
         recurrence = task.recurrence
         hasLoadedTask = true
     }
@@ -354,12 +358,17 @@ struct TaskEditorSheet: View {
             changed = true
         }
 
-        // Nach dem Verschieben: `move` löst den Anker über eine Wochengrenze. Gesucht wird in
-        // der gewählten Woche — mit Tag ist das die Woche des Tages, ohne Tag die angezeigte.
+        // `move` löst den Anker bei einem Wochenwechsel bereits. Nur eine im Editor wirklich
+        // geänderte Ankerwahl wird danach geschrieben; ein unberührter Entwurf darf weder
+        // Sync-Zuordnungen überschreiben noch einen gerade nicht auflösbaren Anker löschen.
         let week = task.day?.week ?? selectedWeek
-        let goal = week.flatMap { GoalOrdering.anchors(in: $0).first { $0.id == selectedGoalID } }
-        if task.linkedGoal?.id != goal?.id {
-            TaskActions.link(task, to: goal, modelContext: modelContext)
+        if TaskActions.updateAnchorSelection(
+            task,
+            selectedGoalID: selectedGoalID,
+            originalGoalID: originalGoalID,
+            targetWeek: week,
+            modelContext: modelContext
+        ) {
             changed = true
         }
 

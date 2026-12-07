@@ -412,6 +412,34 @@ enum TaskActions {
         if save { modelContext.saveChanges() }
     }
 
+    /// Übernimmt nur eine gegenüber dem geöffneten Editor geänderte Ankerwahl.
+    ///
+    /// Eine Titeländerung darf eine bestehende oder inzwischen synchronisierte Zuordnung
+    /// nicht überschreiben. Eine neue ID wird im Store aufgelöst, weil der Anker an einer
+    /// anderen Kopie derselben ISO-Woche hängen kann. Eine nicht auflösbare Auswahl ist kein
+    /// ausdrückliches „Ohne Anker“ und darf deshalb keine bestehende Beziehung entfernen.
+    @discardableResult
+    static func updateAnchorSelection(
+        _ task: AnkerTask,
+        selectedGoalID: UUID?,
+        originalGoalID: UUID?,
+        targetWeek: Week?,
+        modelContext: ModelContext
+    ) -> Bool {
+        guard selectedGoalID != originalGoalID else { return false }
+
+        if let selectedGoalID {
+            guard let goal = fetchGoal(id: selectedGoalID, modelContext: modelContext),
+                  isSameISOWeek(goal.week, targetWeek),
+                  task.linkedGoal?.id != goal.id else { return false }
+            link(task, to: goal, modelContext: modelContext)
+        } else {
+            guard task.linkedGoal != nil else { return false }
+            link(task, to: nil, modelContext: modelContext)
+        }
+        return true
+    }
+
     static func snapshot(_ task: AnkerTask) -> TaskSnapshot {
         TaskSnapshot(
             id: task.id,
