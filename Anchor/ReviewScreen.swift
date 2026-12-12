@@ -6,6 +6,12 @@ import SwiftUI
 /// Pro Anker eine ehrliche Antwort — gehalten, teilweise, nicht. Die Zahl daneben ist ein
 /// Hinweis, die Antwort gibt der Mensch: „1 von 2" kann trotzdem gehalten sein. Danach pro
 /// offener Aufgabe: mitnehmen oder loslassen. Nichts wandert stillschweigend.
+///
+/// **Abschließen führt ins Setzen.** Hat die Folgewoche noch keine Anker, öffnet „Woche
+/// abschließen" zuerst „Was zählt nächste Woche?". Geschlossen wird erst, wenn dieses Blatt
+/// wieder zu ist, ob gesichert oder abgebrochen: so findet `WeekActions.close` die eben
+/// übernommenen Anker der Folgewoche und hängt mitgenommene Aufgaben an sie, statt sie ohne
+/// Anker hinüberzulegen.
 struct ReviewScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -21,6 +27,8 @@ struct ReviewScreen: View {
     @State private var reflectionCommit: Task<Void, Never>?
     @State private var confirmingClose = false
     @State private var showingWeekStart = false
+    /// Das Setzen der Folgewoche, das vor dem Schließen kommt.
+    @State private var showingNextWeekStart = false
 
     /// Was beim Abschließen mit den offenen Aufgaben geschieht — vorher genannt, nicht danach.
     private struct CloseSummary {
@@ -133,11 +141,17 @@ struct ReviewScreen: View {
                             .accessibilityIdentifier("reviewCloseSummary")
                     }
 
+                    if offersNextWeekStart(sheet: sheet) {
+                        Text("Danach setzt du die Anker für \(AnkerDateFormat.calendarWeek(summary.targetWeek)).")
+                            .ankerType(AnkerType.meta)
+                            .foregroundStyle(AnkerColor.inkSecond)
+                    }
+
                     Button("Woche abschließen") {
                         if summary.deleted > 0 {
                             confirmingClose = true
                         } else {
-                            close(open: open)
+                            proceedToClose(sheet: sheet)
                         }
                     }
                     .buttonStyle(AnkerButtonStyle.primaryBlock)
@@ -149,7 +163,7 @@ struct ReviewScreen: View {
                         titleVisibility: .visible
                     ) {
                         Button(summary.deleted == 1 ? String(localized: "Abschließen und 1 Aufgabe löschen") : String(localized: "Abschließen und \(summary.deleted) Aufgaben löschen"), role: .destructive) {
-                            close(open: open)
+                            proceedToClose(sheet: sheet)
                         }
                         Button("Abbrechen", role: .cancel) {}
                     } message: {
@@ -186,6 +200,44 @@ struct ReviewScreen: View {
                 .frame(minWidth: 520, minHeight: 620)
 #endif
         }
+        // Gesichert oder abgebrochen: „Woche abschließen" war gedrückt, also wird geschlossen.
+        .sheet(isPresented: $showingNextWeekStart, onDismiss: closeWithCurrentState) {
+            WeekStartScreen(weekStart: nextMonday)
+#if os(macOS)
+                .frame(minWidth: 520, minHeight: 620)
+#endif
+        }
+    }
+
+    private var nextMonday: Date {
+        let monday = AnkerCalendar.weekInterval(containing: weekStart).monday
+        return AnkerCalendar.iso.date(byAdding: .weekOfYear, value: 1, to: monday) ?? monday
+    }
+
+    /// Nur für eine noch offene Woche, deren Folgewoche nicht schon vorbei ist und noch keine
+    /// Anker hat. Wer einen alten Rückblick nachholt oder schon geplant hat, wird nicht umgeleitet.
+    private func offersNextWeekStart(sheet: WeekSheet) -> Bool {
+        guard let week = sheet.week, !week.isReviewed, !sheet.anchorLanes.isEmpty else { return false }
+        let currentMonday = AnkerCalendar.weekInterval(containing: Date()).monday
+        guard nextMonday >= currentMonday else { return false }
+        let next = WeekSheet(monday: nextMonday, weeks: weeks, inbox: [])
+        return next.anchorLanes.isEmpty
+    }
+
+    private func proceedToClose(sheet: WeekSheet) {
+        if offersNextWeekStart(sheet: sheet) {
+            commitReflectionNow()
+            showingNextWeekStart = true
+        } else {
+            close(open: WeekActions.openTasks(in: sheet))
+        }
+    }
+
+    /// Nach dem Setzen der Folgewoche: die offenen Aufgaben neu lesen, denn das Blatt hat
+    /// inzwischen Anker angelegt, an die sie beim Mitnehmen hängen können.
+    private func closeWithCurrentState() {
+        let sheet = WeekSheet(monday: weekStart, weeks: weeks, inbox: inbox)
+        close(open: WeekActions.openTasks(in: sheet))
     }
 
     private func summary(for open: [AnkerTask], sheet: WeekSheet) -> CloseSummary {

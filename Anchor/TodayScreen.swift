@@ -15,6 +15,10 @@ struct TodayScreen: View {
     @StateObject private var selection = TaskSelectionModel()
     @State private var showsAllOverdue = false
 
+    @AppStorage(AppSettingsKey.reminderOfferAnswered) private var reminderOfferAnswered = false
+    @AppStorage(AppSettingsKey.reminderWeekStartEnabled) private var weekStartReminderOn = false
+    @AppStorage(AppSettingsKey.reminderReviewEnabled) private var reviewReminderOn = false
+
     var now: Date = Date()
     var onOpenAnchor: (Goal) -> Void
     var onStartWeek: () -> Void
@@ -49,6 +53,9 @@ struct TodayScreen: View {
                             .foregroundStyle(AnkerColor.ink)
                             .accessibilityAddTraits(.isHeader)
                         BlattAnchorStrip(sheet: sheet, onSelect: onOpenAnchor, onAddAnchor: onStartWeek)
+                    }
+                    if showsReminderOffer {
+                        reminderOfferCard
                     }
                 }
 
@@ -316,6 +323,57 @@ struct TodayScreen: View {
     private func showsReviewPrompt(_ sheet: WeekSheet) -> Bool {
         guard let week = sheet.week, !week.isReviewed, !sheet.anchorLanes.isEmpty else { return false }
         return WeekActions.readiness(of: week, now: now).isArmed
+    }
+
+    // MARK: - Einmalige Frage nach den Erinnerungen
+
+    /// Ohne Anstoß am Sonntag gibt es kein Ritual, und in den Einstellungen sucht kaum jemand.
+    /// Deshalb fragt „Heute" **einmal**, sobald die Woche Anker hat. Ja schaltet beide
+    /// Erinnerungen ein (sie kommen ohnehin nur, wenn sie etwas zu sagen haben), Nein beendet die
+    /// Frage für immer. Im Testmodus und in Tests nie.
+    private var showsReminderOffer: Bool {
+        !reminderOfferAnswered
+            && !weekStartReminderOn
+            && !reviewReminderOn
+            && !RitualReminderCenter.isInactiveInThisProcess
+    }
+
+    private var reminderOfferCard: some View {
+        VStack(alignment: .leading, spacing: AnkerSpacing.s3) {
+            Text("Soll Anchorit dich erinnern?")
+                .ankerType(AnkerType.bodyStrong)
+                .foregroundStyle(AnkerColor.ink)
+            Text("Sonntags um 18 Uhr an den Rückblick, montags um 8 Uhr an neue Anker. Nur, wenn noch etwas offen ist. Die Uhrzeiten kannst du in den Einstellungen ändern.")
+                .ankerType(AnkerType.body)
+                .foregroundStyle(AnkerColor.inkSecond)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: AnkerSpacing.s2) {
+                Button("Ja, erinnern", action: acceptReminderOffer)
+                    .buttonStyle(AnkerButtonStyle.primary)
+                Button("Nein, danke") { reminderOfferAnswered = true }
+                    .buttonStyle(AnkerButtonStyle.quiet)
+            }
+        }
+        .padding(AnkerSpacing.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ankerCard()
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Erst einschalten, dann fragen: dasselbe Vorgehen wie der Schalter in den Einstellungen.
+    /// Verweigert das System, bleiben beide aus, und die Frage ist trotzdem beantwortet.
+    private func acceptReminderOffer() {
+        reminderOfferAnswered = true
+        weekStartReminderOn = true
+        reviewReminderOn = true
+        Task {
+            let granted = await RitualReminderCenter.shared.requestAuthorizationIfNeeded()
+            if !granted {
+                weekStartReminderOn = false
+                reviewReminderOn = false
+            }
+            RitualReminderCenter.shared.scheduleSoon(delay: .zero)
+        }
     }
 
     private var startWeekCard: some View {

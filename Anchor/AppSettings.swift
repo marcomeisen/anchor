@@ -88,6 +88,9 @@ enum AppSettingsKey {
     nonisolated static let reminderReviewEnabled = "reminderReviewEnabled"
     /// Minuten nach Mitternacht, Standard 18:00.
     nonisolated static let reminderReviewMinutes = "reminderReviewMinutes"
+    /// Die einmalige Frage auf „Heute", ob Anchorit an das Ritual erinnern soll, ist beantwortet
+    /// (ja oder nein). Danach steht die Wahl nur noch in den Einstellungen.
+    nonisolated static let reminderOfferAnswered = "reminderOfferAnswered"
 
     /// Einmaliger Import aus Apple Erinnerungen (`RemindersImport.swift`): die
     /// `calendarItemIdentifier`, die schon übernommen wurden. Nur auf diesem Gerät, bewusst

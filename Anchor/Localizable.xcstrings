@@ -1,6 +1,166 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "Danach setzt du die Anker für %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach setzt du die Anker für %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, you'll set the anchors for %@."
+          }
+        }
+      }
+    },
+    "Einen Moment. iCloud prüft, ob es auf deinen anderen Geräten schon Wochen gibt. Danach legt Anchorit deine Anker an." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Moment. iCloud prüft, ob es auf deinen anderen Geräten schon Wochen gibt. Danach legt Anchorit deine Anker an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One moment. iCloud is checking whether your other devices already have weeks. Then Anchorit will add your anchors."
+          }
+        }
+      }
+    },
+    "Ich nutze Anchorit schon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich nutze Anchorit schon"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I already use Anchorit"
+          }
+        }
+      }
+    },
+    "Ja, erinnern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, erinnern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, remind me"
+          }
+        }
+      }
+    },
+    "Nein, danke" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein, danke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, thanks"
+          }
+        }
+      }
+    },
+    "Schritt 1 von 2 · %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt 1 von 2 · %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step 1 of 2 · %@"
+          }
+        }
+      }
+    },
+    "Soll Anchorit dich erinnern?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soll Anchorit dich erinnern?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Should Anchorit remind you?"
+          }
+        }
+      }
+    },
+    "Sonntags um 18 Uhr an den Rückblick, montags um 8 Uhr an neue Anker. Nur, wenn noch etwas offen ist. Die Uhrzeiten kannst du in den Einstellungen ändern." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonntags um 18 Uhr an den Rückblick, montags um 8 Uhr an neue Anker. Nur, wenn noch etwas offen ist. Die Uhrzeiten kannst du in den Einstellungen ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Sundays at 6 pm for your review, on Mondays at 8 am for new anchors. Only when something is still open. You can change the times in Settings."
+          }
+        }
+      }
+    },
+    "Was zählt nächste Woche?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was zählt nächste Woche?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What matters next week?"
+          }
+        }
+      }
+    },
+    "Weiter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
     "„%@“ ist für den %@ eingetragen." : {
       "localizations" : {
         "de" : {
@@ -6530,22 +6690,6 @@
         }
       }
     },
-    "Schritt 1 von 2" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritt 1 von 2"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step 1 of 2"
-          }
-        }
-      }
-    },
     "Schritt 2 von 2" : {
       "localizations" : {
         "de" : {
@@ -6558,22 +6702,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Step 2 of 2"
-          }
-        }
-      }
-    },
-    "Schritt 2 von 2 · %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritt 2 von 2 · %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step 2 of 2 · %@"
           }
         }
       }
