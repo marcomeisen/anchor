@@ -67,7 +67,7 @@ Englisch.
 | [Anchor/BlattComponents.swift](Anchor/BlattComponents.swift) | `BlattHeading`, `BlattAnchorStrip`, `TaskChip`, `BlattDrop`, `BlattUndoBar`, `BlattBackBar`, `BlattIconButton` |
 | [Anchor/CaptureBarView.swift](Anchor/CaptureBarView.swift) | Erfassungszeile: tippen, Enter, fertig — legt die Woche erst beim Sichern an |
 | [Anchor/DayDetailView.swift](Anchor/DayDetailView.swift) | Tagesdetail: Fokus, Aufgaben, Notizen, Erfassungszeile (Zeitblöcke bleiben im Modell, werden nicht angezeigt) |
-| [Anchor/OnboardingView.swift](Anchor/OnboardingView.swift) | Zwei Schritte: iCloud-Entscheidung, dann bis zu vier Anker |
+| [Anchor/OnboardingView.swift](Anchor/OnboardingView.swift) | Zwei Schritte: erst bis zu vier Anker (nur im Speicher), dann die iCloud-Entscheidung; angelegt wird nach der Wahl und dem Erstimport |
 | [Anchor/SettingsView.swift](Anchor/SettingsView.swift), [Anchor/DataPrivacyView.swift](Anchor/DataPrivacyView.swift) | Einstellungen, Daten und Datenschutz |
 | [Anchor/TaskCaptureSheets.swift](Anchor/TaskCaptureSheets.swift), [Anchor/TaskEditorSheets.swift](Anchor/TaskEditorSheets.swift) | Schnellerfassung in der Menüleiste, Aufgaben- und Zieleditor |
 | [Anchor/AnkerComponents.swift](Anchor/AnkerComponents.swift) | `TaskCard` (**die** Aufgabenzeile, mit Kontextmenü, Swipe, Undo), `TaskTitleField`, `TaskCheckmark`, `ankerTapTarget` |
@@ -78,6 +78,10 @@ Englisch.
 | [Anchor/AppCommands.swift](Anchor/AppCommands.swift) | Mac-Menü „Gehe zu“ (⌘1–3, ⌘[ / ⌘], ⌘F) über `FocusedValue` |
 | [Anchor/AnkerPhoneChrome.swift](Anchor/AnkerPhoneChrome.swift) | Die eigene Kopfzeile des iPhones statt der Systemleiste |
 | [Anchor/CloudSyncStatus.swift](Anchor/CloudSyncStatus.swift) | `CloudSyncStatusCenter` und die Sync-Anzeigen |
+| [Anchor/WidgetSnapshotCenter.swift](Anchor/WidgetSnapshotCenter.swift) | Schreibt nach Speichern, Import und Tageswechsel das JSON-Abbild der Woche für das Widget und lädt dessen Zeitleiste neu |
+| **Widget** | |
+| [Shared/AnchorWidgetSnapshot.swift](Shared/AnchorWidgetSnapshot.swift) | Das Abbild (Anker, Fortschritt, heute offen) und sein Ort im App-Group-Container — in **beiden** Targets |
+| [AnchorWidget/](AnchorWidget/) | Widget-Erweiterung `AnchorWidgetExtension` (iOS und macOS): liest nur das Abbild, **nie** den SwiftData-Store; eigener String-Katalog |
 | **Ressourcen, Skripte, Tests** | |
 | [Anchor/PrivacyInfo.xcprivacy](Anchor/PrivacyInfo.xcprivacy) | Privacy Manifest — Pflicht für die App-Store-Einreichung |
 | `Anchor/Assets.xcassets/Icons/` | Lucide-Icons als Vektor-Imagesets (ISC). Katalog und `AnkerIcon.all` müssen deckungsgleich sein |
@@ -85,14 +89,18 @@ Englisch.
 | [Scripts/make-icon-sources.swift](Scripts/make-icon-sources.swift) | Zeichnet die Icon-Vorlagen nach [assets/icon/](assets/icon/) und das Menüleisten-Glyph |
 | [Scripts/make-app-icons.swift](Scripts/make-app-icons.swift) | Leitet daraus den Katalog ab (iOS randlos ohne Alpha, macOS gerundet mit Haarlinie) |
 | [Scripts/design-guard.swift](Scripts/design-guard.swift) | Grep-Schranken für „Blatt"; `swift Scripts/design-guard.swift` |
+| [Scripts/frame-screenshots.swift](Scripts/frame-screenshots.swift) | Setzt die Überschrift über eine Store-Aufnahme (von `store-screenshots.sh` benutzt) |
 | [Scripts/l10n-guard.swift](Scripts/l10n-guard.swift) | Jeder Katalogschlüssel auf Deutsch und Englisch, Platzhalter gleich; `swift Scripts/l10n-guard.swift` |
 | [AnchorTests/](AnchorTests/) | Unit-Tests (SwiftData in-memory): Kern, Sync-Zusammenführung über zwei Geräte, Zeitzonen, Aufgaben ohne Tag, Kennzahlen, Tokens, Kontrast, Erfassungssyntax |
 | [docs/](docs/) | Öffentliche Seiten (GitHub Pages) nur für die Pflicht-URLs in App Store Connect; die App zeigt die Texte selbst |
 | [AppStore/](AppStore/) | Texte für App Store Connect ([Metadaten.md](AppStore/Metadaten.md)) und Bildschirmfotos |
 | [AnchorUITests/](AnchorUITests/) | Verankern und Erfassen, beide Wochenansichten, Titel bearbeiten (Mac); `PhoneChromeTests` nur iOS |
 
-Alles ist ein einziges Multiplattform-Target (`Anchor`, Produkt `Anchorit.app`); Plattformunterschiede
-laufen über `#if os(macOS)` / `#if os(iOS)`. Es gibt **kein** SPM-Package (Begründung in
+Die App ist ein einziges Multiplattform-Target (`Anchor`, Produkt `Anchorit.app`); Plattformunterschiede
+laufen über `#if os(macOS)` / `#if os(iOS)`. Einzige Ausnahme ist die Widget-Erweiterung
+`AnchorWidgetExtension` (in die App eingebettet). Beide teilen sich den Ordner `Shared/` und den
+App-Group-Container `ANCHORIT_APP_GROUP` (iOS `group.com.marcomeisen.Anchor`, macOS mit Team-Präfix);
+der SwiftData-Store bleibt allein in der App. Es gibt **kein** SPM-Package (Begründung in
 [Analyse_und_Massnahmenplan.md](Analyse_und_Massnahmenplan.md) unter A5).
 
 Neue Dateien werden über `PBXFileSystemSynchronizedRootGroup` automatisch erfasst; `project.pbxproj`
@@ -184,7 +192,7 @@ Unter [.agents/skills/](.agents/skills/):
 - Ganze Sätze mit Interpolation statt zusammengestückelter Teile; Einzahl und Mehrzahl als zwei
   Schlüssel. Jahreszahlen als `String(year)` übergeben, sonst druckt Englisch „2,026".
 - Datumsformate über `AnkerDateFormat` (folgt der App-Sprache); „KW" heißt auf Englisch „Week".
-  Erfassungskürzel sind sprachabhängig (`CaptureSyntax.weekdayTokens`; Englisch ohne „do").
+  Wochentagskürzel sind sprachabhängig (`CaptureSyntax.weekdayTokens`; Englisch ohne „do"), Datumsangaben (`morgen`/`tomorrow`, `24.11.`/`Nov 24`, Monatsnamen) gelten in beiden Sprachen.
 - Die Sprachwahl schreibt `AppleLanguages` in die Defaults der App und gilt nach einem Neustart.
   Tests laufen auf Deutsch (Scheme → Test → App Language), UI-Tests starten mit `-AppleLanguages (de)`.
 - Datenschutzerklärung und Hilfe stehen als zwei vollständige Fassungen in
