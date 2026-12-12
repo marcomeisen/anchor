@@ -17,6 +17,13 @@
 	<array>
 		<string>iCloud.com.marcomeisen.Anchor</string>
 	</array>
+	<!-- Gemeinsamer Container mit dem Widget (JSON-Abbild der Woche, kein Store). Der Wert
+	     kommt aus ANCHORIT_APP_GROUP: group.com.marcomeisen.Anchor auf iOS, Team-Präfix auf
+	     macOS. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(ANCHORIT_APP_GROUP)</string>
+	</array>
 	<key>com.apple.developer.icloud-services</key>
 	<array>
 		<string>CloudKit</string>

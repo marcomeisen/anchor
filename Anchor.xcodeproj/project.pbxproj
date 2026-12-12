@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A1C000000000000000000009 /* AnchorWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1C000000000000000000001 /* AnchorWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		561D77ED301D46CF0050FA37 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,12 +25,34 @@
 			remoteGlobalIDString = 561D77DA301D46CC0050FA37;
 			remoteInfo = Anchor;
 		};
+		A1C00000000000000000000A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 561D77D3301D46CC0050FA37 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1C00000000000000000000C;
+			remoteInfo = AnchorWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1C000000000000000000008 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1C000000000000000000009 /* AnchorWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		561D77DB301D46CC0050FA37 /* Anchorit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Anchorit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		561D77EC301D46CF0050FA37 /* AnchorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnchorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		561D77F6301D46CF0050FA37 /* AnchorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnchorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1C000000000000000000001 /* AnchorWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AnchorWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -38,6 +64,13 @@
 				Info.plist,
 			);
 			target = 561D77DA301D46CC0050FA37 /* Anchor */;
+		};
+		A1C000000000000000000004 /* Exceptions for "AnchorWidget" folder in "AnchorWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A1C00000000000000000000C /* AnchorWidgetExtension */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -58,6 +91,19 @@
 		561D77F9301D46CF0050FA37 /* AnchorUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AnchorUITests;
+			sourceTree = "<group>";
+		};
+		A1C000000000000000000002 /* AnchorWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A1C000000000000000000004 /* Exceptions for "AnchorWidget" folder in "AnchorWidgetExtension" target */,
+			);
+			path = AnchorWidget;
+			sourceTree = "<group>";
+		};
+		A1C000000000000000000003 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -84,6 +130,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1C000000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -93,6 +146,8 @@
 				561D77DD301D46CC0050FA37 /* Anchor */,
 				561D77EF301D46CF0050FA37 /* AnchorTests */,
 				561D77F9301D46CF0050FA37 /* AnchorUITests */,
+				A1C000000000000000000002 /* AnchorWidget */,
+				A1C000000000000000000003 /* Shared */,
 				561D77DC301D46CC0050FA37 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -103,6 +158,7 @@
 				561D77DB301D46CC0050FA37 /* Anchorit.app */,
 				561D77EC301D46CF0050FA37 /* AnchorTests.xctest */,
 				561D77F6301D46CF0050FA37 /* AnchorUITests.xctest */,
+				A1C000000000000000000001 /* AnchorWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -117,13 +173,16 @@
 				561D77D7301D46CC0050FA37 /* Sources */,
 				561D77D8301D46CC0050FA37 /* Frameworks */,
 				561D77D9301D46CC0050FA37 /* Resources */,
+				A1C000000000000000000008 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A1C00000000000000000000B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				561D77DD301D46CC0050FA37 /* Anchor */,
+				A1C000000000000000000003 /* Shared */,
 			);
 			name = Anchor;
 			packageProductDependencies = (
@@ -178,6 +237,29 @@
 			productReference = 561D77F6301D46CF0050FA37 /* AnchorUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A1C00000000000000000000C /* AnchorWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1C00000000000000000000F /* Build configuration list for PBXNativeTarget "AnchorWidgetExtension" */;
+			buildPhases = (
+				A1C000000000000000000006 /* Sources */,
+				A1C000000000000000000005 /* Frameworks */,
+				A1C000000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1C000000000000000000002 /* AnchorWidget */,
+				A1C000000000000000000003 /* Shared */,
+			);
+			name = AnchorWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = AnchorWidgetExtension;
+			productReference = A1C000000000000000000001 /* AnchorWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -207,6 +289,9 @@
 						CreatedOnToolsVersion = 26.6;
 						TestTargetID = 561D77DA301D46CC0050FA37;
 					};
+					A1C00000000000000000000C = {
+						CreatedOnToolsVersion = 26.6;
+					};
 				};
 			};
 			buildConfigurationList = 561D77D6301D46CC0050FA37 /* Build configuration list for PBXProject "Anchor" */;
@@ -227,6 +312,7 @@
 				561D77DA301D46CC0050FA37 /* Anchor */,
 				561D77EB301D46CF0050FA37 /* AnchorTests */,
 				561D77F5301D46CF0050FA37 /* AnchorUITests */,
+				A1C00000000000000000000C /* AnchorWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -247,6 +333,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		561D77F4301D46CF0050FA37 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C000000000000000000007 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -277,6 +370,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1C000000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -290,12 +390,19 @@
 			target = 561D77DA301D46CC0050FA37 /* Anchor */;
 			targetProxy = 561D77F7301D46CF0050FA37 /* PBXContainerItemProxy */;
 		};
+		A1C00000000000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1C00000000000000000000C /* AnchorWidgetExtension */;
+			targetProxy = A1C00000000000000000000A /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		561D7800301D46CF0050FA37 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ANCHORIT_APP_GROUP = group.com.marcomeisen.Anchor;
+				"ANCHORIT_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).com.marcomeisen.Anchor";
 				APS_ENVIRONMENT = development;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -351,6 +458,8 @@
 		561D7801301D46CF0050FA37 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ANCHORIT_APP_GROUP = group.com.marcomeisen.Anchor;
+				"ANCHORIT_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).com.marcomeisen.Anchor";
 				APS_ENVIRONMENT = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -621,6 +730,94 @@
 			};
 			name = Release;
 		};
+		A1C00000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ANCHORIT_APP_GROUP = group.com.marcomeisen.Anchor;
+				"ANCHORIT_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).com.marcomeisen.Anchor";
+				CODE_SIGN_ENTITLEMENTS = AnchorWidget/AnchorWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 26;
+				DEVELOPMENT_LANGUAGE = en;
+				DEVELOPMENT_TEAM = 877KJ7CGCU;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AnchorWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Anchorit;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marcomeisen.Anchor.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1C00000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ANCHORIT_APP_GROUP = group.com.marcomeisen.Anchor;
+				"ANCHORIT_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).com.marcomeisen.Anchor";
+				CODE_SIGN_ENTITLEMENTS = AnchorWidget/AnchorWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 26;
+				DEVELOPMENT_LANGUAGE = en;
+				DEVELOPMENT_TEAM = 877KJ7CGCU;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AnchorWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Anchorit;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marcomeisen.Anchor.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -656,6 +853,15 @@
 			buildConfigurations = (
 				561D7808301D46CF0050FA37 /* Debug */,
 				561D7809301D46CF0050FA37 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1C00000000000000000000F /* Build configuration list for PBXNativeTarget "AnchorWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1C00000000000000000000D /* Debug */,
+				A1C00000000000000000000E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

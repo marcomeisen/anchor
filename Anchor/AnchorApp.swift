@@ -392,9 +392,14 @@ struct AnchorApp: App {
                 // der Woche), danach nach jedem Speichern und bei jedem Wechsel nach vorn.
                 .task(id: ObjectIdentifier(sharedModelContainer)) {
                     RitualReminderCenter.shared.start(container: sharedModelContainer)
+                    // Das Widget liest ein Abbild der Woche, nie den Store selbst.
+                    WidgetSnapshotCenter.shared.start(container: sharedModelContainer)
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { RitualReminderCenter.shared.scheduleSoon(delay: .zero) }
+                    if phase == .active {
+                        RitualReminderCenter.shared.scheduleSoon(delay: .zero)
+                        WidgetSnapshotCenter.shared.refreshSoon(delay: .zero)
+                    }
                 }
 #if os(macOS)
                 .onAppear {
