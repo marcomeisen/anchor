@@ -111,7 +111,7 @@ struct AnchorScreen: View {
                             .ankerType(AnkerType.body)
                             .foregroundStyle(AnkerColor.inkSecond)
                     } else {
-                        Button("Warum zählt das diese Woche?") { editing = true }
+                        Button("Warum ist dir dieser Anker wichtig?") { editing = true }
                             .ankerType(AnkerType.body)
                             .foregroundStyle(AnkerColor.accentInk)
                             .buttonStyle(.plain)
@@ -217,6 +217,53 @@ struct AnchorScreen: View {
     }
 }
 
+struct AnchorReasonLabel: View {
+    var body: some View {
+        Text("Warum ist dir dieser Anker wichtig?")
+            .ankerType(AnkerType.caption)
+            .foregroundStyle(AnkerColor.inkSecond)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Die Beispiele, mit denen die App erklärt, was ein Anker ist: eins aus der Arbeit, eins aus dem
+/// Privaten. Ungerade Ankernummern zeigen das berufliche, gerade das private — so sieht man beim
+/// Setzen, dass beides hineingehört. Heute-Karte, Hilfe und Store-Texte erzählen dieselben Beispiele.
+enum AnchorExample {
+    static func title(_ number: Int) -> LocalizedStringKey {
+        number.isMultiple(of: 2) ? "z. B. Wieder laufen gehen" : "z. B. Präsentation am Donnerstag"
+    }
+
+    static func reason(_ number: Int) -> LocalizedStringKey {
+        number.isMultiple(of: 2)
+            ? "Zum Beispiel: Ich schlafe besser, wenn ich mich bewege."
+            : "Zum Beispiel: Ich will sicher auftreten, nicht improvisieren."
+    }
+}
+
+struct AnchorReasonInput: View {
+    @Binding var text: String
+    var example: LocalizedStringKey = AnchorExample.reason(1)
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if text.isEmpty {
+                Text(example)
+                    .foregroundStyle(AnkerColor.inkSecond)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            TextField("", text: $text, axis: .vertical)
+                .textFieldStyle(.plain)
+                .lineLimit(1...3)
+                .accessibilityLabel("Warum ist dir dieser Anker wichtig?")
+                .accessibilityHint(Text(example))
+        }
+    }
+}
+
 /// Titel und Warum-Satz eines Ankers.
 struct AnchorEditSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -239,11 +286,9 @@ struct AnchorEditSheet: View {
                     .ankerField()
             }
             VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
-                Text("Warum zählt das diese Woche?").ankerType(AnkerType.caption).foregroundStyle(AnkerColor.inkSecond)
-                TextField("Ein Satz genügt", text: $why, axis: .vertical)
-                    .textFieldStyle(.plain)
+                AnchorReasonLabel()
+                AnchorReasonInput(text: $why)
                     .ankerType(AnkerType.body)
-                    .lineLimit(1...3)
                     .padding(AnkerSpacing.s3)
                     .ankerField()
             }

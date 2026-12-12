@@ -169,17 +169,16 @@ struct WeekStartScreen: View {
                 .foregroundStyle(AnkerColor.ink)
                 .frame(width: 28, alignment: .leading)
             VStack(alignment: .leading, spacing: AnkerSpacing.s1) {
-                TextField("Titel des Ankers", text: draft.title)
+                TextField(AnchorExample.title(number), text: draft.title)
                     .textFieldStyle(.plain)
                     .ankerType(AnkerType.subheadline)
                     .foregroundStyle(AnkerColor.ink)
                     .accessibilityLabel("Titel des \(number). Ankers")
-                TextField("Warum zählt das diese Woche?", text: draft.why, axis: .vertical)
-                    .textFieldStyle(.plain)
+                AnchorReasonLabel()
+                AnchorReasonInput(text: draft.why, example: AnchorExample.reason(number))
                     .ankerType(AnkerType.meta)
                     .foregroundStyle(AnkerColor.inkSecond)
-                    .lineLimit(1...3)
-                    .accessibilityLabel("Warum zählt Anker \(number)?")
+                    .accessibilityLabel("Warum ist dir Anker \(number) wichtig?")
             }
             Spacer(minLength: AnkerSpacing.s2)
             Button(action: onRemove) {
