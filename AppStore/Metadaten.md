@@ -33,26 +33,20 @@ Höchstens vier Dinge, die diese Woche nicht untergehen sollen, beruflich wie pr
 ```
 Die Woche ist voll, und am Sonntag fehlt oft genau das, was eigentlich wichtig war. Mit Anchorit setzt du bis zu vier Anker: Dinge, die diese Woche nicht untergehen sollen, beruflich wie privat. Etwa „Präsentation am Donnerstag“ und „Wieder laufen gehen“. Zu jedem schreibst du einen Satz, warum er dir wichtig ist. Aufgaben wie „Probelauf mit dem Team“ ordnest du einem Anker und einem Tag zu oder lässt sie bewusst offen.
 
-Deine Anker setzen
-Wähle zu Wochenbeginn bis zu vier Anker. Übernimm auf Wunsch offene Aufgaben aus der Vorwoche und entscheide, was jetzt dran ist.
+Montag: setzen
+Was zählt diese Woche? Höchstens vier Anker, mehr geht nicht, das ist der Punkt. Was letzte Woche nicht gehalten hat, schlägt Anchorit zur Übernahme vor.
 
-Heute im Blick
-Sieh deine Anker und die Aufgaben des Tages zusammen. Noch offene Aufgaben aus dieser Woche und Aufgaben ohne Tag bleiben erreichbar. Hake Erledigtes ab und verfolge den Fortschritt deiner Anker.
+Unter der Woche: erledigen
+Heute zeigt deine Anker und die Aufgaben des Tages auf einem Blatt. Neue Aufgaben schreibst du in eine Zeile: „Probelauf #1 do“ hängt sie an Anker 1 und legt sie auf Donnerstag, „morgen“ oder „24.11.“ am Ende funktionieren ebenso, auf Deutsch wie auf Englisch. Auf Mac und iPad planst du die Woche im Raster und ziehst Aufgaben dorthin, wo sie hingehören.
 
-Schnell erfassen
-Schreibe Aufgaben in eine Zeile. Mit „Bericht schreiben #2 fr“ ordnest du eine Aufgabe Anker 2 und Freitag zu. Datumswörter wie „morgen“ am Zeilenende und Auswahlmenüs für Anker und Tag helfen beim Einplanen. Aufgaben lassen sich auch mit Siri und Kurzbefehlen erfassen.
+Sonntag: prüfen
+Für jeden Anker beantwortest du selbst, ob er gehalten hat: ganz, teilweise oder nicht. Offene Aufgaben nimmst du mit oder lässt sie los, und gleich danach setzt du die Anker für die nächste Woche. Auf Wunsch erinnert dich Anchorit sonntags und montags, aber nur, wenn noch etwas offen ist.
 
-Die Woche planen
-Wechsle auf dem iPhone zwischen „Nach Tag“ und „Nach Anker“. Auf Mac und iPad planst du im Wochenraster oder nach Ankern. Ziehe Aufgaben auf einen anderen Tag, an einen Anker oder in eine andere Woche. Auf dem Mac bleiben auch schmale Fenster nutzbar: Das Raster lässt sich seitlich scrollen.
-
-Bewusst zurückblicken
-Am Ende der Woche entscheidest du für jeden Anker: gehalten, teilweise oder nicht. Deine Bewertung bleibt deine Entscheidung. Nimm offene Aufgaben mit in die nächste Woche oder lass sie los. Im Archiv findest du vergangene Wochen und ihre Rückblicke.
-
-Für deinen Alltag
-Plane wiederkehrende Aufgaben und aktiviere auf Wunsch Erinnerungen an den Wochenstart und den Rückblick. Bestehende Aufgaben kannst du aus ausgewählten Listen in Apple Erinnerungen importieren.
+Ablegen
+Das Archiv zeigt dein Jahr als Raster aus Wochen: was gehalten hat und was immer wieder liegen bleibt.
 
 Ruhig gestaltet
-Klare Schrift, übersichtliche Anker und eine reduzierte Oberfläche. Blau markiert „heute“ und „erledigt“. Mit hellem und dunklem Erscheinungsbild, auf Deutsch und Englisch.
+Systemschrift, weiße Karten, eine einzige Farbe für „heute“ und „erledigt“. Keine Punkte, keine Serien, kein Druck. Hell und dunkel, auf Deutsch und Englisch, auf iPhone, iPad und Mac.
 
 Deine Daten
 Kein eigenes App-Konto, keine Werbung und kein Tracking. Nutze Anchorit lokal oder aktiviere den Abgleich über deine private iCloud auf iPhone, iPad und Mac. Du kannst deine Planung als JSON exportieren und deine Daten in der App löschen.
@@ -86,26 +80,20 @@ Up to four things you don't want to lose this week, at work and at home. Each wi
 ```
 Your week fills up, and by Sunday the things that really mattered are often the ones missing. With Anchorit you set up to four anchors: things you don't want to lose this week, at work and at home. Like “Thursday's presentation” and “Start running again”. Add one sentence on why each one matters to you. Link tasks such as “Dry run with the team” to an anchor and a day, or leave them open until you are ready.
 
-Set your anchors
-Choose up to four anchors at the start of the week. Carry over open tasks from the previous week and decide what needs your attention now.
+Monday: set
+What matters this week? Up to four anchors, and no more: that is the point. Anything that didn't hold last week is offered to carry over.
 
-Focus on today
-See your anchors alongside the day’s tasks. Unfinished tasks from this week and tasks with no day remain within reach. Check off completed tasks and follow each anchor’s progress.
+During the week: do
+Today shows your anchors and the day's tasks on one page. Type new tasks in a single line: “Dry run #1 thu” links one to anchor 1 and puts it on Thursday, and “tomorrow” or “Nov 24” at the end work too, in English or German. On Mac and iPad, plan the week in a grid and drag tasks where they belong.
 
-Capture in one line
-Type “Write report #2 fr” to link a task to anchor 2 and schedule it for Friday. Date words such as “tomorrow” at the end of a line, plus anchor and day menus, help you plan as you type. You can also capture tasks with Siri and Shortcuts.
+Sunday: review
+For each anchor, you decide whether it held: fully, partly or not at all. Carry open tasks forward or let them go, then set next week's anchors right away. If you like, Anchorit reminds you on Sunday and Monday, but only when something is still open.
 
-Plan the week
-On iPhone, switch between By day and By anchor. On Mac and iPad, use the weekly grid or group tasks by anchor. Drag tasks to another day, anchor or week. On Mac, the grid scrolls sideways to keep tasks readable in smaller windows.
-
-Reflect on what mattered
-At the end of the week, mark each anchor as Held, Partly or Missed. You make that judgment. Carry open tasks into the next week or let them go. The archive keeps past weeks and their reviews together.
-
-Make it part of your routine
-Schedule recurring tasks and choose reminders for setting your anchors and reviewing the week. Import existing tasks from selected lists in Apple Reminders.
+Archive
+The archive shows your year as a grid of weeks: what held, and what keeps slipping.
 
 Calm by design
-Clear type, visible anchors and a simple interface. Blue marks today and completed tasks. Light and dark appearance, in English and German.
+System type, white cards and a single color for today and done. No points, no streaks, no pressure. Light and dark, in English and German, on iPhone, iPad and Mac.
 
 Your data
 No app account, no ads and no tracking. Use Anchorit on one device or enable sync through your private iCloud on iPhone, iPad and Mac. Export your plans as JSON and delete your data from within the app.

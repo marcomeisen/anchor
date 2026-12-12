@@ -20,7 +20,7 @@ if [[ "$(uname -s)" != Darwin ]]; then
     echo 'Echte App-Aufnahmen benötigen macOS mit Xcode. Es wurden keine Bilder erzeugt oder ersetzt.' >&2
     exit 1
 fi
-for tool in xcodebuild xcrun sips ruby git plutil; do
+for tool in xcodebuild xcrun sips ruby git plutil swift; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "Für die Bildschirmfotos fehlt: $tool." >&2
         exit 1
@@ -57,7 +57,8 @@ trap cleanup EXIT
 source_fingerprint() {
     ruby -rdigest -ropen3 -e '
       paths, error, status = Open3.capture3("git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--",
-                                           "Anchor", "Anchor.xcodeproj", "Scripts/store-screenshots.sh")
+                                           "Anchor", "Anchor.xcodeproj", "Scripts/store-screenshots.sh",
+                                           "Scripts/frame-screenshots.swift")
       abort error unless status.success?
       digest = Digest::SHA256.new
       paths.split("\0").uniq.sort.select { |path| File.file?(path) }.each do |path|
@@ -69,6 +70,34 @@ source_fingerprint() {
 source_commit="$(git rev-parse HEAD)"
 source_fingerprint_before="$(source_fingerprint)"
 capture_day="$(date +%F)"
+
+# Die Überschrift über jedem Bild — die Geschichte in Reihenfolge: setzen, heute, Woche,
+# Rückblick, nach Anker, Archiv. Auf dem Mac ohne Setzen und Rückblick (Blätter, kein Fenster).
+caption() {
+    local language="$1" name="$2"
+    case "$language/$name" in
+        de/1-setzen)      echo 'Höchstens vier Dinge, die diese Woche zählen.' ;;
+        de/2-heute)       echo 'Dein Tag, verankert in deiner Woche.' ;;
+        de/3-woche|de/1-raster) echo 'Die ganze Woche auf einem Blatt.' ;;
+        de/4-rueckblick)  echo 'Am Sonntag entscheidest du, was gehalten hat.' ;;
+        de/5-woche-anker|de/3-woche-anker) echo 'Aufgaben, geordnet nach dem, was zählt.' ;;
+        de/6-archiv|de/4-archiv) echo 'Dein Jahr in Wochen.' ;;
+        en/1-setzen)      echo 'Up to four things that matter this week.' ;;
+        en/2-heute)       echo 'Your day, anchored in your week.' ;;
+        en/3-woche|en/1-raster) echo 'Your whole week on one page.' ;;
+        en/4-rueckblick)  echo 'On Sunday, you decide what held.' ;;
+        en/5-woche-anker|en/3-woche-anker) echo 'Tasks, grouped by what matters.' ;;
+        en/6-archiv|en/4-archiv) echo 'Your year in weeks.' ;;
+        *) echo "Keine Überschrift für $language/$name." >&2; return 1 ;;
+    esac
+}
+
+# Rohaufnahme → Store-Bild mit Überschrift, gleiche Pixelgröße, JPEG ohne Alphakanal.
+frame() {
+    local raw="$1" target="$2" language="$3" name="$4" text
+    text="$(caption "$language" "$name")"
+    swift Scripts/frame-screenshots.swift "$raw" "$target" "$text"
+}
 
 build() {
     local platform="$1"
@@ -121,8 +150,8 @@ capture_simulator() {
     for language in de en; do
         locale=de_DE
         if [[ "$language" == en ]]; then locale=en_US; fi
-        for section in '1-heute today byDay' '2-woche week byDay' '3-woche-anker week byAnchor' \
-                       '4-setzen setzen byDay' '5-rueckblick review byDay' '6-archiv archive byDay'; do
+        for section in '1-setzen setzen byDay' '2-heute today byDay' '3-woche week byDay' \
+                       '4-rueckblick review byDay' '5-woche-anker week byAnchor' '6-archiv archive byDay'; do
             read -r name screen layout <<< "$section"
             sidebar=YES
             # Im iPad-Hochformat brauchen die Wochenansichten die volle Breite.
@@ -134,7 +163,7 @@ capture_simulator() {
             sleep "$settle_seconds"
             settle_seconds=5
             xcrun simctl io "$simulator" screenshot "$work/screen.png"
-            sips -s format jpeg "$work/screen.png" --out "$images/$language/$device-$name.jpg" >/dev/null
+            frame "$work/screen.png" "$images/$language/$device-$name.jpg" "$language" "$name"
             echo "Aufgenommen: $language/$device-$name.jpg"
         done
     done
@@ -153,10 +182,10 @@ capture_mac() {
         locale=de_DE
         if [[ "$language" == en ]]; then locale=en_US; fi
         # Ohne Seitenleiste passt im Raster auch die letzte Spalte ins Store-Format.
-        for section in '1-heute today byDay YES' '2-raster week byDay NO' \
+        for section in '1-raster week byDay NO' '2-heute today byDay YES' \
                        '3-woche-anker week byAnchor YES' '4-archiv archive byDay YES'; do
             read -r name screen layout sidebar <<< "$section"
-            staged="$images/$language/mac-$name.jpg"
+            staged="$work/mac-raw-$language-$name.jpg"
             ruby -rtimeout -e '
               ENV["ANCHORIT_STORE_SCREENSHOT_PATH"] = ARGV.shift
               pid = Process.spawn(*ARGV)
@@ -171,6 +200,7 @@ capture_mac() {
             ' "$staged" "$executable" -AnchoritUITest -AnchoritDemoData -AnchoritTab "$screen" \
                 -weekLayout "$layout" -sidebarVisible "$sidebar" -AppleLanguages "($language)" -AppleLocale "$locale" -appearanceMode light
             if [[ ! -s "$staged" ]]; then echo "Keine Mac-Aufnahme für $language/$name." >&2; exit 1; fi
+            frame "$staged" "$images/$language/mac-$name.jpg" "$language" "$name"
             echo "Aufgenommen: $language/mac-$name.jpg"
         done
     done
@@ -188,8 +218,8 @@ write_manifest() {
       }
       files = %w[de en].flat_map do |locale|
         devices.split(",").flat_map do |device|
-          suffixes = device == "mac" ? %w[1-heute 2-raster 3-woche-anker 4-archiv] :
-            %w[1-heute 2-woche 3-woche-anker 4-setzen 5-rueckblick 6-archiv]
+          suffixes = device == "mac" ? %w[1-raster 2-heute 3-woche-anker 4-archiv] :
+            %w[1-setzen 2-heute 3-woche 4-rueckblick 5-woche-anker 6-archiv]
           suffixes.map do |suffix|
             relative = "#{locale}/#{device}-#{suffix}.jpg"
             path = File.join(root, relative)
