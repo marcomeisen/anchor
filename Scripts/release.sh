@@ -40,10 +40,10 @@ case "${1:-}" in
         ;;
     preflight)
         check_code
-        "${store[@]}" preflight "${2:-1.1}"
+        "${store[@]}" preflight "${2:-1.2}"
         ;;
     prepare-store)
-        version="${2:-1.1}"
+        version="${2:-1.2}"
         if [[ "$(uname -s)" != Darwin ]]; then
             echo 'Die vollständige Vorbereitung benötigt einen Mac mit Xcode: Tests, echte Bildschirmfotos und Bildprüfung.' >&2
             exit 1

@@ -6,6 +6,10 @@
 - **Wochenkopf auf dem iPhone:** Der Knopf „Heute“ in einer anderen Woche bleibt lesbar, statt vom Wochentitel zu einem schmalen Streifen ohne Beschriftung zusammengedrückt zu werden.
 - **Suche auf dem iPhone:** Das Suchblatt zeigt seinen Grund über die volle Breite, auch wenn nur der Hinweistext darin steht.
 
+## 2026-12-13
+
+- **Version 1.2 vorbereitet:** App und Widget tragen Version 1.2. Versionshinweise für App Store und TestFlight-Testhinweise stehen auf Deutsch und Englisch bereit; Werbetext und Review-Notizen nennen das Widget und den neuen Wochenübergang. Das Store-Paket übernimmt die Testhinweise der jeweiligen Version.
+
 ## 2026-12-12
 
 - **Anker verständlich erklärt:** Onboarding, Setzen-Blatt, Anker-Editor, Heute-Karte, Hilfe, Supportseite und Store-Texte erklären einen Anker in einem Satz („etwas, das diese Woche nicht untergehen soll“) und mit je einem Beispiel aus Arbeit und Privatleben: „Präsentation am Donnerstag“ und „Wieder laufen gehen“. Die Warum-Frage lautet jetzt „Warum ist dir dieser Anker wichtig?“, ihr Beispielsatz wechselt mit der Ankernummer. Der Store-Untertitel heißt „Was diese Woche zählt“ / „What matters this week“.

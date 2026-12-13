@@ -1,4 +1,4 @@
-# App Store Connect: Angaben für Anchorit 1.1
+# App Store Connect: Angaben für Anchorit 1.2
 
 Alle Felder in der Reihenfolge, in der App Store Connect sie abfragt. Grenzen in Klammern;
 Schlüsselwörter werden in UTF-8-Bytes gezählt, die übrigen Store-Texte in Zeichen.
@@ -20,12 +20,12 @@ in App Store Connect und die Freigabe des neuen Builds sind gesonderte Schritte.
 | Altersfreigabe | Aktuellen Fragebogen in App Store Connect ausfüllen, dort ermittelte Einstufung übernehmen |
 | Preis und Verfügbarkeit | Bestehende Einstellungen der veröffentlichten App beibehalten; vor der Freigabe im Konto prüfen |
 
-## Version 1.1 — Texte
+## Version 1.2 — Texte
 
 **Werbetext (170)**
 
 ```
-Höchstens vier Dinge, die diese Woche nicht untergehen sollen, beruflich wie privat. Jedes mit einem Satz, warum. Neu gestaltet für iPhone, iPad und Mac.
+Höchstens vier Dinge, die diese Woche nicht untergehen sollen, beruflich wie privat. Jedes mit einem Satz, warum. Neu: das Widget „Anker der Woche“.
 ```
 
 **Beschreibung (4000)**
@@ -60,7 +60,7 @@ wochenplaner,wochenziele,ziele,fokus,aufgaben,todo,planer,wochenrückblick,produ
 
 **Neuerungen (4000)**
 
-Die kopierfertige Fassung liegt in [Updates/1.1.de-DE.txt](Updates/1.1.de-DE.txt).
+Die kopierfertige Fassung liegt in [Updates/1.2.de-DE.txt](Updates/1.2.de-DE.txt).
 `Scripts/app-store.rb draft` übernimmt diese Datei als „Neu in dieser Version“.
 
 ### Englisch (U.S.) — zweite Lokalisierung in App Store Connect
@@ -72,7 +72,7 @@ Die kopierfertige Fassung liegt in [Updates/1.1.de-DE.txt](Updates/1.1.de-DE.txt
 **Promotional text (170)**
 
 ```
-Up to four things you don't want to lose this week, at work and at home. Each with one sentence on why. Now redesigned for iPhone, iPad and Mac.
+Up to four things you don't want to lose this week, at work and at home. Each with one sentence on why. New: the Anchors of the week widget.
 ```
 
 **Description**
@@ -103,8 +103,8 @@ No app account, no ads and no tracking. Use Anchorit on one device or enable syn
 
 **What’s new (4000)**
 
-Die englische Fassung liegt in [Updates/1.1.en-US.txt](Updates/1.1.en-US.txt).
-Für TestFlight stehen beide Sprachen in [TestFlight-1.1.md](TestFlight-1.1.md).
+Die englische Fassung liegt in [Updates/1.2.en-US.txt](Updates/1.2.en-US.txt).
+Für TestFlight stehen beide Sprachen in [TestFlight-1.2.md](TestFlight-1.2.md).
 
 | Feld | Wert |
 |---|---|
@@ -131,7 +131,7 @@ zusammengefügt: **2.717 von 4.000 UTF-8-Bytes**, einschließlich Trenner.
 **Notizen für die Prüfung auf Deutsch**
 
 ```
-Version 1.1 überarbeitet die Oberfläche auf iPhone, iPad und Mac. Auf dem iPhone bleiben Ankernamen auch in der Wochenansicht „Nach Tag“ sichtbar; das Mac-Raster lässt sich bei schmalen Fenstern seitlich scrollen. Die Hilfe zur Texteingabe und die iCloud-Statusanzeige wurden überarbeitet.
+Version 1.2 bringt ein Widget „Anker der Woche“ (Home- und Sperrbildschirm, Mac), führt nach „Woche abschließen“ direkt zum Setzen der nächsten Woche und fragt auf „Heute“ einmal nach Erinnerungen. Beim ersten Start kommen zuerst die Anker, danach die iCloud-Frage.
 
 Anchorit braucht kein eigenes App-Konto. Wähle beim ersten Start „Nur auf diesem Gerät“. Lege einen Wochenanker an und schreibe eine Aufgabe wie „Bericht #1 fr“ in die Erfassungszeile. Prüfe in „Woche“ die Ansichten nach Tag beziehungsweise Raster und nach Anker. Öffne anschließend den Rückblick. In „Einstellungen → Daten und Datenschutz“ kannst du JSON exportieren und Testdaten löschen.
 
@@ -143,7 +143,7 @@ Für den optionalen Import lege in Apple Erinnerungen eine offene Test-Erinnerun
 **Review notes in English**
 
 ```
-Version 1.1 refreshes the interface on iPhone, iPad and Mac. On iPhone, anchor names remain visible in the By day weekly view. The Mac grid scrolls horizontally in narrower windows. Capture hints and the iCloud status display have also been updated.
+Version 1.2 adds an “Anchors of the week” widget (Home Screen, Lock Screen, Mac), goes straight from “Close week” to setting next week’s anchors, and asks once on Today about reminders. On first launch, anchors come first, then the iCloud question.
 
 Anchorit has no app account. Choose “Only on this device” at first launch. Set a weekly anchor, then type a task such as “Write report #1 fr” into the capture bar. In Week, check the By day or grid view and the By anchor view, then open the weekly review. Settings → Data & Privacy provides JSON export and deletion of test data.
 
