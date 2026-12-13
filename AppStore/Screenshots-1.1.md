@@ -38,26 +38,34 @@ JPEG ohne Alphakanal. Die beiden Sprachen liegen getrennt unter `de` und `en`.
 
 ## Reihenfolge iPhone und iPad
 
-| Nr. | Dateiende | Inhalt | Aussage für die Auswahl |
+Die Bilder erzählen den Wochenablauf, und das erste erklärt das Konzept: höchstens vier Anker.
+Wer im Store nur die ersten zwei sieht, weiß danach, was die App anders macht.
+
+| Nr. | Dateiende | Inhalt | Überschrift im Bild |
 |---:|---|---|---|
-| 1 | `1-heute.jpg` | Heute, Anker und Tagesaufgaben | Deine Anker. Dein Tag. / Your anchors. Your day. |
-| 2 | `2-woche.jpg` | iPhone nach Tag; iPad Raster | Deine Woche im Blick. / Your week at a glance. |
-| 3 | `3-woche-anker.jpg` | Woche nach Anker | Jede Aufgabe findet ihren Platz. / Give each task a place. |
-| 4 | `4-setzen.jpg` | Wochenanker festlegen | Was zählt diese Woche? / What matters this week? |
-| 5 | `5-rueckblick.jpg` | Wochenrückblick | Entscheide, was gehalten hat. / Reflect on what held. |
+| 1 | `1-setzen.jpg` | Wochenanker festlegen | Höchstens vier Dinge, die diese Woche zählen. / Up to four things that matter this week. |
+| 2 | `2-heute.jpg` | Heute, Anker und Tagesaufgaben | Dein Tag, verankert in deiner Woche. / Your day, anchored in your week. |
+| 3 | `3-woche.jpg` | iPhone nach Tag; iPad Raster | Die ganze Woche auf einem Blatt. / Your whole week on one page. |
+| 4 | `4-rueckblick.jpg` | Wochenrückblick | Am Sonntag entscheidest du, was gehalten hat. / On Sunday, you decide what held. |
+| 5 | `5-woche-anker.jpg` | Woche nach Anker | Aufgaben, geordnet nach dem, was zählt. / Tasks, grouped by what matters. |
 | 6 | `6-archiv.jpg` | Archiv | Dein Jahr in Wochen. / Your year in weeks. |
 
 ## Reihenfolge Mac
 
-| Nr. | Dateiende | Inhalt |
-|---:|---|---|
-| 1 | `1-heute.jpg` | Heute mit Ankern und Tagesaufgaben |
-| 2 | `2-raster.jpg` | Neue obere Navigation und Wochenraster |
-| 3 | `3-woche-anker.jpg` | Aufgaben nach Anker |
-| 4 | `4-archiv.jpg` | Archiv und Wochenübersicht |
+| Nr. | Dateiende | Inhalt | Überschrift im Bild |
+|---:|---|---|---|
+| 1 | `1-raster.jpg` | Wochenraster mit oberer Navigation | Die ganze Woche auf einem Blatt. |
+| 2 | `2-heute.jpg` | Heute mit Ankern und Tagesaufgaben | Dein Tag, verankert in deiner Woche. |
+| 3 | `3-woche-anker.jpg` | Aufgaben nach Anker | Aufgaben, geordnet nach dem, was zählt. |
+| 4 | `4-archiv.jpg` | Archiv und Wochenübersicht | Dein Jahr in Wochen. |
 
-Die Aussagen dienen der redaktionellen Auswahl. Sie werden nicht in die App-Aufnahmen
-hineingerendert. So zeigt jedes Bild die tatsächlich verfügbare Oberfläche.
+## Überschriften
+
+[Scripts/frame-screenshots.swift](../Scripts/frame-screenshots.swift) setzt die Überschrift über
+jede Rohaufnahme: kühles Hellgrau, Tinte, Systemschrift halbfett, darunter die verkleinerte
+Aufnahme mit einer Haarlinie. Die Pixelgröße bleibt die der Aufnahme, das Ergebnis ist JPEG ohne
+Alphakanal. Die Texte stehen in `caption()` in [Scripts/store-screenshots.sh](../Scripts/store-screenshots.sh).
+Die App selbst zeigt dieselbe Oberfläche wie im Bild; nur der Satz darüber kommt hinzu.
 
 ## Sichtprüfung nach der Aufnahme
 

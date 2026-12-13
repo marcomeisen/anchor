@@ -1,8 +1,25 @@
 # Changelog
 
+## 2026-12-13
+
+- **Erfassung ohne Präpositionsrest:** „Termin am 3. März“, „Sport am fr“ oder „Call mom on Dec 3“ ergeben die Titel „Termin“, „Sport“ und „Call mom“; „am“/„on“ fällt vor einem Kalendertag oder Wochentag mit dem Datum weg. „Joggen am Morgen“ und „9 am“ bleiben unberührt.
+- **Wochenkopf auf dem iPhone:** Der Knopf „Heute“ in einer anderen Woche bleibt lesbar, statt vom Wochentitel zu einem schmalen Streifen ohne Beschriftung zusammengedrückt zu werden.
+- **Suche auf dem iPhone:** Das Suchblatt zeigt seinen Grund über die volle Breite, auch wenn nur der Hinweistext darin steht.
+
+## 2026-12-13
+
+- **Version 1.2 vorbereitet:** App und Widget tragen Version 1.2. Versionshinweise für App Store und TestFlight-Testhinweise stehen auf Deutsch und Englisch bereit; Werbetext und Review-Notizen nennen das Widget und den neuen Wochenübergang. Das Store-Paket übernimmt die Testhinweise der jeweiligen Version.
+
 ## 2026-12-12
 
 - **Anker verständlich erklärt:** Onboarding, Setzen-Blatt, Anker-Editor, Heute-Karte, Hilfe, Supportseite und Store-Texte erklären einen Anker in einem Satz („etwas, das diese Woche nicht untergehen soll“) und mit je einem Beispiel aus Arbeit und Privatleben: „Präsentation am Donnerstag“ und „Wieder laufen gehen“. Die Warum-Frage lautet jetzt „Warum ist dir dieser Anker wichtig?“, ihr Beispielsatz wechselt mit der Ankernummer. Der Store-Untertitel heißt „Was diese Woche zählt“ / „What matters this week“.
+
+- **Vom Rückblick direkt in die nächste Woche:** Hat die Folgewoche noch keine Anker, öffnet „Woche abschließen“ zuerst „Was zählt nächste Woche?“, mit den nicht gehaltenen Ankern als Vorschlag. Geschlossen wird danach, deshalb hängen mitgenommene Aufgaben an den eben übernommenen Ankern statt ohne Anker in der neuen Woche.
+- **Einmal fragen statt verstecken:** Sobald die Woche Anker hat, fragt „Heute“ einmal, ob Anchorit sonntags an den Rückblick und montags an neue Anker erinnern soll. Ja schaltet beide Erinnerungen ein, Nein beendet die Frage; die Einstellungen bleiben der Ort für Änderungen. Im Testmodus erscheint die Frage nie.
+- **Onboarding beginnt mit den Ankern:** Erst die Anker, dann die iCloud-Frage. Angelegt wird weiterhin erst nach der Wahl und, mit iCloud, nach dem Erstimport; bringt der Import Bestand, verfallen die getippten Titel, statt doppelte Anker anzulegen. „Ich nutze Anchorit schon“ führt ohne Eingabe direkt zur iCloud-Frage.
+- **Datumsangaben in beiden Sprachen:** Die Erfassung versteht „morgen“, „24.11.“, „in 3 Tagen“ und „nächste Woche“ ebenso wie „tomorrow“, „Nov 24“, „in 3 days“ und „next week“, gleich welche Sprache eingestellt ist. Neu sind deutsche Monatsnamen („3. März“, „24. Dez“). Wochentagskürzel bleiben bei der App-Sprache.
+- **Widget „Anker der Woche“:** Klein und mittel auf Home-Bildschirm und Mac-Schreibtisch, rechteckig und als Zeile auf dem iPhone-Sperrbildschirm. Es zeigt die Anker mit Fortschritt und die heute offenen Aufgaben und wechselt am Montag auf „Was zählt diese Woche?“. Das Widget liest kein SwiftData, sondern ein JSON-Abbild, das die App nach jedem Speichern und Import in den gemeinsamen App-Group-Container schreibt.
+- **Store-Bilder mit Überschrift:** Jede Aufnahme bekommt einen Satz darüber, die Reihenfolge erzählt die Woche (Setzen, Heute, Woche, Rückblick, nach Anker, Archiv; Mac: Raster zuerst). Die Store-Beschreibung folgt dem Wochenablauf statt einer Funktionsliste.
 
 ## 2026-12-07
 

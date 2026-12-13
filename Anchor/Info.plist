@@ -24,6 +24,9 @@
 	     `requestFullAccessToReminders` genau diesen Schlüssel. -->
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Anchorit liest offene Erinnerungen aus den Listen, die du für den Import auswählst, und übernimmt sie als Aufgaben.</string>
+	<!-- Gemeinsamer Container mit dem Widget, aus ANCHORIT_APP_GROUP (siehe AnchorWidgetSnapshot). -->
+	<key>AnchoritAppGroup</key>
+	<string>$(ANCHORIT_APP_GROUP)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIBackgroundModes</key>

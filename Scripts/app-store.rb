@@ -166,8 +166,10 @@ def package_store(version)
     end
     FileUtils.cp(File.join(screenshot_root, manifest_name), File.join(images, manifest_name))
   end
-  %w[Metadaten.md Release.md TestFlight-1.1.md Screenshots-1.1.md Codex-Release-1.1.md].each do |file|
-    FileUtils.cp(File.join("AppStore", file), File.join(directory, file))
+  # Die Testhinweise gehören zur Version; ältere Begleitdokumente nur, solange es sie gibt.
+  ["Metadaten.md", "Release.md", "TestFlight-#{version}.md", "Screenshots-1.1.md", "Codex-Release-1.1.md"].each do |file|
+    source = File.join("AppStore", file)
+    FileUtils.cp(source, File.join(directory, file)) if File.file?(source)
   end
   File.write(File.join(directory, "README.txt"), <<~TEXT)
     Anchorit #{version} — Store-Unterlagen

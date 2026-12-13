@@ -1,0 +1,9 @@
+Anchorit 1.2 hilft dir, im Wochenrhythmus zu bleiben.
+
+• Neu: das Widget „Anker der Woche“. Deine Anker und die heute offenen Aufgaben siehst du jetzt auf dem Home-Bildschirm, dem Sperrbildschirm und auf dem Mac, ohne die App zu öffnen.
+• Vom Rückblick direkt in die neue Woche: Nach „Woche abschließen“ setzt du gleich die Anker für die nächste Woche. Was nicht gehalten hat, schlägt Anchorit dir vor, und mitgenommene Aufgaben landen beim passenden Anker.
+• Erinnerungen auf Wunsch: Anchorit fragt dich einmal, ob es dich sonntags an den Rückblick und montags an neue Anker erinnern soll. Es meldet sich nur, wenn noch etwas offen ist.
+• Leichterer Einstieg: Beim ersten Start setzt du zuerst deine Anker. Die Frage nach iCloud kommt danach.
+• Erfassen in beiden Sprachen: „morgen“ und „tomorrow“, „24.11.“ und „Nov 24“ funktionieren immer, egal welche Sprache eingestellt ist. Auch „Zahnarzt am 3. März“ wird richtig eingeplant.
+• Klarer erklärt: Ein Anker ist etwas, das diese Woche nicht untergehen soll. Beispiele aus Arbeit und Alltag zeigen, wie das aussehen kann.
+• Kleinere Verbesserungen in der Wochenansicht auf dem iPhone und in der Suche.

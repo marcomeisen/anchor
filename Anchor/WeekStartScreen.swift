@@ -30,6 +30,11 @@ struct WeekStartScreen: View {
         AnkerCalendar.weekInterval(containing: weekStart)
     }
 
+    /// Aus dem Rückblick heraus wird die Folgewoche gesetzt — dann heißt die Frage auch so.
+    private var isUpcomingWeek: Bool {
+        interval.monday > AnkerCalendar.weekInterval(containing: Date()).monday
+    }
+
     private var week: Week? { WeekPlanning.week(startingAt: interval.monday, in: weeks) }
 
     /// Anker der Vorwoche, die nicht gehalten wurden — und noch nicht übernommen sind.
@@ -57,7 +62,9 @@ struct WeekStartScreen: View {
 #endif
                 BlattHeading(
                     eyebrow: "\(AnkerDateFormat.calendarWeek(interval.isoWeek)) · \(AnkerDateFormat.weekSpan(monday: interval.monday, sunday: interval.sunday))",
-                    title: String(localized: "Was zählt diese Woche?"),
+                    title: isUpcomingWeek
+                        ? String(localized: "Was zählt nächste Woche?")
+                        : String(localized: "Was zählt diese Woche?"),
                     titleStyle: AnkerType.title1
                 )
 

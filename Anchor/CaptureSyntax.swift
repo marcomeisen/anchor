@@ -14,13 +14,21 @@ enum CaptureDate: Equatable {
     case calendar(day: Int, month: Int, year: Int?)
 }
 
-/// Die Sprache der Kürzel. Nie beide zugleich: „so" ist im Englischen ein Wort, „today" im
-/// Deutschen eine Aufgabe über Englischunterricht.
+/// Die Sprache der Kürzel.
+///
+/// **Wochentagskürzel** gelten nur in der App-Sprache: „so" ist im Englischen ein Wort, „do" in
+/// beiden. **Datumsangaben** dagegen gelten in beiden Sprachen (Entscheidung 2026-12-12): wer
+/// Englisch eingestellt hat, kann trotzdem „morgen" oder „24.11." tippen, und auf Deutsch
+/// funktionieren „tomorrow" und „Nov 24". Die App-Sprache wird zuerst gefragt; weil Datumswörter
+/// nur am Zeilenende zählen, bleibt ein Satz wie „Ich ruf morgen nicht an" Titel.
 enum CaptureLanguage: Equatable {
     case german
     case english
 
     static var current: CaptureLanguage { AppLanguage.isGermanActive ? .german : .english }
+
+    /// Die andere Sprache — für Datumsangaben, die in beiden gelten.
+    var other: CaptureLanguage { self == .german ? .english : .german }
 
     var weekdayTokens: [String: Int] {
         switch self {
@@ -78,10 +86,10 @@ struct CaptureTarget: Equatable {
 /// „Ich ruf morgen nicht an" bleibt Titel. `#n` und `!x` gelten ueberall, sie sind nie
 /// Satzbestandteil.
 ///
-/// Datumsangaben:
+/// Datumsangaben, in **beiden** Sprachen gültig, gleich welche eingestellt ist:
 /// - Deutsch: `heute`, `morgen`, `übermorgen`, `nächste Woche` (Montag), `in 3 Tagen`,
-///   `24.11.`, `24.11.2026`, `24.11.26`. Ohne Jahr braucht das Datum den Schlusspunkt —
-///   „Kapitel 1.5" ist kein 1. Mai.
+///   `24.11.`, `24.11.2026`, `24.11.26`, `24. Nov`, `24. Dezember`. Ohne Jahr braucht das
+///   numerische Datum den Schlusspunkt — „Kapitel 1.5" ist kein 1. Mai.
 /// - Englisch: `today`, `tomorrow`, `next week` (Montag), `in 3 days`, `Nov 24`, `24 Nov`,
 ///   auch mit Jahr (`Nov 24 2026`). **Kein** `11/24`: Monat oder Tag zuerst hängt von der
 ///   Region ab, und eine stille falsche Vermutung wäre schlimmer als ein Titel mit Schrägstrich.
@@ -208,6 +216,22 @@ enum CaptureSyntax {
             }
         }
 
+        // „Termin am 3. März", „Sport am fr", „Call on Dec 3": die Präposition gehört zur
+        // Datumsangabe, nicht zum Titel. Nur vor einem Kalendertag oder Wochentag — „am Morgen"
+        // ist eine Tageszeit — und nicht nach einer Zahl („9 am Dec 3" ist eine Uhrzeit).
+        if titleParts.count > 1, tailStart > 0,
+           datePrepositions.contains(tokens[tailStart - 1]),
+           titleParts.last == String(rawTokens[tailStart - 1]),
+           !(tailStart >= 2 && tokens[tailStart - 2].allSatisfy(\.isNumber)),
+           tail.contains(where: { entry in
+               switch entry.item {
+               case .weekday, .date(.calendar): true
+               default: false
+               }
+           }) {
+            titleParts.removeLast()
+        }
+
         // Ein überschriebener Wochentag, der zugleich ein gewöhnliches Wort ist („so", „we"),
         // war vermutlich Satzteil: „Mach das so morgen" meint morgen, und „so" gehört zum Titel.
         // Ein überschriebenes echtes Kürzel („Bericht morgen fr") bleibt Korrektur und fällt weg.
@@ -259,6 +283,9 @@ enum CaptureSyntax {
 
     // MARK: - Datumswörter
 
+    /// Steht direkt vor einem Datum und fällt mit ihm weg.
+    private static let datePrepositions: Set<String> = ["am", "on"]
+
     private static let germanRelativeWords: [String: Int] = [
         "heute": 0, "morgen": 1, "übermorgen": 2, "uebermorgen": 2,
     ]
@@ -267,11 +294,21 @@ enum CaptureSyntax {
         "today": 0, "tomorrow": 1,
     ]
 
-    private static let englishMonths: [String: Int] = [
-        "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
-        "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
-        "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9, "oct": 10, "october": 10,
-        "nov": 11, "november": 11, "dec": 12, "december": 12,
+    /// Monatsnamen beider Sprachen in einer Tafel: „24 Nov", „Dec 3", „24. Dez", „3. März".
+    /// Kein Name bedeutet in der anderen Sprache einen anderen Monat.
+    private static let monthNames: [String: Int] = [
+        "jan": 1, "january": 1, "januar": 1, "jän": 1, "jänner": 1,
+        "feb": 2, "february": 2, "februar": 2,
+        "mar": 3, "march": 3, "mär": 3, "märz": 3, "maerz": 3,
+        "apr": 4, "april": 4,
+        "may": 5, "mai": 5,
+        "jun": 6, "june": 6, "juni": 6,
+        "jul": 7, "july": 7, "juli": 7,
+        "aug": 8, "august": 8,
+        "sep": 9, "sept": 9, "september": 9,
+        "oct": 10, "october": 10, "okt": 10, "oktober": 10,
+        "nov": 11, "november": 11,
+        "dec": 12, "december": 12, "dez": 12, "dezember": 12,
     ]
 
     /// Höchster Versatz für „in n Tagen" — „in 2026 Tagen" ist eher eine Jahreszahl.
@@ -290,13 +327,21 @@ enum CaptureSyntax {
     /// Die Jahre, die eine Erfassung meinen kann: das vorige bis fünf Jahre voraus.
     static func yearWindow(around year: Int) -> ClosedRange<Int> { (year - 1)...(year + 5) }
 
+    /// Erst die App-Sprache, dann die andere: Datumsangaben gelten in beiden.
     private static func rawDate(from tokens: [String], lowered: [String], language: CaptureLanguage) -> CaptureDate? {
+        rawDate(from: tokens, lowered: lowered, only: language)
+            ?? rawDate(from: tokens, lowered: lowered, only: language.other)
+    }
+
+    private static func rawDate(from tokens: [String], lowered: [String], only language: CaptureLanguage) -> CaptureDate? {
         switch (language, tokens.count) {
         case (.german, 1):
             if let days = germanRelativeWords[tokens[0]] { return .relative(days: days) }
             return germanNumericDate(lowered[0])
         case (.german, 2):
             if ["nächste", "naechste"].contains(tokens[0]) && tokens[1] == "woche" { return .nextWeek }
+            // „24. Nov" und „3. März" liest der englische Zweig mit: Punkte sind in `tokens`
+            // schon entfernt, und die Monatstafel kennt beide Sprachen.
             return nil
         case (.german, 3):
             guard tokens[0] == "in", ["tag", "tagen"].contains(tokens[2]) else { return nil }
@@ -350,10 +395,10 @@ enum CaptureSyntax {
 
     /// `Nov 24`, `24 Nov`, `November 24th`.
     private static func englishMonthDay(_ first: String, _ second: String, year: Int?) -> CaptureDate? {
-        if let month = englishMonths[first], let day = ordinalDay(second) {
+        if let month = monthNames[first], let day = ordinalDay(second) {
             return validated(day: day, month: month, year: year)
         }
-        if let day = ordinalDay(first), let month = englishMonths[second] {
+        if let day = ordinalDay(first), let month = monthNames[second] {
             return validated(day: day, month: month, year: year)
         }
         return nil

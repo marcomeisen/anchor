@@ -7,10 +7,17 @@ import SwiftUI
 /// Hier setzt er seine echten Anker — **das Konzept erklärt sich dadurch, dass die Liste bei
 /// vier aufhört**. Genau so begründet es der Entwurf.
 ///
-/// Zwei Schritte, und die Reihenfolge ist Absicht: die Sync-Einstellung wirkt sich darauf aus,
-/// wohin die Daten gehen, und soll beantwortet sein, bevor die ersten entstehen. Wird der Sync
-/// hier abgeschaltet, greift das erst beim nächsten Start — dieser Prozess hat den Store schon
-/// geöffnet. Der Schritt sagt das ausdrücklich, statt es zu verschweigen.
+/// Zwei Schritte: **erst die Anker, dann iCloud.** Wer die App zum ersten Mal öffnet, soll zuerst
+/// erleben, was ein Anker ist, und nicht mit einer technischen Frage beginnen. Die Sync-Wahl
+/// bleibt trotzdem vor den ersten Daten: die Titel stehen bis zum Ende nur im Speicher dieser
+/// View und werden erst nach der iCloud-Frage angelegt. Hat der Nutzer iCloud gewählt, wartet
+/// der Abschluss auf den Erstimport (`isAwaitingFirstSync`). Bringt der Bestand mit, verschwindet
+/// das Onboarding von selbst, und die getippten Titel verfallen, statt neben den echten Ankern
+/// eine zweite Garnitur anzulegen.
+///
+/// Wer Anchorit schon auf einem anderen Gerät nutzt, kommt mit „Ich nutze Anchorit schon“
+/// ohne Eingabe direkt zur iCloud-Frage. Ist die Wahl schon getroffen (zweiter Durchlauf,
+/// Testmodus), bleibt nur der Ankerschritt.
 struct OnboardingView: View {
     let weekIntervalTitle: String
     /// Läuft der iCloud-Erstimport noch, könnte also Bestand nachliefern?
@@ -26,15 +33,22 @@ struct OnboardingView: View {
     var onSkip: () -> Void = {}
 
     private enum Step {
-        case cloudSync
+        /// Die Anker eintippen. Noch wird nichts gespeichert.
         case anchors
+        /// Die iCloud-Frage, nur wenn sie noch nicht beantwortet ist.
+        case cloudSync
+        /// Nach der iCloud-Frage: auf den Erstimport warten, dann anlegen.
+        case finishing
     }
 
     private static let anchorSlots = 4
     /// Wie lange auf den iCloud-Erstimport gewartet wird, bevor der Ankerschritt trotzdem kommt.
     private static let syncWaitLimit = 8.0
 
-    @State private var step: Step = CloudSyncPreference.hasBeenChosen() ? .anchors : .cloudSync
+    @State private var step: Step = .anchors
+    /// Fragt dieser Durchlauf nach iCloud? Einmal beim Erscheinen festgehalten, damit der
+    /// Ankerschritt nach der Wahl nicht plötzlich anders heißt.
+    @State private var asksCloudSync = !CloudSyncPreference.hasBeenChosen()
     @State private var titles = Array(repeating: "", count: Self.anchorSlots)
     @State private var isAwaitingFirstSyncOverridden = false
     @FocusState private var focusedSlot: Int?
@@ -61,13 +75,19 @@ struct OnboardingView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     switch step {
+                    case .anchors:
+                        anchorStep
                     case .cloudSync:
                         cloudSyncStep
-                    case .anchors:
+                    case .finishing:
                         if isAwaitingFirstSync && !isAwaitingFirstSyncOverridden {
                             syncWaitStep
-                        } else {
+                        } else if cleanTitles.isEmpty {
                             anchorStep
+                        } else {
+                            ProgressView()
+                                .padding(.top, AnkerSpacing.s6)
+                                .onAppear(perform: commit)
                         }
                     }
                 }
@@ -80,13 +100,13 @@ struct OnboardingView: View {
         .background(AnkerColor.ground)
     }
 
-    // MARK: - Schritt 1: iCloud
+    // MARK: - Schritt 2: iCloud
 
     private var cloudSyncStep: some View {
         VStack(alignment: .leading, spacing: 0) {
-            stepIndicator(activeIndex: 0)
+            stepIndicator(activeIndex: 1)
 
-            Text("Schritt 1 von 2")
+            Text("Schritt 2 von 2")
                 .ankerType(AnkerType.eyebrow)
                 .foregroundStyle(AnkerColor.inkSecond)
                 .padding(.top, AnkerSpacing.s5)
@@ -107,13 +127,13 @@ struct OnboardingView: View {
             Button("Mit iCloud synchronisieren") {
                 CloudSyncPreference.set(true)
                 AnkerStoreHolder.shared.enableCloudSyncNow()
-                step = .anchors
+                step = .finishing
             }
             .buttonStyle(AnkerButtonStyle.primaryBlock)
 
             Button("Nur auf diesem Gerät") {
                 CloudSyncPreference.set(false)
-                step = .anchors
+                step = .finishing
             }
             .buttonStyle(AnkerButtonStyle.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,7 +169,13 @@ struct OnboardingView: View {
                 .ankerType(AnkerType.title2)
                 .foregroundStyle(AnkerColor.ink)
 
-            Text("Auf diesem Gerät ist noch nichts gespeichert. Wenn du Anchorit schon benutzt, kommen deine Anker und Aufgaben gleich von selbst — dann brauchst du hier nichts einzugeben.")
+            Group {
+                if cleanTitles.isEmpty {
+                    Text("Auf diesem Gerät ist noch nichts gespeichert. Wenn du Anchorit schon benutzt, kommen deine Anker und Aufgaben gleich von selbst — dann brauchst du hier nichts einzugeben.")
+                } else {
+                    Text("Einen Moment. iCloud prüft, ob es auf deinen anderen Geräten schon Wochen gibt. Danach legt Anchorit deine Anker an.")
+                }
+            }
                 .ankerType(AnkerType.body)
                 .foregroundStyle(AnkerColor.inkSecond)
                 .fixedSize(horizontal: false, vertical: true)
@@ -185,13 +211,26 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - Schritt 2: die Anker
+    // MARK: - Schritt 1: die Anker
+
+    /// Vor der iCloud-Frage: Schritt 1 von 2. Danach (oder ohne Frage) nur noch die Woche.
+    private var isFirstOfTwo: Bool { asksCloudSync && step == .anchors }
 
     private var anchorStep: some View {
         VStack(alignment: .leading, spacing: 0) {
-            stepIndicator(activeIndex: 1)
+            if isFirstOfTwo {
+                stepIndicator(activeIndex: 0)
+            } else {
+                Color.clear.frame(height: AnkerSpacing.s6 + AnkerBorder.heavy)
+            }
 
-            Text("Schritt 2 von 2 · \(weekIntervalTitle)")
+            Group {
+                if isFirstOfTwo {
+                    Text("Schritt 1 von 2 · \(weekIntervalTitle)")
+                } else {
+                    Text(verbatim: weekIntervalTitle)
+                }
+            }
                 .ankerType(AnkerType.eyebrow)
                 .foregroundStyle(AnkerColor.inkSecond)
                 .padding(.top, AnkerSpacing.s5)
@@ -222,20 +261,38 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, AnkerSpacing.s3)
 
-            Button(action: commit) {
-                Text("Weiter · Woche aufteilen")
+            Button(action: advance) {
+                if isFirstOfTwo {
+                    Text("Weiter")
+                } else {
+                    Text("Weiter · Woche aufteilen")
+                }
             }
             .buttonStyle(AnkerButtonStyle.primaryBlock)
             .disabled(cleanTitles.isEmpty)
             .opacity(cleanTitles.isEmpty ? 0.45 : 1)
             .accessibilityIdentifier("onboardingCommit")
 
-            Button("Später einrichten", action: onSkip)
+            if isFirstOfTwo {
+                // Wer schon Daten hat, tippt hier nichts ein: direkt zur iCloud-Frage, danach
+                // wartet der Abschluss auf den Import.
+                Button("Ich nutze Anchorit schon") {
+                    titles = Array(repeating: "", count: Self.anchorSlots)
+                    step = .cloudSync
+                }
                 .buttonStyle(AnkerButtonStyle.quiet)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, AnkerSpacing.s2)
                 .padding(.bottom, AnkerSpacing.s5)
-                .accessibilityIdentifier("onboardingSkip")
+                .accessibilityIdentifier("onboardingReturningUser")
+            } else {
+                Button("Später einrichten", action: onSkip)
+                    .buttonStyle(AnkerButtonStyle.quiet)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, AnkerSpacing.s2)
+                    .padding(.bottom, AnkerSpacing.s5)
+                    .accessibilityIdentifier("onboardingSkip")
+            }
         }
     }
 
@@ -287,6 +344,16 @@ struct OnboardingView: View {
         }
         .padding(.top, AnkerSpacing.s6)
         .accessibilityLabel("Schritt \(activeIndex + 1) von 2")
+    }
+
+    /// Vor der iCloud-Frage geht es zu ihr, sonst wird angelegt.
+    private func advance() {
+        if isFirstOfTwo {
+            focusedSlot = nil
+            step = .cloudSync
+        } else {
+            commit()
+        }
     }
 
     private func commit() {
