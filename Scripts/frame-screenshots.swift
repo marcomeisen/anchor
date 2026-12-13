@@ -70,7 +70,9 @@ let scale = min((size.height - captionHeight - bottomMargin) / size.height,
 let shotSize = CGSize(width: size.width * scale, height: size.height * scale)
 let shotRect = CGRect(x: (size.width - shotSize.width) / 2, y: bottomMargin,
                       width: shotSize.width, height: shotSize.height)
-let radius = shotSize.width * (isLandscape ? 0.012 : 0.07)
+// Das iPad hat flachere Ecken als das iPhone; mit dem iPhone-Radius schnitt die Ecke die Uhrzeit an.
+let isTablet = !isLandscape && Double(width) / Double(height) > 0.6
+let radius = shotSize.width * (isLandscape ? 0.012 : (isTablet ? 0.018 : 0.07))
 
 // Kontinuierliche Ecke wie in der App, nicht `CGPath(roundedRect:)`.
 let path = RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: shotRect).cgPath
@@ -111,7 +113,10 @@ if !caption.contains("\n"), singleLineWidth(caption) > availableWidth {
         let second = String(caption[caption.index(after: index)...])
         let widths = (singleLineWidth(first), singleLineWidth(second))
         guard max(widths.0, widths.1) <= availableWidth else { return nil }
-        return (first + "\n" + second, abs(widths.0 - widths.1))
+        // Ein Wort mit Komma gehört ans Ende der ersten Zeile, nicht an den Anfang der zweiten
+        // („entscheidest / du, was …" liest sich schlechter als „… du, / was …").
+        let splitsAfterComma = second.split(separator: " ").first?.hasSuffix(",") ?? false
+        return (first + "\n" + second, abs(widths.0 - widths.1) + (splitsAfterComma ? availableWidth : 0))
     }
     if let best = candidates.min(by: { $0.1 < $1.1 }) { balancedCaption = best.0 }
 }
