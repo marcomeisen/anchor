@@ -81,7 +81,8 @@ end
 
 def source_fingerprint
   paths = command("git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--",
-                  "Anchor", "Anchor.xcodeproj", "Scripts/store-screenshots.sh").split("\0").uniq.sort
+                  "Anchor", "Anchor.xcodeproj", "Scripts/store-screenshots.sh",
+                  "Scripts/frame-screenshots.swift").split("\0").uniq.sort
   digest = Digest::SHA256.new
   paths.select { |path| File.file?(path) }.each do |path|
     digest.update("#{path}\0#{Digest::SHA256.file(path).hexdigest}\n")

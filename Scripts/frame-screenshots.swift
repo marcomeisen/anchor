@@ -93,7 +93,30 @@ let paragraph = NSMutableParagraphStyle()
 paragraph.alignment = .center
 paragraph.lineBreakMode = .byWordWrapping
 paragraph.lineHeightMultiple = 1.05
-let attributed = NSAttributedString(string: caption, attributes: [
+// Ausgewogen umbrechen: Passt die Überschrift nicht in eine Zeile, bricht sie an dem
+// Leerzeichen um, das die beiden Zeilen am gleichsten lang macht — kein einzelnes Wort
+// („Woche.") allein in der zweiten Zeile.
+func singleLineWidth(_ text: String) -> CGFloat {
+    let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
+        NSAttributedString.Key(kCTFontAttributeName as String): font,
+    ]))
+    return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+}
+let availableWidth = size.width - 2 * sideMargin
+var balancedCaption = caption
+if !caption.contains("\n"), singleLineWidth(caption) > availableWidth {
+    let spaces = caption.indices.filter { caption[$0] == " " }
+    let candidates = spaces.compactMap { index -> (String, CGFloat)? in
+        let first = String(caption[..<index])
+        let second = String(caption[caption.index(after: index)...])
+        let widths = (singleLineWidth(first), singleLineWidth(second))
+        guard max(widths.0, widths.1) <= availableWidth else { return nil }
+        return (first + "\n" + second, abs(widths.0 - widths.1))
+    }
+    if let best = candidates.min(by: { $0.1 < $1.1 }) { balancedCaption = best.0 }
+}
+
+let attributed = NSAttributedString(string: balancedCaption, attributes: [
     NSAttributedString.Key(kCTFontAttributeName as String): font,
     NSAttributedString.Key(kCTForegroundColorAttributeName as String): ink,
     .paragraphStyle: paragraph,

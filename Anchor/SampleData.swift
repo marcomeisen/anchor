@@ -133,7 +133,11 @@ extension SampleData {
             ("Sort tax documents", nil, 1, false),
         ]
         let dates = AnkerCalendar.daysInWeek(starting: week.monday)
-        for (title, goalIndex, dayIndex, done) in plan {
+        // Der volle erste Tag des Plans ist immer heute, die übrigen rücken mit. Sonst zeigt
+        // „Heute" auf Bildschirmfotos vom Wochenende ein leeres Blatt.
+        let todayIndex = dates.firstIndex { AnkerCalendar.isSameDay($0, now) } ?? 0
+        for (title, goalIndex, planDay, done) in plan {
+            let dayIndex = planDay.map { ($0 + todayIndex) % dates.count }
             let goal = goalIndex.map { goals[$0] }
             let task: AnkerTask?
             if let dayIndex {
