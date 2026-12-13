@@ -3,6 +3,7 @@
 ## 2026-12-13
 
 - **Store-Bilder an jedem Wochentag:** Die Beispielwoche legt ihren vollen ersten Tag immer auf heute, damit „Heute“ auf Aufnahmen vom Wochenende nicht leer ist. Überschriften brechen ausgewogen um, ohne ein einzelnes Wort in der zweiten Zeile. Sie trennen nicht direkt hinter einem Komma, und iPad-Aufnahmen bekommen eine kleinere Ecke, damit die Uhrzeit der Statusleiste nicht abgeschnitten wird.
+- **Keine leeren Store-Bilder mehr:** Zeigt der Simulator nach der Wartezeit noch die leere Startfläche, nimmt `store-screenshots.sh` bis zu sechsmal neu auf und bricht sonst ab, statt ein leeres Bild einzurahmen.
 - **Release-Skript:** `app-store.rb` bezieht `frame-screenshots.swift` in den Quellstand ein wie die Aufnahme selbst; vorher scheiterte `prepare-store` nach jeder Aufnahme an „Aufnahmen passen nicht zum Quellstand“.
 - **Erfassung ohne Präpositionsrest:** „Termin am 3. März“, „Sport am fr“ oder „Call mom on Dec 3“ ergeben die Titel „Termin“, „Sport“ und „Call mom“; „am“/„on“ fällt vor einem Kalendertag oder Wochentag mit dem Datum weg. „Joggen am Morgen“ und „9 am“ bleiben unberührt.
 - **Wochenkopf auf dem iPhone:** Der Knopf „Heute“ in einer anderen Woche bleibt lesbar, statt vom Wochentitel zu einem schmalen Streifen ohne Beschriftung zusammengedrückt zu werden.
