@@ -164,7 +164,7 @@ final class CaptureDateTests: XCTestCase {
             (de, "Zahnarzt Nov 24", .calendar(day: 24, month: 11, year: nil), "Zahnarzt"),
             (de, "Bericht next week", .nextWeek, "Bericht"),
             (de, "Pass verlängern in 3 days", .relative(days: 3), "Pass verlängern"),
-            (de, "Termin am 3. März", .calendar(day: 3, month: 3, year: nil), "Termin am"),
+            (de, "Termin am 3. März", .calendar(day: 3, month: 3, year: nil), "Termin"),
             (de, "Feier 24. Dez 2026", .calendar(day: 24, month: 12, year: 2026), "Feier"),
             (en, "Kuchen morgen", .relative(days: 1), "Kuchen"),
             (en, "Pick up 24.11.", .calendar(day: 24, month: 11, year: nil), "Pick up"),
@@ -470,6 +470,22 @@ final class CaptureDateTests: XCTestCase {
 
         // Ein echtes Kürzel, das überschrieben wird, ist Korrektur und fällt weiter weg.
         XCTAssertEqual(CaptureSyntax.parse("Bericht fr morgen", language: de).title, "Bericht")
+    }
+
+    /// „am"/„on" vor einem Kalendertag oder Wochentag gehört zum Datum, nicht zum Titel.
+    func testPrepositionBeforeTheDateLeavesTheTitle() {
+        let march = CaptureSyntax.parse("Termin am 3. März", language: de, now: thursday)
+        XCTAssertEqual(march.date, .calendar(day: 3, month: 3, year: nil))
+        XCTAssertEqual(march.title, "Termin")
+
+        XCTAssertEqual(CaptureSyntax.parse("Sport am fr", language: de).title, "Sport")
+        XCTAssertEqual(CaptureSyntax.parse("Termin am 24.11.", language: en, now: thursday).title, "Termin")
+        XCTAssertEqual(CaptureSyntax.parse("Call mom on Dec 3", language: en, now: thursday).title, "Call mom")
+
+        // Tageszeit und Uhrzeit bleiben, und ein Titel aus nur der Präposition auch.
+        XCTAssertEqual(CaptureSyntax.parse("Joggen am morgen", language: de).title, "Joggen am")
+        XCTAssertEqual(CaptureSyntax.parse("Meet at 9 am Dec 3", language: en, now: thursday).title, "Meet at 9 am")
+        XCTAssertEqual(CaptureSyntax.parse("am 3. März", language: de, now: thursday).title, "am")
     }
 
     /// Gewollt: mit Schlusspunkt ist eine Zahl mit zwei Punkten ein Datum ohne Jahr. Die

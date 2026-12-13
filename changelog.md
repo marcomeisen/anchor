@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13
+
+- **Erfassung ohne Präpositionsrest:** „Termin am 3. März“, „Sport am fr“ oder „Call mom on Dec 3“ ergeben die Titel „Termin“, „Sport“ und „Call mom“; „am“/„on“ fällt vor einem Kalendertag oder Wochentag mit dem Datum weg. „Joggen am Morgen“ und „9 am“ bleiben unberührt.
+- **Wochenkopf auf dem iPhone:** Der Knopf „Heute“ in einer anderen Woche bleibt lesbar, statt vom Wochentitel zu einem schmalen Streifen ohne Beschriftung zusammengedrückt zu werden.
+- **Suche auf dem iPhone:** Das Suchblatt zeigt seinen Grund über die volle Breite, auch wenn nur der Hinweistext darin steht.
+
 ## 2026-12-12
 
 - **Anker verständlich erklärt:** Onboarding, Setzen-Blatt, Anker-Editor, Heute-Karte, Hilfe, Supportseite und Store-Texte erklären einen Anker in einem Satz („etwas, das diese Woche nicht untergehen soll“) und mit je einem Beispiel aus Arbeit und Privatleben: „Präsentation am Donnerstag“ und „Wieder laufen gehen“. Die Warum-Frage lautet jetzt „Warum ist dir dieser Anker wichtig?“, ihr Beispielsatz wechselt mit der Ankernummer. Der Store-Untertitel heißt „Was diese Woche zählt“ / „What matters this week“.

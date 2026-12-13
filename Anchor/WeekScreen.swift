@@ -512,6 +512,9 @@ struct WeekStepper: View {
             if !isCurrent {
                 Button("Heute", action: onToday)
                     .buttonStyle(AnkerButtonStyle.secondary)
+                    // Sonst drückt der große Wochentitel den Knopf auf dem iPhone zu einem
+                    // schmalen, hohen Streifen ohne lesbare Beschriftung zusammen.
+                    .fixedSize()
                     .accessibilityLabel("Zur laufenden Woche")
             }
             stepButton(.chevronRight, label: "Nächste Woche", action: onNext)

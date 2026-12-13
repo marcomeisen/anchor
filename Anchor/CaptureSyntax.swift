@@ -216,6 +216,22 @@ enum CaptureSyntax {
             }
         }
 
+        // „Termin am 3. März", „Sport am fr", „Call on Dec 3": die Präposition gehört zur
+        // Datumsangabe, nicht zum Titel. Nur vor einem Kalendertag oder Wochentag — „am Morgen"
+        // ist eine Tageszeit — und nicht nach einer Zahl („9 am Dec 3" ist eine Uhrzeit).
+        if titleParts.count > 1, tailStart > 0,
+           datePrepositions.contains(tokens[tailStart - 1]),
+           titleParts.last == String(rawTokens[tailStart - 1]),
+           !(tailStart >= 2 && tokens[tailStart - 2].allSatisfy(\.isNumber)),
+           tail.contains(where: { entry in
+               switch entry.item {
+               case .weekday, .date(.calendar): true
+               default: false
+               }
+           }) {
+            titleParts.removeLast()
+        }
+
         // Ein überschriebener Wochentag, der zugleich ein gewöhnliches Wort ist („so", „we"),
         // war vermutlich Satzteil: „Mach das so morgen" meint morgen, und „so" gehört zum Titel.
         // Ein überschriebenes echtes Kürzel („Bericht morgen fr") bleibt Korrektur und fällt weg.
@@ -266,6 +282,9 @@ enum CaptureSyntax {
     }
 
     // MARK: - Datumswörter
+
+    /// Steht direkt vor einem Datum und fällt mit ihm weg.
+    private static let datePrepositions: Set<String> = ["am", "on"]
 
     private static let germanRelativeWords: [String: Int] = [
         "heute": 0, "morgen": 1, "übermorgen": 2, "uebermorgen": 2,

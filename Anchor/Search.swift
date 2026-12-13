@@ -396,6 +396,9 @@ struct SearchSheet: View {
                 }
                 .padding(.horizontal, AnkerSpacing.s2)
                 .padding(.vertical, AnkerSpacing.s3)
+                // Volle Breite: sonst nimmt die ScrollView nur die Breite des Hinweistexts an,
+                // und links und rechts davon steht weißer Grund statt des Blatts.
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(AnkerColor.ground)
             .searchable(text: $query, prompt: "Anker, Aufgaben, Notizen")
