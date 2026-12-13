@@ -323,7 +323,7 @@ struct TodayScreen: View {
             Text("Was zählt diese Woche?")
                 .ankerType(AnkerType.headline)
                 .foregroundStyle(AnkerColor.ink)
-            Text("Bis zu vier Anker, jeder mit einem Satz, warum. Aufgaben hängst du daran — oder lässt sie ohne.")
+            Text("Ein Anker ist etwas, das diese Woche nicht untergehen soll, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“. Dazu ein Satz, warum: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du daran.")
                 .ankerType(AnkerType.body)
                 .foregroundStyle(AnkerColor.inkSecond)
             Button("Anker setzen", action: onStartWeek)

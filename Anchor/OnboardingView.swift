@@ -201,7 +201,7 @@ struct OnboardingView: View {
                 .ankerType(AnkerType.title2)
                 .foregroundStyle(AnkerColor.ink)
 
-            Text("Bis zu vier. Mehr geht nicht — das ist der Punkt.")
+            Text("Etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Höchstens vier, damit es wirklich zählt.")
                 .ankerType(AnkerType.body)
                 .foregroundStyle(AnkerColor.inkSecond)
                 .padding(.top, AnkerSpacing.s3)
@@ -268,9 +268,8 @@ struct OnboardingView: View {
     /// Die Platzhalter erzählen dasselbe wie die Prosa, die hier stand — nur beim Tun.
     private func placeholder(_ slot: Int) -> String {
         switch slot {
-        case 0: String(localized: "Dein erster Anker")
-        case 1: String(localized: "Zweiter Anker")
-        case 2: String(localized: "Dritter Anker …")
+        case 0: String(localized: "z. B. Präsentation am Donnerstag")
+        case 1: String(localized: "z. B. Wieder laufen gehen")
         default: String(localized: "Optional")
         }
     }

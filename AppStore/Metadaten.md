@@ -3,7 +3,7 @@
 Alle Felder in der Reihenfolge, in der App Store Connect sie abfragt. Grenzen in Klammern;
 Schlüsselwörter werden in UTF-8-Bytes gezählt, die übrigen Store-Texte in Zeichen.
 Die Texte halten diese Grenzen ein. Primärsprache: **Deutsch**. Die Texte gelten für die
-iOS- und macOS-Version. Stand: **7. Dezember 2026**, vorbereitet im Repository; die Übernahme
+iOS- und macOS-Version. Stand: **12. Dezember 2026**, vorbereitet im Repository; die Übernahme
 in App Store Connect und die Freigabe des neuen Builds sind gesonderte Schritte.
 
 ## App-Informationen
@@ -11,7 +11,7 @@ in App Store Connect und die Freigabe des neuen Builds sind gesonderte Schritte.
 | Feld | Wert |
 |---|---|
 | Name (30) | `Anchorit` |
-| Untertitel (30) | `Vier Anker für deine Woche` |
+| Untertitel (30) | `Was diese Woche zählt` |
 | Bundle-ID | `com.marcomeisen.Anchor` (absichtlich unverändert) |
 | SKU | `anchorit-1` |
 | Primäre Kategorie | Produktivität |
@@ -25,16 +25,16 @@ in App Store Connect und die Freigabe des neuen Builds sind gesonderte Schritte.
 **Werbetext (170)**
 
 ```
-Vier Anker für deine Woche. Plane Aufgaben, behalte deine Ziele im Blick und schließe die Woche bewusst ab. Jetzt mit überarbeiteter Oberfläche für iPhone, iPad und Mac.
+Höchstens vier Dinge, die diese Woche nicht untergehen sollen, beruflich wie privat. Jedes mit einem Satz, warum. Neu gestaltet für iPhone, iPad und Mac.
 ```
 
 **Beschreibung (4000)**
 
 ```
-Was zählt diese Woche? Mit Anchorit planst du rund um bis zu vier Anker: Wochenziele, die dir wichtig sind. Halte zu jedem Anker in einem Satz fest, warum er zählt. Ordne Aufgaben einem Anker und einem Tag zu oder lasse sie bewusst offen.
+Die Woche ist voll, und am Sonntag fehlt oft genau das, was eigentlich wichtig war. Mit Anchorit setzt du bis zu vier Anker: Dinge, die diese Woche nicht untergehen sollen, beruflich wie privat. Etwa „Präsentation am Donnerstag“ und „Wieder laufen gehen“. Zu jedem schreibst du einen Satz, warum er dir wichtig ist. Aufgaben wie „Probelauf mit dem Team“ ordnest du einem Anker und einem Tag zu oder lässt sie bewusst offen.
 
 Deine Anker setzen
-Wähle zu Wochenbeginn bis zu vier Ziele. Übernimm auf Wunsch offene Aufgaben aus der Vorwoche und entscheide, was jetzt dran ist.
+Wähle zu Wochenbeginn bis zu vier Anker. Übernimm auf Wunsch offene Aufgaben aus der Vorwoche und entscheide, was jetzt dran ist.
 
 Heute im Blick
 Sieh deine Anker und die Aufgaben des Tages zusammen. Noch offene Aufgaben aus dieser Woche und Aufgaben ohne Tag bleiben erreichbar. Hake Erledigtes ab und verfolge den Fortschritt deiner Anker.
@@ -73,21 +73,21 @@ Die kopierfertige Fassung liegt in [Updates/1.1.de-DE.txt](Updates/1.1.de-DE.txt
 
 **Name (30)** `Anchorit Weekly Planner`
 
-**Subtitle (30):** `Four anchors for your week`
+**Subtitle (30):** `What matters this week`
 
 **Promotional text (170)**
 
 ```
-Four anchors for your week. Plan tasks, keep your goals in sight and reflect on what mattered. Now with a refreshed interface for iPhone, iPad and Mac.
+Up to four things you don't want to lose this week, at work and at home. Each with one sentence on why. Now redesigned for iPhone, iPad and Mac.
 ```
 
 **Description**
 
 ```
-What matters this week? Plan around up to four anchors: weekly goals that matter to you. Write one sentence about why each anchor counts. Link tasks to an anchor and a day, or leave them open until you are ready.
+Your week fills up, and by Sunday the things that really mattered are often the ones missing. With Anchorit you set up to four anchors: things you don't want to lose this week, at work and at home. Like “Thursday's presentation” and “Start running again”. Add one sentence on why each one matters to you. Link tasks such as “Dry run with the team” to an anchor and a day, or leave them open until you are ready.
 
 Set your anchors
-Choose up to four goals at the start of the week. Carry over open tasks from the previous week and decide what needs your attention now.
+Choose up to four anchors at the start of the week. Carry over open tasks from the previous week and decide what needs your attention now.
 
 Focus on today
 See your anchors alongside the day’s tasks. Unfinished tasks from this week and tasks with no day remain within reach. Check off completed tasks and follow each anchor’s progress.

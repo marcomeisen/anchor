@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12
+
+- **Anker verständlich erklärt:** Onboarding, Setzen-Blatt, Anker-Editor, Heute-Karte, Hilfe, Supportseite und Store-Texte erklären einen Anker in einem Satz („etwas, das diese Woche nicht untergehen soll“) und mit je einem Beispiel aus Arbeit und Privatleben: „Präsentation am Donnerstag“ und „Wieder laufen gehen“. Die Warum-Frage lautet jetzt „Warum ist dir dieser Anker wichtig?“, ihr Beispielsatz wechselt mit der Ankernummer. Der Store-Untertitel heißt „Was diese Woche zählt“ / „What matters this week“.
+
 ## 2026-12-07
 
 - **Store-Supportadresse:** Die deutschen und englischen Store-Texte verweisen auf die Supportseite von Anchorit.

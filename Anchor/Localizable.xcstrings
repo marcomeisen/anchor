@@ -2865,38 +2865,6 @@
         }
       }
     },
-    "Bis zu vier Anker, jeder mit einem Satz, warum. Aufgaben hängst du daran — oder lässt sie ohne." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis zu vier Anker, jeder mit einem Satz, warum. Aufgaben hängst du daran — oder lässt sie ohne."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to four anchors, each with one sentence on why. Tasks hang on them — or stand without one."
-          }
-        }
-      }
-    },
-    "Bis zu vier. Mehr geht nicht — das ist der Punkt." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis zu vier. Mehr geht nicht — das ist der Punkt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to four. No more — that’s the point."
-          }
-        }
-      }
-    },
     "CKError %lld (%@)" : {
       "localizations" : {
         "de" : {
@@ -3181,22 +3149,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose date…"
-          }
-        }
-      }
-    },
-    "Dein erster Anker" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein erster Anker"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your first anchor"
           }
         }
       }
@@ -3757,22 +3709,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Direct CloudKit check: %@"
-          }
-        }
-      }
-    },
-    "Dritter Anker …" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dritter Anker …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Third anchor…"
           }
         }
       }
@@ -7266,22 +7202,6 @@
         }
       }
     },
-    "Titel des Ankers" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Titel des Ankers"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anchor title"
-          }
-        }
-      }
-    },
     "Titel geändert" : {
       "localizations" : {
         "de" : {
@@ -7746,34 +7666,34 @@
         }
       }
     },
-    "Warum zählt Anker %lld?" : {
+    "Warum ist dir Anker %lld wichtig?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warum zählt Anker %lld?"
+            "value" : "Warum ist dir Anker %lld wichtig?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why does anchor %lld matter?"
+            "value" : "Why does anchor %lld matter to you?"
           }
         }
       }
     },
-    "Warum zählt das diese Woche?" : {
+    "Warum ist dir dieser Anker wichtig?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warum zählt das diese Woche?"
+            "value" : "Warum ist dir dieser Anker wichtig?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why does this matter this week?"
+            "value" : "Why does this anchor matter to you?"
           }
         }
       }
@@ -8578,18 +8498,98 @@
         }
       }
     },
-    "Zweiter Anker" : {
+    "z. B. Präsentation am Donnerstag" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zweiter Anker"
+            "value" : "z. B. Präsentation am Donnerstag"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Second anchor"
+            "value" : "e.g. Thursday's presentation"
+          }
+        }
+      }
+    },
+    "z. B. Wieder laufen gehen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. Wieder laufen gehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Start running again"
+          }
+        }
+      }
+    },
+    "Zum Beispiel: Ich will sicher auftreten, nicht improvisieren." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel: Ich will sicher auftreten, nicht improvisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: I want to feel prepared, not improvise."
+          }
+        }
+      }
+    },
+    "Zum Beispiel: Ich schlafe besser, wenn ich mich bewege." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel: Ich schlafe besser, wenn ich mich bewege."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: I sleep better when I move."
+          }
+        }
+      }
+    },
+    "Etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Höchstens vier, damit es wirklich zählt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Höchstens vier, damit es wirklich zählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something you don't want to lose this week, at work or at home. Four at most, so each one counts."
+          }
+        }
+      }
+    },
+    "Ein Anker ist etwas, das diese Woche nicht untergehen soll, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“. Dazu ein Satz, warum: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du daran." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Anker ist etwas, das diese Woche nicht untergehen soll, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“. Dazu ein Satz, warum: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du daran."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An anchor is something you don't want to lose this week, like “Thursday's presentation” or “Start running again”. Add one sentence on why: “I want to feel prepared.” Tasks like “Dry run with the team” hang from it."
           }
         }
       }

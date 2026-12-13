@@ -136,7 +136,7 @@ enum LegalDocument: Hashable {
     private static var supportGerman: [Section] {
         [
             Section(heading: "Wie funktioniert Anchorit?", paragraphs: [
-                "Am Montag setzt du bis zu vier Anker — Dinge, die diese Woche zählen, jedes mit einem Satz, warum. Aufgaben hängst du an einen Anker oder lässt sie bewusst ohne. Am Sonntag beantwortest du pro Anker: gehalten, teilweise oder nicht. Offenes nimmst du mit oder lässt es los.",
+                "Ein Anker ist etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Am Montag setzt du bis zu vier, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“, jeden mit einem Satz, warum er dir wichtig ist: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du an einen Anker oder lässt sie bewusst ohne. Am Sonntag beantwortest du pro Anker: gehalten, teilweise oder nicht. Offenes nimmst du mit oder lässt es los.",
             ]),
             Section(heading: "Wie lege ich eine Aufgabe schnell an?", paragraphs: [
                 "In der Erfassungszeile tippen und Enter drücken. #1 bis #4 hängt die Aufgabe an einen Anker, mo bis so am Ende legt sie auf einen Wochentag.",
@@ -159,7 +159,7 @@ enum LegalDocument: Hashable {
     private static var supportEnglish: [Section] {
         [
             Section(heading: "How does Anchorit work?", paragraphs: [
-                "On Monday you set up to four anchors — things that matter this week, each with one sentence on why. You hang tasks on an anchor or deliberately leave them without one. On Sunday you answer for each anchor: held, partly or missed. Whatever is still open, you carry over or let go.",
+                "An anchor is something you don't want to lose this week, at work or at home. On Monday you set up to four, like “Thursday's presentation” or “Start running again”, each with one sentence on why it matters to you: “I want to feel prepared.” You hang tasks like “Dry run with the team” on an anchor or deliberately leave them without one. On Sunday you answer for each anchor: held, partly or missed. Whatever is still open, you carry over or let go.",
             ]),
             Section(heading: "How do I add a task quickly?", paragraphs: [
                 "Type into the capture bar and press Return. #1 to #4 links the task to an anchor; mo to su at the end puts it on a weekday.",
