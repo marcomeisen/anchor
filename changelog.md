@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- **Erfassung in freier Reihenfolge:** Datum, Wochentag, Anker und Priorität dürfen vor oder hinter dem Titel stehen, in beliebiger Mischung und auf Deutsch wie auf Englisch: „morgen #2 Arzt anrufen“, „fr !a Bericht“, „am 3. März Termin“, „tomorrow call mom“ und „Nov 24 dentist #3“ werden erkannt wie bisher die Form mit den Kürzeln am Ende. Ein Datum aus Ziffern („24.11.“) zählt auch mitten in der Zeile. Mitten im Satz bleiben Wörter Titel („Ich ruf morgen nicht an“), und „So“, „We“, „Sun“ und „Sat“ zählen am Anfang nur, wenn ein weiteres Kürzel folgt („So schnell wie möglich“ bleibt Titel). Hinweiszeile und Hilfe nennen die neue Regel.
+
 ## 2026-12-13
 
 - **Store-Bilder an jedem Wochentag:** Die Beispielwoche legt ihren vollen ersten Tag immer auf heute, damit „Heute“ auf Aufnahmen vom Wochenende nicht leer ist. Überschriften brechen ausgewogen um, ohne ein einzelnes Wort in der zweiten Zeile. Sie trennen nicht direkt hinter einem Komma, und iPad-Aufnahmen bekommen eine kleinere Ecke, damit die Uhrzeit der Statusleiste nicht abgeschnitten wird.

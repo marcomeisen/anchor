@@ -5,10 +5,10 @@ import XCTest
 /// Befunde aus dem Release-Review an Erfassung, Ablegen und Icons.
 final class ComponentReleaseTests: XCTestCase {
 
-    // MARK: - Erfassungssyntax: Wochentage nur am Ende
+    // MARK: - Erfassungssyntax: Wochentage am Anfang oder Ende, nicht mitten im Satz
 
     func testWeekdayWordInsideASentenceStaysInTheTitle() {
-        for raw in ["Mach das so gut wie möglich", "Mo und Lea anrufen", "Das ist so", "fr Brief schreiben"] {
+        for raw in ["Mach das so gut wie möglich", "Lea und Mo anrufen", "Das ist so", "Brief fr Lea schreiben"] {
             let input = CaptureSyntax.parse(raw)
             if raw == "Das ist so" {
                 // Als letztes Wort bleibt „so" der Sonntag — die Hinweiszeile zeigt es vorher.

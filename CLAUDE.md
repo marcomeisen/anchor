@@ -44,7 +44,7 @@ Englisch.
 | [Anchor/DataPortability.swift](Anchor/DataPortability.swift) | JSON-Export und vollständige Löschung (DSGVO Art. 15, 17, 20) |
 | [Anchor/AppSettings.swift](Anchor/AppSettings.swift) | `AppearanceMode`, `CloudSyncPreference`, `UITestMode` (inkl. `-AnchoritDemoData`, `-AnchoritTab`) |
 | [Anchor/CalendarLogic.swift](Anchor/CalendarLogic.swift) | `AnkerCalendar` — **immer** ISO-8601; `nominalDay(ofStored:)` für Tage aus anderen Zeitzonen; `AnkerDateFormat` |
-| [Anchor/CaptureSyntax.swift](Anchor/CaptureSyntax.swift) | Erfassungssyntax `!a` / `#2` / `mo…so` und Datumswörter (`morgen`, `24.11.`, `next week`) am Zeilenende — reiner Parser, zweisprachig |
+| [Anchor/CaptureSyntax.swift](Anchor/CaptureSyntax.swift) | Erfassungssyntax `!a` / `#2` / `mo…so` und Datumswörter (`morgen`, `24.11.`, `next week`) vor oder hinter dem Titel, Reihenfolge frei — reiner Parser, zweisprachig |
 | [Anchor/GoalOrdering.swift](Anchor/GoalOrdering.swift) | Ankernummer 1–4 aus `Goal.order` — **nie** über `week.goalList` sortieren |
 | [Anchor/WeekActions.swift](Anchor/WeekActions.swift) | Woche schließen/öffnen, Rückblickantwort, `ReviewReadiness`, `CarryDecision` pro Aufgabe |
 | [Anchor/SidebarTimeline.swift](Anchor/SidebarTimeline.swift) | Wochenzeilen der Seitenleiste: sieben Tagesmarken, offene Aufgaben (von `BlattSidebar` benutzt) |
