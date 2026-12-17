@@ -118,7 +118,6 @@ muss dafür nicht angefasst werden.
   ~~[Anchor/Anker_Design_System_v2.html](Anchor/Anker_Design_System_v2.html)~~ — **überholt.**
 - [CloudKit_Schema_Anleitung.md](CloudKit_Schema_Anleitung.md) — Schema nach jeder Modelländerung von Development nach Production bringen, Schritt für Schritt
 - [Daivento_Task_Interaktionskonzept.md](Daivento_Task_Interaktionskonzept.md) — Swipe/Kontextmenü/Mehrfachauswahl/Undo, gilt weiter
-- [Anchor_prompt.md](Anchor_prompt.md) — ursprünglicher Gesamt-Spec (teils überholt)
 
 ## Projekt-Skills
 
