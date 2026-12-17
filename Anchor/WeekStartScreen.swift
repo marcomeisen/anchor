@@ -118,9 +118,7 @@ struct WeekStartScreen: View {
                                         .foregroundStyle(AnkerColor.inkSecond)
                                 }
                                 Spacer()
-                                Button("Übernehmen") {
-                                    drafts.append(Draft(title: goal.title, why: goal.why ?? ""))
-                                }
+                                Button("Übernehmen") { adopt(goal) }
                                 .buttonStyle(AnkerButtonStyle.secondary)
                             }
                             .foregroundStyle(AnkerColor.ink)
@@ -213,6 +211,22 @@ struct WeekStartScreen: View {
     }
 
     /// Erst hier entsteht die Woche — beim Schreiben, nicht beim Anzeigen.
+    /// Ein Vorschlag aus der Vorwoche füllt das erste leere neue Feld, statt sich dahinter
+    /// anzuhängen: sonst stünde er als Nr. 2 hinter einem leeren Feld 1.
+    private func adopt(_ goal: Goal) {
+        let isBlank: (Draft) -> Bool = {
+            $0.goalID == nil
+                && $0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && $0.why.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        if let index = drafts.firstIndex(where: isBlank) {
+            drafts[index].title = goal.title
+            drafts[index].why = goal.why ?? ""
+        } else {
+            drafts.append(Draft(title: goal.title, why: goal.why ?? ""))
+        }
+    }
+
     private func save() {
         let week = TaskActions.ensureWeek(containing: interval.monday, weeks: weeks, modelContext: modelContext)
         // Erst löschen, dann anlegen: die Grenze von vier Ankern zählt die entfernten nicht mit.

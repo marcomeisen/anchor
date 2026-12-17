@@ -259,7 +259,8 @@ final class CloudSyncStatusCenter: ObservableObject {
         failedEvents.removeAll()
         isSyncDisabled = true
         phase = .disabled
-        detail = String(localized: "Nur auf diesem Gerät")
+        // Kurz, weil die Zeile in der schmalen Mac-Seitenleiste steht; der Tooltip erklärt.
+        detail = String(localized: "Nur lokal")
         tooltip = String(localized: "Der iCloud-Sync ist in den Einstellungen abgeschaltet. Änderungen bleiben lokal und werden nicht auf andere Geräte übertragen.")
         accountSummary = String(localized: "Sync abgeschaltet")
         remoteNotificationSummary = String(localized: "Sync abgeschaltet")
@@ -696,10 +697,13 @@ struct CloudSyncStatusRow: View {
                     .foregroundStyle(AnkerColor.ink)
                     .lineLimit(1)
 
+                // Darf umbrechen: In der schmalen Mac-Seitenleiste wurde ein längerer Hinweis
+                // sonst nach wenigen Zeichen abgeschnitten.
                 Text(status.detail)
                     .ankerType(AnkerType.caption)
                     .foregroundStyle(AnkerColor.inkSecond)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 // Nur sichtbar, wenn tatsaechlich aufgeraeumt wurde — im Normalfall
                 // bleibt die Zeile weg und der Fuss so kompakt wie bisher.

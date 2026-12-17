@@ -77,12 +77,14 @@ final class WidgetSnapshotCenter {
             guard let number = lane.number else { return nil }
             return AnchorWidgetSnapshot.Anchor(number: number, title: lane.title, done: lane.doneCount, total: lane.tasks.count)
         }
+        let today = sheet.tasks(on: now)
         return AnchorWidgetSnapshot(
             isoYear: interval.isoYear,
             isoWeek: interval.isoWeek,
             weekLabel: AnkerDateFormat.calendarWeek(interval.isoWeek),
             anchors: anchors,
-            todayOpen: sheet.tasks(on: now).filter { !$0.isDone }.count,
+            todayOpen: today.filter { !$0.isDone }.count,
+            todayTotal: today.count,
             todayKey: AnchorWidgetSnapshot.dayKey(now),
             isReviewed: sheet.week?.isReviewed ?? false,
             languageCode: AppLanguage.isGermanActive ? "de" : "en"

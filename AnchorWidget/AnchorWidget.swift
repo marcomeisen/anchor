@@ -53,6 +53,13 @@ struct AnchorsEntry: TimelineEntry {
         guard let snapshot = currentSnapshot, snapshot.todayKey == AnchorWidgetSnapshot.dayKey(date) else { return nil }
         return snapshot.todayOpen
     }
+
+    /// Bei null offenen: Gab es heute Aufgaben, ist alles erledigt; sonst war nichts geplant.
+    /// Ältere Abbilder ohne Gesamtzahl gelten als „nichts geplant" — die ruhigere Lesart.
+    var isTodayDone: Bool {
+        guard todayOpen == 0, let total = currentSnapshot?.todayTotal else { return false }
+        return total > 0
+    }
 }
 
 struct AnchorsProvider: TimelineProvider {
@@ -167,7 +174,13 @@ struct AnchorsWidgetView: View {
             }
             Spacer(minLength: 4)
             if let open = entry.todayOpen, family != .systemSmall {
-                Text("Heute \(open) offen")
+                if open > 0 {
+                    Text("Heute \(open) offen")
+                } else if entry.isTodayDone {
+                    Text("Heute alles erledigt")
+                } else {
+                    Text("Heute nichts geplant")
+                }
             }
         }
         .font(.caption)
@@ -238,8 +251,10 @@ struct AnchorsWidgetView: View {
     @ViewBuilder
     private var inline: some View {
         if let snapshot = entry.currentSnapshot, !snapshot.anchors.isEmpty {
-            if let open = entry.todayOpen {
+            if let open = entry.todayOpen, open > 0 {
                 Text("Anker: \(snapshot.anchors.count) · heute \(open) offen")
+            } else if entry.isTodayDone {
+                Text("Anker: \(snapshot.anchors.count) · heute alles erledigt")
             } else {
                 Text("Anker diese Woche: \(snapshot.anchors.count)")
             }
@@ -266,6 +281,7 @@ extension AnchorWidgetSnapshot {
                 Anchor(number: 2, title: german ? "Wieder laufen gehen" : "Start running again", done: 1, total: 3),
             ],
             todayOpen: 2,
+            todayTotal: 3,
             todayKey: dayKey(Date()),
             isReviewed: false,
             languageCode: german ? "de" : "en"

@@ -2,6 +2,7 @@
 
 ## 2026-12-17
 
+- **Kleinigkeiten aus dem iOS-Test:** Im Onboarding schließt Return auf einem leeren Feld die Tastatur, Wischen schiebt sie weg, und „Weiter“ ist wieder erreichbar; die iCloud-Frage hat einen Weg „Zurück“, die eingegebenen Anker bleiben stehen. „Übernehmen“ beim Setzen füllt das erste leere Feld statt sich dahinter anzuhängen. Das Widget schreibt bei null offenen Aufgaben „Heute alles erledigt“ oder „Heute nichts geplant“ statt „Heute 0 offen“. Chip und Hinweiszeile der Erfassung zeigen dasselbe Datumsformat. In der Mac-Seitenleiste heißt der abgeschaltete Sync „Nur lokal“ und wird nicht mehr abgeschnitten.
 - **Alter Gesamt-Spec entfernt:** `Anchor_prompt.md` war überholt und ist gelöscht; CLAUDE.md und AGENTS.md verweisen nicht mehr darauf, der Maßnahmenplan nennt ihn als Datei der Git-Historie.
 - **Erfassung in freier Reihenfolge:** Datum, Wochentag, Anker und Priorität dürfen vor oder hinter dem Titel stehen, in beliebiger Mischung und auf Deutsch wie auf Englisch: „morgen #2 Arzt anrufen“, „fr !a Bericht“, „am 3. März Termin“, „tomorrow call mom“ und „Nov 24 dentist #3“ werden erkannt wie bisher die Form mit den Kürzeln am Ende. Ein Datum aus Ziffern („24.11.“) zählt auch mitten in der Zeile. Mitten im Satz bleiben Wörter Titel („Ich ruf morgen nicht an“), und „So“, „We“, „Sun“ und „Sat“ zählen am Anfang nur, wenn ein weiteres Kürzel folgt („So schnell wie möglich“ bleibt Titel). Hinweiszeile und Hilfe nennen die neue Regel.
 
