@@ -31,6 +31,10 @@ nonisolated struct AnchorWidgetSnapshot: Codable, Equatable, Sendable {
     var anchors: [Anchor]
     /// Offene Aufgaben mit dem heutigen Tag.
     var todayOpen: Int
+    /// Alle Aufgaben mit dem heutigen Tag, erledigte eingeschlossen. Unterscheidet bei null
+    /// offenen „alles erledigt" von „nichts geplant". Optional, weil ältere Abbilder ihn nicht
+    /// tragen.
+    var todayTotal: Int? = nil
     /// Der Tag, für den `todayOpen` gilt (`yyyy-MM-dd`).
     var todayKey: String
     var isReviewed: Bool

@@ -96,6 +96,8 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Die Tastatur lag über „Weiter“, und weder Wischen noch Return schloss sie.
+            .scrollDismissesKeyboard(.interactively)
         }
         .background(AnkerColor.ground)
     }
@@ -145,7 +147,14 @@ struct OnboardingView: View {
                 .foregroundStyle(AnkerColor.inkTertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, AnkerSpacing.s3)
+
+            // Zurück zu den Ankern; was dort eingegeben war, bleibt stehen.
+            Button("Zurück") { step = .anchors }
+                .buttonStyle(AnkerButtonStyle.quiet)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, AnkerSpacing.s2)
                 .padding(.bottom, AnkerSpacing.s5)
+                .accessibilityIdentifier("onboardingBack")
         }
     }
 
@@ -309,8 +318,9 @@ struct OnboardingView: View {
                 .foregroundStyle(AnkerColor.ink)
                 .focused($focusedSlot, equals: slot)
                 .onSubmit {
-                    // Enter springt in das naechste Feld — vier Anker in einem Fluss eingeben.
-                    focusedSlot = slot + 1 < Self.anchorSlots ? slot + 1 : nil
+                    // Enter springt in das nächste Feld — vier Anker in einem Fluss eingeben.
+                    // Auf einem leeren Feld schließt Enter die Tastatur, damit „Weiter“ frei wird.
+                    focusedSlot = isFilled(slot) && slot + 1 < Self.anchorSlots ? slot + 1 : nil
                 }
                 .accessibilityIdentifier("anchorField.\(slot + 1)")
         }

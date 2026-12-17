@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- **Kleinigkeiten aus dem iOS-Test:** Im Onboarding schließt Return auf einem leeren Feld die Tastatur, Wischen schiebt sie weg, und „Weiter“ ist wieder erreichbar; die iCloud-Frage hat einen Weg „Zurück“, die eingegebenen Anker bleiben stehen. „Übernehmen“ beim Setzen füllt das erste leere Feld statt sich dahinter anzuhängen. Das Widget schreibt bei null offenen Aufgaben „Heute alles erledigt“ oder „Heute nichts geplant“ statt „Heute 0 offen“. Chip und Hinweiszeile der Erfassung zeigen dasselbe Datumsformat. In der Mac-Seitenleiste heißt der abgeschaltete Sync „Nur lokal“ und wird nicht mehr abgeschnitten.
+
 ## 2026-12-13
 
 - **Store-Bilder an jedem Wochentag:** Die Beispielwoche legt ihren vollen ersten Tag immer auf heute, damit „Heute“ auf Aufnahmen vom Wochenende nicht leer ist. Überschriften brechen ausgewogen um, ohne ein einzelnes Wort in der zweiten Zeile. Sie trennen nicht direkt hinter einem Komma, und iPad-Aufnahmen bekommen eine kleinere Ecke, damit die Uhrzeit der Statusleiste nicht abgeschnitten wird.

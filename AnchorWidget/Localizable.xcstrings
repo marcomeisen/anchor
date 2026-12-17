@@ -81,6 +81,22 @@
         }
       }
     },
+    "Anker: %lld · heute alles erledigt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anker: %lld · heute alles erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anchors: %lld · all done today"
+          }
+        }
+      }
+    },
     "Diese Woche" : {
       "localizations" : {
         "de" : {
@@ -109,6 +125,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld open today"
+          }
+        }
+      }
+    },
+    "Heute alles erledigt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute alles erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All done today"
+          }
+        }
+      }
+    },
+    "Heute nichts geplant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute nichts geplant"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing planned today"
           }
         }
       }

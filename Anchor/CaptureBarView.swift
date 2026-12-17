@@ -147,12 +147,12 @@ struct CaptureBar: View {
             ForEach(0..<7, id: \.self) { offset in
                 if let date = AnkerCalendar.iso.date(byAdding: .day, value: offset, to: weekStart) {
                     Button { chooseDate(date) } label: {
-                        Text(verbatim: AnkerDateFormat.weekdayShortWithDayMonth(date))
+                        Text(verbatim: AnkerDateFormat.weekdayShortCommaDayMonth(date))
                     }
                 }
             }
         } label: {
-            Label(verbatim: AnkerDateFormat.weekdayShortWithDayMonth(resolvedTarget.date), ankerIcon: .week)
+            Label(verbatim: AnkerDateFormat.weekdayShortCommaDayMonth(resolvedTarget.date), ankerIcon: .week)
                 .ankerType(AnkerType.meta)
                 .foregroundStyle(AnkerColor.inkSecond)
                 .padding(.horizontal, AnkerSpacing.s2)

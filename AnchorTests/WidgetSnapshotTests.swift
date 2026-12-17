@@ -37,6 +37,7 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.anchors[0].total, 2)
         XCTAssertEqual(snapshot.anchors[1].total, 0)
         XCTAssertEqual(snapshot.todayOpen, 1)
+        XCTAssertEqual(snapshot.todayTotal, 2)
         XCTAssertTrue(snapshot.isCurrent(at: thursday))
     }
 
@@ -49,7 +50,18 @@ final class WidgetSnapshotTests: XCTestCase {
 
         XCTAssertTrue(snapshot.anchors.isEmpty)
         XCTAssertEqual(snapshot.todayOpen, 0)
+        XCTAssertEqual(snapshot.todayTotal, 0)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Week>()), 0)
+    }
+
+    /// Ein Abbild einer älteren App ohne `todayTotal` lässt sich weiter lesen.
+    func testSnapshotWithoutTodayTotalStillDecodes() throws {
+        let snapshot = WidgetSnapshotCenter.snapshot(weeks: [], now: thursday)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as? [String: Any])
+        object.removeValue(forKey: "todayTotal")
+        let decoded = try JSONDecoder().decode(AnchorWidgetSnapshot.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertNil(decoded.todayTotal)
+        XCTAssertEqual(decoded.todayOpen, 0)
     }
 
     /// Eine Woche später gilt das Abbild nicht mehr — das Widget zeigt dann „Neue Woche".
