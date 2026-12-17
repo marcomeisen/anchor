@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Die Erfassungszeile: tippen, Enter, fertig.
 ///
-/// `Angebot prüfen #2 mi` — Anker und Wochentag als Kürzel, der Wochentag am Ende der Zeile.
+/// `Angebot prüfen #2 mi` — Anker und Wochentag als Kürzel, vor oder hinter dem Titel
+/// (`mi #2 Angebot prüfen` meint dasselbe).
 /// Statt des Wochentags geht auch ein Datum: `morgen`, `in 3 Tagen`, `24.11.` — es darf in eine
 /// andere Woche zeigen, dann entfällt der Anker, und die Hinweiszeile sagt das.
 /// Darunter steht der **aufgelöste** Stand, also wo die Aufgabe ohne weitere Angabe landet.

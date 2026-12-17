@@ -209,18 +209,18 @@
         }
       }
     },
-    "#1–#4 Anker · am Ende: morgen, Fr, 24.11." : {
+    "#1–#4 Anker · vorn oder hinten: morgen, Fr, 24.11." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#1–#4 Anker · am Ende: morgen, Fr, 24.11."
+            "value" : "#1–#4 Anker · vorn oder hinten: morgen, Fr, 24.11."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#1–#4 anchor · at the end: tomorrow, fri, Nov 24"
+            "value" : "#1–#4 anchor · at start or end: tomorrow, fri, Nov 24"
           }
         }
       }

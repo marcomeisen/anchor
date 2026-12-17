@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Das Popover beginnt **leer** und ohne Anker — eine stille Vorauswahl verankerte jede schnell
 /// erfasste Aufgabe am ersten Anker, auch wenn sie dort nicht hingehört. Die Aufgabe landet auf
-/// heute — oder auf dem Tag, den die Zeile am Ende nennt (`morgen`, `Fr`, `24.11.`, wie in der
+/// heute — oder auf dem Tag, den die Zeile vorn oder hinten nennt (`morgen`, `Fr`, `24.11.`, wie in der
 /// Erfassungszeile). Liegt der in einer anderen Woche, bleibt sie ohne Anker. Woche und Tag
 /// entstehen erst beim Sichern; das Öffnen ist noch kein Schreiben.
 ///

@@ -54,9 +54,8 @@ final class CaptureDateTests: XCTestCase {
     func testGermanDateWordInsideASentenceStaysInTheTitle() {
         for raw in [
             "Ich ruf morgen nicht an",
-            "Heute Abend kochen",
             "Wir sehen uns in 3 Tagen wieder",
-            "Nächste Woche planen",
+            "Joggen am morgen früh",
             "Morgenroutine",
         ] {
             let input = CaptureSyntax.parse(raw, language: de)
@@ -180,8 +179,8 @@ final class CaptureDateTests: XCTestCase {
             XCTAssertEqual(input.title, title, raw)
         }
 
-        // Auch in der anderen Sprache nur am Zeilenende.
-        XCTAssertNil(CaptureSyntax.parse("Tomorrow never comes", language: de).date)
+        // Auch in der anderen Sprache nur am Anfang oder Ende, nicht mitten im Satz.
+        XCTAssertNil(CaptureSyntax.parse("I said tomorrow never comes", language: de).date)
         XCTAssertNil(CaptureSyntax.parse("Ich ruf morgen nicht an", language: en).date)
         XCTAssertNil(CaptureSyntax.parse("Kapitel 1.5", language: en).date)
     }
@@ -225,7 +224,7 @@ final class CaptureDateTests: XCTestCase {
     }
 
     func testEnglishInsideASentenceStaysInTheTitle() {
-        for raw in ["Tomorrow never comes", "Call in 3 days or so later", "Next week planning", "Nov 24 report draft"] {
+        for raw in ["I said tomorrow never comes", "Call in 3 days or so later", "Plan next week early", "Draft Nov 24 report"] {
             let input = CaptureSyntax.parse(raw, language: en)
             XCTAssertNil(input.date, raw)
             XCTAssertEqual(input.title, raw, raw)
@@ -495,5 +494,99 @@ final class CaptureDateTests: XCTestCase {
         XCTAssertEqual(CaptureSyntax.parse("Python 3.12.", language: de).title, "Python")
         XCTAssertEqual(CaptureSyntax.parse("Kapitel 1.5.", language: de).date, .calendar(day: 1, month: 5, year: nil))
         XCTAssertNil(CaptureSyntax.parse("Kapitel 1.5", language: de).date)
+    }
+
+    // MARK: - Freie Reihenfolge
+
+    /// Datum und Wochentag dürfen vor dem Titel stehen, gemischt mit `#n` und `!x`, in beiden
+    /// Sprachen (Entscheidung 2026-12-17).
+    func testDateAndWeekdayBeforeTheTitle() {
+        let cases: [(CaptureLanguage, String, CaptureDate?, Int?, Int?, Priority?, String)] = [
+            (de, "morgen Arzt anrufen", .relative(days: 1), nil, nil, nil, "Arzt anrufen"),
+            (de, "Morgen früh joggen", .relative(days: 1), nil, nil, nil, "früh joggen"),
+            (de, "Heute Abend kochen", .relative(days: 0), nil, nil, nil, "Abend kochen"),
+            (de, "nächste Woche #2 Bericht", .nextWeek, nil, 2, nil, "Bericht"),
+            (de, "in 3 Tagen Paket abholen", .relative(days: 3), nil, nil, nil, "Paket abholen"),
+            (de, "24.11. Termin", .calendar(day: 24, month: 11, year: nil), nil, nil, nil, "Termin"),
+            (de, "am 3. März Termin", .calendar(day: 3, month: 3, year: nil), nil, nil, nil, "Termin"),
+            (de, "fr Brief schreiben", nil, 5, nil, nil, "Brief schreiben"),
+            (de, "#1 !a mi Angebot prüfen", nil, 3, 1, .a, "Angebot prüfen"),
+            (de, "mi #1 Angebot prüfen !a", nil, 3, 1, .a, "Angebot prüfen"),
+            (de, "!a Angebot prüfen #1 mi", nil, 3, 1, .a, "Angebot prüfen"),
+            (de, "am fr Sport", nil, 5, nil, nil, "Sport"),
+            (de, "so #2 Bericht", nil, 7, 2, nil, "Bericht"),
+            (en, "tomorrow call mom", .relative(days: 1), nil, nil, nil, "call mom"),
+            (en, "Next week plan launch", .nextWeek, nil, nil, nil, "plan launch"),
+            (en, "Nov 24 dentist #3", .calendar(day: 24, month: 11, year: nil), nil, 3, nil, "dentist"),
+            (en, "on Dec 3 call mom", .calendar(day: 3, month: 12, year: nil), nil, nil, nil, "call mom"),
+            (en, "in 3 days renew passport", .relative(days: 3), nil, nil, nil, "renew passport"),
+            (en, "fri !a #2 report", nil, 5, 2, .a, "report"),
+            (en, "morgen Kuchen", .relative(days: 1), nil, nil, nil, "Kuchen"),
+            (de, "tomorrow Call", .relative(days: 1), nil, nil, nil, "Call"),
+        ]
+        for (language, raw, date, weekday, anchor, priority, title) in cases {
+            let input = CaptureSyntax.parse(raw, language: language, now: thursday)
+            XCTAssertEqual(input.date, date, raw)
+            XCTAssertEqual(input.weekdayIndex, weekday, raw)
+            XCTAssertEqual(input.anchorNumber, anchor, raw)
+            XCTAssertEqual(input.priority, priority, raw)
+            XCTAssertEqual(input.title, title, raw)
+        }
+    }
+
+    /// Ein Kürzel, das zugleich ein Wort ist, zählt vorn nur, wenn ein weiteres Kürzel folgt.
+    func testWordLikeWeekdayAtTheStartStaysInTheTitle() {
+        for (language, raw) in [(de, "So schnell wie möglich"), (en, "We need milk"), (en, "Sun cream kaufen"),
+                                (en, "Sat nav update")] {
+            let input = CaptureSyntax.parse(raw, language: language)
+            XCTAssertNil(input.weekdayIndex, raw)
+            XCTAssertNil(input.date, raw)
+            XCTAssertEqual(input.title, raw, raw)
+        }
+        let anchored = CaptureSyntax.parse("#3 So schnell wie möglich", language: de)
+        XCTAssertEqual(anchored.anchorNumber, 3)
+        XCTAssertNil(anchored.weekdayIndex)
+        XCTAssertEqual(anchored.title, "So schnell wie möglich")
+    }
+
+    /// Vorn und hinten: die letzte Angabe gilt, wie beim Korrigieren am Zeilenende.
+    func testLastDayWinsAcrossStartAndEnd() {
+        let input = CaptureSyntax.parse("morgen Bericht fr", language: de)
+        XCTAssertEqual(input.weekdayIndex, 5)
+        XCTAssertNil(input.date)
+        XCTAssertEqual(input.title, "Bericht")
+
+        let anchors = CaptureSyntax.parse("#1 Bericht #2", language: de)
+        XCTAssertEqual(anchors.anchorNumber, 2)
+    }
+
+    /// Ein Datum aus Ziffern ist nie Satzbestandteil und gilt auch mitten in der Zeile.
+    func testNumericDateCountsInTheMiddle() {
+        let input = CaptureSyntax.parse("Termin am 24.11. beim Arzt", language: de, now: thursday)
+        XCTAssertEqual(input.date, .calendar(day: 24, month: 11, year: nil))
+        XCTAssertEqual(input.title, "Termin beim Arzt")
+
+        let english = CaptureSyntax.parse("Pick up 24.11.2026 parcel", language: en, now: thursday)
+        XCTAssertEqual(english.date, .calendar(day: 24, month: 11, year: 2026))
+        XCTAssertEqual(english.title, "Pick up parcel")
+
+        // Ohne Schlusspunkt oder mit fernem Jahr bleibt es eine Nummer.
+        for raw in ["Kapitel 1.5 lesen", "Release 1.2.10 testen", "Version 2.1 prüfen"] {
+            let input = CaptureSyntax.parse(raw, language: de, now: thursday)
+            XCTAssertNil(input.date, raw)
+            XCTAssertEqual(input.title, raw, raw)
+        }
+    }
+
+    /// Wörter wie „morgen" oder Monatsnamen zählen mitten im Satz weiter nicht.
+    func testDateWordsInTheMiddleStayInTheTitle() {
+        let german = CaptureSyntax.parse("#2 Ich ruf morgen nicht an", language: de)
+        XCTAssertNil(german.date)
+        XCTAssertEqual(german.anchorNumber, 2)
+        XCTAssertEqual(german.title, "Ich ruf morgen nicht an")
+
+        let english = CaptureSyntax.parse("Draft Nov 24 report", language: en, now: thursday)
+        XCTAssertNil(english.date)
+        XCTAssertEqual(english.title, "Draft Nov 24 report")
     }
 }

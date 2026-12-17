@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- **Erfassung in freier Reihenfolge:** Datum, Wochentag, Anker und Priorität dürfen vor oder hinter dem Titel stehen, in beliebiger Mischung und auf Deutsch wie auf Englisch: „morgen #2 Arzt anrufen“, „fr !a Bericht“, „am 3. März Termin“, „tomorrow call mom“ und „Nov 24 dentist #3“ werden erkannt wie bisher die Form mit den Kürzeln am Ende. Ein Datum aus Ziffern („24.11.“) zählt auch mitten in der Zeile. Mitten im Satz bleiben Wörter Titel („Ich ruf morgen nicht an“), und „So“, „We“, „Sun“ und „Sat“ zählen am Anfang nur, wenn ein weiteres Kürzel folgt („So schnell wie möglich“ bleibt Titel). Hinweiszeile und Hilfe nennen die neue Regel.
+
 ## 2026-12-13
 
 - **Erfassung ohne Präpositionsrest:** „Termin am 3. März“, „Sport am fr“ oder „Call mom on Dec 3“ ergeben die Titel „Termin“, „Sport“ und „Call mom“; „am“/„on“ fällt vor einem Kalendertag oder Wochentag mit dem Datum weg. „Joggen am Morgen“ und „9 am“ bleiben unberührt.
