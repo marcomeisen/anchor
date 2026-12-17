@@ -70,7 +70,9 @@ let scale = min((size.height - captionHeight - bottomMargin) / size.height,
 let shotSize = CGSize(width: size.width * scale, height: size.height * scale)
 let shotRect = CGRect(x: (size.width - shotSize.width) / 2, y: bottomMargin,
                       width: shotSize.width, height: shotSize.height)
-let radius = shotSize.width * (isLandscape ? 0.012 : 0.07)
+// Das iPad hat flachere Ecken als das iPhone; mit dem iPhone-Radius schnitt die Ecke die Uhrzeit an.
+let isTablet = !isLandscape && Double(width) / Double(height) > 0.6
+let radius = shotSize.width * (isLandscape ? 0.012 : (isTablet ? 0.018 : 0.07))
 
 // Kontinuierliche Ecke wie in der App, nicht `CGPath(roundedRect:)`.
 let path = RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: shotRect).cgPath
@@ -93,7 +95,33 @@ let paragraph = NSMutableParagraphStyle()
 paragraph.alignment = .center
 paragraph.lineBreakMode = .byWordWrapping
 paragraph.lineHeightMultiple = 1.05
-let attributed = NSAttributedString(string: caption, attributes: [
+// Ausgewogen umbrechen: Passt die Überschrift nicht in eine Zeile, bricht sie an dem
+// Leerzeichen um, das die beiden Zeilen am gleichsten lang macht — kein einzelnes Wort
+// („Woche.") allein in der zweiten Zeile.
+func singleLineWidth(_ text: String) -> CGFloat {
+    let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
+        NSAttributedString.Key(kCTFontAttributeName as String): font,
+    ]))
+    return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+}
+let availableWidth = size.width - 2 * sideMargin
+var balancedCaption = caption
+if !caption.contains("\n"), singleLineWidth(caption) > availableWidth {
+    let spaces = caption.indices.filter { caption[$0] == " " }
+    let candidates = spaces.compactMap { index -> (String, CGFloat)? in
+        let first = String(caption[..<index])
+        let second = String(caption[caption.index(after: index)...])
+        let widths = (singleLineWidth(first), singleLineWidth(second))
+        guard max(widths.0, widths.1) <= availableWidth else { return nil }
+        // Ein Wort mit Komma gehört ans Ende der ersten Zeile, nicht an den Anfang der zweiten
+        // („entscheidest / du, was …" liest sich schlechter als „… du, / was …").
+        let splitsAfterComma = second.split(separator: " ").first?.hasSuffix(",") ?? false
+        return (first + "\n" + second, abs(widths.0 - widths.1) + (splitsAfterComma ? availableWidth : 0))
+    }
+    if let best = candidates.min(by: { $0.1 < $1.1 }) { balancedCaption = best.0 }
+}
+
+let attributed = NSAttributedString(string: balancedCaption, attributes: [
     NSAttributedString.Key(kCTFontAttributeName as String): font,
     NSAttributedString.Key(kCTForegroundColorAttributeName as String): ink,
     .paragraphStyle: paragraph,

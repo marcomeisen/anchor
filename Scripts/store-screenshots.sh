@@ -162,7 +162,15 @@ capture_simulator() {
             # Frische Simulatoren können nach dem ersten Start Systemhinweise einblenden.
             sleep "$settle_seconds"
             settle_seconds=5
-            xcrun simctl io "$simulator" screenshot "$work/screen.png"
+            # Ein langsamer Start zeigt nach der Wartezeit manchmal noch die leere Startfläche. Sie
+            # komprimiert auf einen Bruchteil einer echten Ansicht; dann warten und neu aufnehmen.
+            for attempt in 1 2 3 4 5 6; do
+                xcrun simctl io "$simulator" screenshot "$work/screen.png"
+                pixels=$(sips -g pixelWidth -g pixelHeight "$work/screen.png" | awk '/pixel/ { product = product ? product * $2 : $2 } END { print product }')
+                if (( $(stat -f %z "$work/screen.png") * 100 >= pixels * 3 )); then break; fi
+                if (( attempt == 6 )); then echo "Leere Aufnahme: $language/$device-$name" >&2; exit 1; fi
+                sleep 5
+            done
             frame "$work/screen.png" "$images/$language/$device-$name.jpg" "$language" "$name"
             echo "Aufgenommen: $language/$device-$name.jpg"
         done
