@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- **Version 1.2 begonnen:** Das App-Target trägt für iOS und macOS die Marketingversion 1.2. Der Übersetzungskatalog ist neu sortiert, das leere Platzhalterfeld im Anker-Editor gilt als nicht zu übersetzen, und der überholte Gesamt-Spec `Anchor_prompt.md` ist entfernt.
+
 ## 2026-12-12
 
 - **Anker verständlich erklärt:** Onboarding, Setzen-Blatt, Anker-Editor, Heute-Karte, Hilfe, Supportseite und Store-Texte erklären einen Anker in einem Satz („etwas, das diese Woche nicht untergehen soll“) und mit je einem Beispiel aus Arbeit und Privatleben: „Präsentation am Donnerstag“ und „Wieder laufen gehen“. Die Warum-Frage lautet jetzt „Warum ist dir dieser Anker wichtig?“, ihr Beispielsatz wechselt mit der Ankernummer. Der Store-Untertitel heißt „Was diese Woche zählt“ / „What matters this week“.

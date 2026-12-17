@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "" : {
+      "shouldTranslate" : false
+    },
     "„%@“ ist für den %@ eingetragen." : {
       "localizations" : {
         "de" : {
@@ -3745,6 +3748,22 @@
         }
       }
     },
+    "Ein Anker ist etwas, das diese Woche nicht untergehen soll, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“. Dazu ein Satz, warum: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du daran." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Anker ist etwas, das diese Woche nicht untergehen soll, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“. Dazu ein Satz, warum: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du daran."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An anchor is something you don't want to lose this week, like “Thursday's presentation” or “Start running again”. Add one sentence on why: “I want to feel prepared.” Tasks like “Dry run with the team” hang from it."
+          }
+        }
+      }
+    },
     "Ein Anker wird beim Beginnen entfernt. Seine Aufgaben bleiben, ohne Anker." : {
       "localizations" : {
         "de" : {
@@ -4029,6 +4048,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set your first anchor"
+          }
+        }
+      }
+    },
+    "Etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Höchstens vier, damit es wirklich zählt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Höchstens vier, damit es wirklich zählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something you don't want to lose this week, at work or at home. Four at most, so each one counts."
           }
         }
       }
@@ -8354,6 +8389,38 @@
         }
       }
     },
+    "z. B. Präsentation am Donnerstag" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. Präsentation am Donnerstag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Thursday's presentation"
+          }
+        }
+      }
+    },
+    "z. B. Wieder laufen gehen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. Wieder laufen gehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Start running again"
+          }
+        }
+      }
+    },
     "Zeitblock" : {
       "localizations" : {
         "de" : {
@@ -8450,6 +8517,38 @@
         }
       }
     },
+    "Zum Beispiel: Ich schlafe besser, wenn ich mich bewege." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel: Ich schlafe besser, wenn ich mich bewege."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: I sleep better when I move."
+          }
+        }
+      }
+    },
+    "Zum Beispiel: Ich will sicher auftreten, nicht improvisieren." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel: Ich will sicher auftreten, nicht improvisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: I want to feel prepared, not improvise."
+          }
+        }
+      }
+    },
     "Zur laufenden Woche" : {
       "localizations" : {
         "de" : {
@@ -8494,102 +8593,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Two are enough to start. The rest comes when you need it."
-          }
-        }
-      }
-    },
-    "z. B. Präsentation am Donnerstag" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z. B. Präsentation am Donnerstag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "e.g. Thursday's presentation"
-          }
-        }
-      }
-    },
-    "z. B. Wieder laufen gehen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z. B. Wieder laufen gehen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "e.g. Start running again"
-          }
-        }
-      }
-    },
-    "Zum Beispiel: Ich will sicher auftreten, nicht improvisieren." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Beispiel: Ich will sicher auftreten, nicht improvisieren."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For example: I want to feel prepared, not improvise."
-          }
-        }
-      }
-    },
-    "Zum Beispiel: Ich schlafe besser, wenn ich mich bewege." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Beispiel: Ich schlafe besser, wenn ich mich bewege."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For example: I sleep better when I move."
-          }
-        }
-      }
-    },
-    "Etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Höchstens vier, damit es wirklich zählt." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Höchstens vier, damit es wirklich zählt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Something you don't want to lose this week, at work or at home. Four at most, so each one counts."
-          }
-        }
-      }
-    },
-    "Ein Anker ist etwas, das diese Woche nicht untergehen soll, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“. Dazu ein Satz, warum: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du daran." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Anker ist etwas, das diese Woche nicht untergehen soll, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“. Dazu ein Satz, warum: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du daran."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An anchor is something you don't want to lose this week, like “Thursday's presentation” or “Start running again”. Add one sentence on why: “I want to feel prepared.” Tasks like “Dry run with the team” hang from it."
           }
         }
       }
