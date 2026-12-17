@@ -330,7 +330,7 @@ damit das Zusammenführen doppelter Tage die Navigation nicht ins Leere laufen l
 ### A5 — Kein Modul-Schnitt · Mittel
 
 Alles liegt in einem Multiplattform-Target. Der ursprüngliche Spec
-([Anchor_prompt.md](Anchor_prompt.md), Abschnitt 4) sah ein lokales Paket `AnkerKit` für
+(`Anchor_prompt.md` (seit 2026-12-17 nur noch in der Git-Historie), Abschnitt 4) sah ein lokales Paket `AnkerKit` für
 Datenmodell, Logik und Theme vor. Ohne dieses Paket lassen sich Widget- und Watch-Extensions später
 nicht anbinden, ohne Code zu duplizieren.
 
@@ -351,7 +351,7 @@ Damit ist A5 später ein Umzug und keine Entflechtung.
 
 ### A6 — Fehlende Spec-Features · Mittel
 
-Gegen die Abnahmekriterien in [Anchor_prompt.md](Anchor_prompt.md) und
+Gegen die Abnahmekriterien in `Anchor_prompt.md` (seit 2026-12-17 nur noch in der Git-Historie) und
 [Anker_Coding_Prompt_v2_Migration.md](Anchor/Anker_Coding_Prompt_v2_Migration.md) fehlen: Home- und
 Lock-Screen-Widgets, Watch-App, EventKit-Anbindung für die Zeitplanspalte, Lokalisierung. Das ist
 bekannter Restumfang, keine Regression — hier nur zur Vollständigkeit erfasst.
@@ -398,7 +398,7 @@ im Code, und `Locale(identifier: "de_DE")` ist **28-mal** hartkodiert. Damit ign
 Systemsprache und die regionalen Datumseinstellungen des Nutzers — auch für deutschsprachige Nutzer
 mit abweichender Region ein Fehlverhalten, nicht nur ein fehlendes Feature.
 
-Der Spec verlangt einen String Catalog „von Anfang an" ([Anchor_prompt.md](Anchor_prompt.md),
+Der Spec verlangt einen String Catalog „von Anfang an" (`Anchor_prompt.md` (seit 2026-12-17 nur noch in der Git-Historie),
 Abschnitt 6).
 
 **Teilweise behoben (2026-08-04).** Das eigentliche Fehlverhalten ist weg: alle 28 hartkodierten

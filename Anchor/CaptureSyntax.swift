@@ -20,7 +20,7 @@ enum CaptureDate: Equatable {
 /// beiden. **Datumsangaben** dagegen gelten in beiden Sprachen (Entscheidung 2026-12-12): wer
 /// Englisch eingestellt hat, kann trotzdem „morgen" oder „24.11." tippen, und auf Deutsch
 /// funktionieren „tomorrow" und „Nov 24". Die App-Sprache wird zuerst gefragt; weil Datumswörter
-/// nur am Zeilenende zählen, bleibt ein Satz wie „Ich ruf morgen nicht an" Titel.
+/// nur am Anfang oder Ende der Zeile zählen, bleibt ein Satz wie „Ich ruf morgen nicht an" Titel.
 enum CaptureLanguage: Equatable {
     case german
     case english
@@ -80,10 +80,13 @@ struct CaptureTarget: Equatable {
 /// Zerlegt wird an Leerzeichen, nicht per Mustersuche im ganzen Text. Das ist der Grund, warum
 /// „Somit" und „Modul" keinen Wochentag ergeben: ein Kuerzel muss ein **ganzes** Wort sein.
 ///
-/// Wochentage und Datumsangaben zaehlen zudem nur **am Ende** der Zeile — als letzte Woerter
-/// oder nur noch von Kuerzeln gefolgt (`Bericht mi #2`, `Arzt anrufen morgen`). „so", „da",
-/// „mo" und „morgen" sind auch Woerter; „Mach das so gut wie moeglich" ist kein Sonntag und
-/// „Ich ruf morgen nicht an" bleibt Titel. `#n` und `!x` gelten ueberall, sie sind nie
+/// Die Reihenfolge ist frei (Entscheidung 2026-12-17): Wochentage und Datumsangaben zaehlen
+/// **am Anfang oder am Ende** der Zeile — vor dem Titel oder nach ihm, beliebig gemischt mit
+/// `#n` und `!x` (`morgen #2 Arzt anrufen`, `Bericht mi #2`, `#1 fr !a Angebot`). Nur mitten
+/// im Satz zaehlen Woerter nicht: „so", „mo" und „morgen" sind auch Woerter, „Mach das so gut
+/// wie moeglich" ist kein Sonntag und „Ich ruf morgen nicht an" bleibt Titel. Ein Kuerzel, das
+/// zugleich ein Wort ist („so", „we", „sun"), zaehlt vorn nur, wenn ein weiteres Kuerzel folgt.
+/// `#n`, `!x` und ein Datum aus Ziffern (`24.11.`) gelten ueberall, sie sind nie
 /// Satzbestandteil.
 ///
 /// Datumsangaben, in **beiden** Sprachen gültig, gleich welche eingestellt ist:
@@ -114,7 +117,7 @@ enum CaptureSyntax {
 
     static let defaultPriority: Priority = .b
 
-    static var syntaxHelp: String { String(localized: "#1–#4 Anker · am Ende: morgen, Fr, 24.11.") }
+    static var syntaxHelp: String { String(localized: "#1–#4 Anker · vorn oder hinten: morgen, Fr, 24.11.") }
 
     /// Die Auswahlmenüs schreiben dieselbe sichtbare Syntax wie die Tastatur. Das explizite
     /// Datum bzw. der Wochentag am Ende schützt auch Titel wie „Mach das so“: ohne diesen Abschluss würde ein
@@ -151,7 +154,7 @@ enum CaptureSyntax {
         return parts.joined(separator: " ")
     }
 
-    /// Ein Stück des Kürzelschwanzes, ein oder mehrere Wörter lang.
+    /// Ein Kürzel vorn, mittendrin oder hinten, ein oder mehrere Wörter lang.
     private enum TailItem {
         case priority(Priority)
         case anchor(Int)
@@ -159,7 +162,7 @@ enum CaptureSyntax {
         case date(CaptureDate)
     }
 
-    /// Zerlegt die Eingabe. Reihenfolge der Kuerzel ist beliebig.
+    /// Zerlegt die Eingabe. Reihenfolge von Titel und Kuerzeln ist beliebig.
     ///
     /// Bei mehreren Kuerzeln derselben Art gewinnt das **letzte** und alle werden entfernt —
     /// ein Einzeiler wird beim Tippen korrigiert, und „die letzte Angabe gilt" ist dabei die
@@ -178,7 +181,6 @@ enum CaptureSyntax {
         let weekdayTokens = weekdayTokens ?? language.weekdayTokens
         let referenceYear = AnkerCalendar.iso.component(.year, from: now)
         var input = CaptureInput()
-        var titleParts: [String] = []
 
         let rawTokens = raw.split(whereSeparator: \.isWhitespace)
         // Kleinschreibung in einer festen Unicode-Form: „Ü" kann als ein oder zwei Zeichen kommen.
@@ -186,18 +188,41 @@ enum CaptureSyntax {
         // Ein nachgestellter Punkt gehoert zur Abkuerzung („Mi."), nicht zum Kuerzel.
         let tokens = lowered.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".")) }
 
-        // Der Kuerzelschwanz, von hinten gelesen: ab `tailStart` stehen nur noch Kuerzel. Nur
-        // darin zaehlen Wochentag und Datum. Mehrwortausdruecke („in 3 Tagen") zuerst, damit
-        // „Tagen" nicht als Titelwort den Schwanz abbricht.
+        /// Das längste Kürzel, das genau bei `start` beginnt und vor `limit` endet.
+        /// Mehrwortausdruecke („in 3 Tagen") zuerst, damit „in" nicht allein steht.
+        func item(startingAt start: Int, before limit: Int) -> (item: TailItem, range: Range<Int>)? {
+            guard start < limit else { return nil }
+            for length in stride(from: min(3, limit - start), through: 1, by: -1) {
+                let range = start..<(start + length)
+                if let item = tailItem(tokens: Array(tokens[range]), lowered: Array(lowered[range]),
+                                       language: language, weekdayTokens: weekdayTokens,
+                                       referenceYear: referenceYear) {
+                    return (item, range)
+                }
+            }
+            return nil
+        }
+
+        func isWordLikeWeekday(_ entry: (item: TailItem, range: Range<Int>)) -> Bool {
+            guard case .weekday = entry.item, entry.range.count == 1 else { return false }
+            return language.wordLikeWeekdayTokens.contains(tokens[entry.range.lowerBound])
+        }
+
+        func isCalendarDayOrWeekday(_ item: TailItem) -> Bool {
+            switch item {
+            case .weekday, .date(.calendar): true
+            default: false
+            }
+        }
+
+        // Der Kuerzelschwanz, von hinten gelesen: ab `tailStart` stehen nur noch Kuerzel.
         var tail: [(item: TailItem, range: Range<Int>)] = []
         var tailStart = tokens.count
         scan: while tailStart > 0 {
             for length in stride(from: min(3, tailStart), through: 1, by: -1) {
-                let range = (tailStart - length)..<tailStart
-                if let item = tailItem(tokens: Array(tokens[range]), lowered: Array(lowered[range]),
-                                       language: language, weekdayTokens: weekdayTokens,
-                                       referenceYear: referenceYear) {
-                    tail.insert((item, range), at: 0)
+                if let found = item(startingAt: tailStart - length, before: tailStart),
+                   found.range.upperBound == tailStart {
+                    tail.insert(found, at: 0)
                     tailStart -= length
                     continue scan
                 }
@@ -205,49 +230,86 @@ enum CaptureSyntax {
             break
         }
 
-        for index in 0..<tailStart {
+        // Der Kuerzelkopf, von vorn gelesen, bis zum Schwanz: `morgen Arzt anrufen`,
+        // `#2 fr Bericht`, `am fr Sport`. „am"/„on" gehört vor einem Kalendertag oder Wochentag
+        // zum Kopf.
+        var head: [(item: TailItem, range: Range<Int>)] = []
+        var headEnd = 0
+        while headEnd < tailStart {
+            if let found = item(startingAt: headEnd, before: tailStart) {
+                head.append(found)
+                headEnd = found.range.upperBound
+            } else if datePrepositions.contains(tokens[headEnd]),
+                      let found = item(startingAt: headEnd + 1, before: tailStart),
+                      isCalendarDayOrWeekday(found.item) {
+                head.append((found.item, headEnd..<found.range.upperBound))
+                headEnd = found.range.upperBound
+            } else {
+                break
+            }
+        }
+        // Ein Wochentagskürzel, das zugleich ein Wort ist, zählt vorn nur, wenn ein weiteres
+        // Kürzel folgt: „So schnell wie möglich" bleibt Titel, „so #2 Bericht" ist Sonntag.
+        while let last = head.last, isWordLikeWeekday(last) {
+            head.removeLast()
+            headEnd = last.range.lowerBound
+        }
+
+        // Dazwischen steht der Titel. `#n` und `!x` gelten auch hier, ebenso ein Datum aus
+        // Ziffern und Punkten („24.11.") — es ist nie Satzbestandteil. Wörter wie „morgen"
+        // oder „so" zählen mitten im Satz nicht: „Ich ruf morgen nicht an" bleibt Titel.
+        var middle: [(item: TailItem, range: Range<Int>)] = []
+        var titleIndices: [Int] = []
+        for index in headEnd..<tailStart {
             let token = tokens[index]
             if let priority = priority(from: token) {
-                input.priority = priority
+                middle.append((.priority(priority), index..<(index + 1)))
             } else if let anchor = anchorNumber(from: token) {
-                input.anchorNumber = anchor
+                middle.append((.anchor(anchor), index..<(index + 1)))
+            } else if lowered[index].allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }),
+                      let numericDate = Self.date(from: [token], lowered: [lowered[index]], language: language,
+                                                  referenceYear: referenceYear) {
+                // „Termin am 24.11. beim Arzt": die Präposition fällt mit dem Datum weg.
+                if titleIndices.count > 1, titleIndices.last == index - 1,
+                   datePrepositions.contains(tokens[index - 1]),
+                   !(index >= 2 && tokens[index - 2].allSatisfy(\.isNumber)) {
+                    titleIndices.removeLast()
+                }
+                middle.append((.date(numericDate), index..<(index + 1)))
             } else {
-                titleParts.append(String(rawTokens[index]))
+                titleIndices.append(index)
             }
         }
 
         // „Termin am 3. März", „Sport am fr", „Call on Dec 3": die Präposition gehört zur
         // Datumsangabe, nicht zum Titel. Nur vor einem Kalendertag oder Wochentag — „am Morgen"
         // ist eine Tageszeit — und nicht nach einer Zahl („9 am Dec 3" ist eine Uhrzeit).
-        if titleParts.count > 1, tailStart > 0,
+        if titleIndices.count > 1, tailStart > 0,
+           titleIndices.last == tailStart - 1,
            datePrepositions.contains(tokens[tailStart - 1]),
-           titleParts.last == String(rawTokens[tailStart - 1]),
            !(tailStart >= 2 && tokens[tailStart - 2].allSatisfy(\.isNumber)),
-           tail.contains(where: { entry in
-               switch entry.item {
-               case .weekday, .date(.calendar): true
-               default: false
-               }
-           }) {
-            titleParts.removeLast()
+           tail.contains(where: { isCalendarDayOrWeekday($0.item) }) {
+            titleIndices.removeLast()
         }
+
+        // In Lesereihenfolge: bei mehreren Angaben derselben Art gewinnt die letzte, gleich ob
+        // sie vorn, mittendrin oder hinten steht.
+        let items = head + middle + tail
 
         // Ein überschriebener Wochentag, der zugleich ein gewöhnliches Wort ist („so", „we"),
         // war vermutlich Satzteil: „Mach das so morgen" meint morgen, und „so" gehört zum Titel.
         // Ein überschriebenes echtes Kürzel („Bericht morgen fr") bleibt Korrektur und fällt weg.
-        let lastDayIndex = tail.lastIndex { entry in
+        let lastDayIndex = items.lastIndex { entry in
             switch entry.item {
             case .weekday, .date: true
             default: false
             }
         }
-        for (index, entry) in tail.enumerated() where index != lastDayIndex {
-            guard case .weekday = entry.item, entry.range.count == 1,
-                  language.wordLikeWeekdayTokens.contains(tokens[entry.range.lowerBound]) else { continue }
-            titleParts.append(String(rawTokens[entry.range.lowerBound]))
+        for (index, entry) in items.enumerated() where index != lastDayIndex && isWordLikeWeekday(entry) {
+            titleIndices.append(entry.range.lowerBound)
         }
 
-        for (item, _) in tail {
+        for (item, _) in items {
             switch item {
             case .priority(let priority): input.priority = priority
             case .anchor(let anchor): input.anchorNumber = anchor
@@ -260,7 +322,7 @@ enum CaptureSyntax {
             }
         }
 
-        input.title = titleParts.joined(separator: " ")
+        input.title = titleIndices.sorted().map { String(rawTokens[$0]) }.joined(separator: " ")
         return input
     }
 

@@ -139,7 +139,7 @@ enum LegalDocument: Hashable {
                 "Ein Anker ist etwas, das diese Woche nicht untergehen soll, beruflich oder privat. Am Montag setzt du bis zu vier, etwa „Präsentation am Donnerstag“ oder „Wieder laufen gehen“, jeden mit einem Satz, warum er dir wichtig ist: „Ich will sicher auftreten.“ Aufgaben wie „Probelauf mit dem Team“ hängst du an einen Anker oder lässt sie bewusst ohne. Am Sonntag beantwortest du pro Anker: gehalten, teilweise oder nicht. Offenes nimmst du mit oder lässt es los.",
             ]),
             Section(heading: "Wie lege ich eine Aufgabe schnell an?", paragraphs: [
-                "In der Erfassungszeile tippen und Enter drücken. #1 bis #4 hängt die Aufgabe an einen Anker, mo bis so am Ende legt sie auf einen Wochentag.",
+                "In der Erfassungszeile tippen und Enter drücken. #1 bis #4 hängt die Aufgabe an einen Anker, mo bis so legt sie auf einen Wochentag, „morgen“ oder „24.11.“ auf ein Datum. Die Kürzel dürfen vor oder hinter dem Titel stehen, in beliebiger Reihenfolge: „morgen #2 Arzt anrufen“ und „Arzt anrufen #2 morgen“ meinen dasselbe.",
             ]),
             Section(heading: "Wie importiere ich Apple Erinnerungen?", paragraphs: [
                 "Öffne Woche → … → Aus Erinnerungen importieren und wähle deine Listen. Tippe auf „Vorschau erstellen“. Schalte „Vorhandene Importe aktualisieren“ ein, wenn du eindeutig zugeordnete Aufgaben mit den aktuellen Angaben aus Erinnerungen überschreiben möchtest.",
@@ -162,7 +162,7 @@ enum LegalDocument: Hashable {
                 "An anchor is something you don't want to lose this week, at work or at home. On Monday you set up to four, like “Thursday's presentation” or “Start running again”, each with one sentence on why it matters to you: “I want to feel prepared.” You hang tasks like “Dry run with the team” on an anchor or deliberately leave them without one. On Sunday you answer for each anchor: held, partly or missed. Whatever is still open, you carry over or let go.",
             ]),
             Section(heading: "How do I add a task quickly?", paragraphs: [
-                "Type into the capture bar and press Return. #1 to #4 links the task to an anchor; mo to su at the end puts it on a weekday.",
+                "Type into the capture bar and press Return. #1 to #4 links the task to an anchor, mon to sun puts it on a weekday, and “tomorrow” or “Nov 24” on a date. Put them before or after the title, in any order: “tomorrow #2 call the doctor” and “call the doctor #2 tomorrow” mean the same.",
             ]),
             Section(heading: "How do I import from Apple Reminders?", paragraphs: [
                 "Open Week → … → Import from Reminders and choose your lists. Select “Create preview”. Turn on “Update previously imported tasks” to replace the details of tasks Anchorit can match to their source.",
