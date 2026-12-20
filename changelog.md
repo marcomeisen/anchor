@@ -2,6 +2,7 @@
 
 ## 2026-12-20
 
+- **Bildschirmfotos laden ohne Handgriff hoch:** `ruby Scripts/app-store.rb media` ordnet die iPad-Bilder der Gruppe für 13″ zu, ohne dass `ASC_IPAD_SCREENSHOT_GROUP` gesetzt sein muss (bleibt als Überschreibung), und nimmt fertig verarbeitete Bilder aus Apples Bildbibliothek (Zustand `COMPLETE`) an, statt den Mac-Upload abzubrechen.
 - **Einreichung 1.2 vorbereitet:** Beschreibung und Neuerungen nennen die freie Reihenfolge der Erfassung („morgen #2 Arzt anrufen“), die Build 29 mitbringt. `AppStore/Einreichung-1.2.md` führt von der Abnahme über das Store-Paket bis zum Einreichen in App Store Connect; das Store-Paket enthält sie. Metadaten verweisen nicht mehr auf 1.1.
 
 ## 2026-12-17
