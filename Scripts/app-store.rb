@@ -168,7 +168,7 @@ def package_store(version)
     FileUtils.cp(File.join(screenshot_root, manifest_name), File.join(images, manifest_name))
   end
   # Die Testhinweise gehören zur Version; ältere Begleitdokumente nur, solange es sie gibt.
-  ["Metadaten.md", "Release.md", "TestFlight-#{version}.md", "Screenshots-1.1.md", "Codex-Release-1.1.md"].each do |file|
+  ["Metadaten.md", "Release.md", "Einreichung-#{version}.md", "TestFlight-#{version}.md", "Screenshots-1.1.md", "Codex-Release-1.1.md"].each do |file|
     source = File.join("AppStore", file)
     FileUtils.cp(source, File.join(directory, file)) if File.file?(source)
   end
@@ -559,16 +559,14 @@ class AppStoreConnect
     preferred = {
       "iphone" => "IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE",
       "iphone-large" => "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
-      "ipad" => nil,
+      # Apple beschreibt Displays in Pixeln (2752x2064), nicht in Zoll; die Gruppe steht daher fest.
+      "ipad" => "IPAD_13_PROFILE",
       "mac" => "MAC_PROFILE"
     }.fetch(device)
-    display_ids = catalog.fetch("displayClasses").select do |display|
-      display["deviceFamily"] == "IPAD" && (Array(display["screenDimensions"]) & %w[12.9 13 13.0]).any?
-    end.map { |display| display.fetch("displayClassId") }
     allowed = policy.fetch("groupLimits").flat_map { |limit| limit.fetch("groupIds") }
     matches = catalog.fetch("placementProfileGroups").select do |group|
       id = group.fetch("placementProfileGroupId")
-      allowed.include?(id) && (preferred ? id == preferred : display_ids.include?(group["displayClassId"]) && id.start_with?("IPAD"))
+      allowed.include?(id) && id == preferred
     end
     override = ENV["ASC_#{device.tr('-', '_').upcase}_SCREENSHOT_GROUP"]
     group = override || (matches.one? && matches.first.fetch("placementProfileGroupId"))
@@ -604,7 +602,7 @@ class AppStoreConnect
     end
     images.each do |image|
       attributes = image.fetch("attributes")
-      ready_states = %w[PREPARE_FOR_SUBMISSION READY_FOR_REVIEW WAITING_FOR_REVIEW IN_REVIEW ACCEPTED APPROVED]
+      ready_states = %w[COMPLETE PREPARE_FOR_SUBMISSION READY_FOR_REVIEW WAITING_FOR_REVIEW IN_REVIEW ACCEPTED APPROVED]
       unless attributes["specId"] && attributes["imageAsset"] &&
              ready_states.include?(attributes["state"])
         raise "#{group}: Ein neues Bild ist noch nicht zur Platzierung bereit (#{attributes['state']})."
