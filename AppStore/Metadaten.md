@@ -37,7 +37,7 @@ Montag: setzen
 Was zählt diese Woche? Höchstens vier Anker, mehr geht nicht, das ist der Punkt. Was letzte Woche nicht gehalten hat, schlägt Anchorit zur Übernahme vor.
 
 Unter der Woche: erledigen
-Heute zeigt deine Anker und die Aufgaben des Tages auf einem Blatt. Neue Aufgaben schreibst du in eine Zeile: „Probelauf #1 do“ hängt sie an Anker 1 und legt sie auf Donnerstag, „morgen“ oder „24.11.“ am Ende funktionieren ebenso, auf Deutsch wie auf Englisch. Auf Mac und iPad planst du die Woche im Raster und ziehst Aufgaben dorthin, wo sie hingehören.
+Heute zeigt deine Anker und die Aufgaben des Tages auf einem Blatt. Neue Aufgaben schreibst du in eine Zeile: „Probelauf #1 do“ hängt sie an Anker 1 und legt sie auf Donnerstag. Datum und Anker dürfen vorn oder hinten stehen, „morgen #2 Arzt anrufen“ klappt genauso, auf Deutsch wie auf Englisch. Auf Mac und iPad planst du die Woche im Raster und ziehst Aufgaben dorthin, wo sie hingehören.
 
 Sonntag: prüfen
 Für jeden Anker beantwortest du selbst, ob er gehalten hat: ganz, teilweise oder nicht. Offene Aufgaben nimmst du mit oder lässt sie los, und gleich danach setzt du die Anker für die nächste Woche. Auf Wunsch erinnert dich Anchorit sonntags und montags, aber nur, wenn noch etwas offen ist.
@@ -84,7 +84,7 @@ Monday: set
 What matters this week? Up to four anchors, and no more: that is the point. Anything that didn't hold last week is offered to carry over.
 
 During the week: do
-Today shows your anchors and the day's tasks on one page. Type new tasks in a single line: “Dry run #1 thu” links one to anchor 1 and puts it on Thursday, and “tomorrow” or “Nov 24” at the end work too, in English or German. On Mac and iPad, plan the week in a grid and drag tasks where they belong.
+Today shows your anchors and the day's tasks on one page. Type new tasks in a single line: “Dry run #1 thu” links one to anchor 1 and puts it on Thursday. Dates and anchors can go before or after the title, so “tomorrow #2 call the doctor” works just as well, in English or German. On Mac and iPad, plan the week in a grid and drag tasks where they belong.
 
 Sunday: review
 For each anchor, you decide whether it held: fully, partly or not at all. Carry open tasks forward or let them go, then set next week's anchors right away. If you like, Anchorit reminds you on Sunday and Monday, but only when something is still open.
@@ -158,7 +158,7 @@ Beantwortet über `ITSAppUsesNonExemptEncryption = false` in der Info.plist. Kei
 
 ## Bildschirmfotos
 
-Der Aufnahmeplan für 1.1 umfasst **44 neue Bilder** in Deutsch und Englisch. Pro Gerätegröße
+Der Aufnahmeplan umfasst **44 Bilder** in Deutsch und Englisch. Pro Gerätegröße
 erlaubt Apple ein bis zehn Bilder als PNG oder JPEG ohne Alphakanal; die vorgesehenen Gruppen
 halten diese Spanne ein.
 
@@ -171,12 +171,11 @@ halten diese Spanne ein.
 
 [Apple: Screenshot-Spezifikationen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 
-**Die neuen nativen Aufnahmen stehen noch aus.** Nach einem erfolgreichen
-`bash Scripts/release.sh prepare-store 1.1` liegen sie im Store-Paket unter
-`build/release/Store-1.1/Screenshots/de` und `en`; die ursprünglichen Aufnahmen und ihre
-Manifeste liegen unter `build/release/Screenshots`. Die vorhandenen Bilder in
-[Screenshots/de](Screenshots/de/) und [Screenshots/en](Screenshots/en/) sind ältere Bestände
-und belegen die neue Oberfläche nicht.
+**Für 1.2 neu aufnehmen.** Die Aufnahmen müssen zum Quellstand des eingereichten Builds passen
+(Fingerabdruck über `Anchor/` und `Anchor.xcodeproj`); seit der freien Erfassung (17.12.) zeigt
+die Erfassungszeile einen anderen Hinweis. Nach `bash Scripts/release.sh prepare-store 1.2` liegen
+die Bilder unter `build/release/Store-1.2/Screenshots/de` und `en`. Die Bilder in
+[Screenshots/de](Screenshots/de/) und [Screenshots/en](Screenshots/en/) sind ältere Bestände.
 
 Der [Release-Ablauf](Release.md) beschreibt die Aufnahme mit Demodaten und die anschließende
 Sichtprüfung. Reihenfolge und Abnahme sind in [Screenshots-1.1.md](Screenshots-1.1.md) beschrieben.
@@ -197,19 +196,10 @@ Die Bildtexte sind für die redaktionelle Auswahl vorbereitet. Die App-Bilder se
 wirklich gerenderte Oberfläche zeigen. Auf Mac verwendet die vorhandene Aufnahmefolge Heute,
 Raster, Nach Anker und Archiv; auf iPhone und iPad werden alle sechs Motive aufgenommen.
 
-## Vor dem Einreichen von Version 1.1
+## Vor dem Einreichen von Version 1.2
 
-Builds, Screenshots und App Store Connect werden über den [Release-Ablauf](Release.md) vorbereitet.
-
-VoiceOver und größere Schrift als Accessibility Nutrition Labels erst je Plattform angeben,
-wenn die Kernabläufe am Gerät geprüft sind. Der historische Prüfbericht zu 1.0 in
-[Review-Befunde.md](Review-Befunde.md) ist keine Freigabe für den neuen Build.
-
-- [x] Deutsche und englische Beschreibung, Werbetexte, Versionshinweise und Review-Notizen für 1.1 vorbereitet.
-- [x] TestFlight-Testhinweise für die überarbeitete Oberfläche, Erfassung, Ankerzuordnung und iCloud-Diagnose vorbereitet.
-- [ ] Den vorgesehenen neuen Build auf iPhone, iPad und Mac prüfen; verwendete Buildnummer dokumentieren.
-- [ ] Neue deutsche und englische Screenshots aufnehmen und auf Inhalt, Zuschnitt und Lesbarkeit prüfen.
-- [ ] Anker und zugeordnete Aufgaben mit demselben TestFlight-Stand in beide Richtungen zwischen iPhone und Mac prüfen.
-- [ ] Version 1.1 je Plattform anlegen, den geprüften Build wählen und die vorbereiteten Texte und Bilder übernehmen.
-- [ ] Support-/Datenschutz-URLs, Datenschutzangaben, Review-Kontakt und manuelle Veröffentlichung im Konto bestätigen.
-- [ ] Erst nach der Abnahme an App Review senden.
+Der vollständige Ablauf mit Build, Bildern und den Feldern in App Store Connect steht in
+[Einreichung-1.2.md](Einreichung-1.2.md). VoiceOver und größere Schrift als Accessibility
+Nutrition Labels erst je Plattform angeben, wenn die Kernabläufe am Gerät geprüft sind. Der
+historische Prüfbericht zu 1.0 in [Review-Befunde.md](Review-Befunde.md) ist keine Freigabe für
+den neuen Build.

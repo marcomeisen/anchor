@@ -4,6 +4,6 @@ Anchorit 1.2 helps you keep your weekly rhythm.
 • From review straight into the new week: after “Close week”, you set next week’s anchors right away. Anchorit suggests what didn’t hold, and tasks you carry over stay with the matching anchor.
 • Reminders if you want them: Anchorit asks once whether to remind you on Sunday to review and on Monday to set new anchors. It only does so when something is still open.
 • Easier start: on first launch, you set your anchors first. The iCloud question comes afterwards.
-• Capture in both languages: “tomorrow” and “morgen”, “Nov 24” and “24.11.” always work, whichever language you use. “Dentist on Dec 3” is scheduled correctly, too.
+• Capture in both languages: “tomorrow” and “morgen”, “Nov 24” and “24.11.” always work, whichever language you use. Dates, weekdays and anchors can go before or after the title: “tomorrow #2 call the doctor” and “Dentist on Dec 3” are both scheduled correctly.
 • Clearer explanation: an anchor is something you don’t want to lose this week, with examples from work and everyday life.
 • Smaller improvements to the iPhone week view and to search.

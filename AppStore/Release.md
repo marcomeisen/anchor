@@ -1,3 +1,6 @@
+> **Für 1.2 gilt [Einreichung-1.2.md](Einreichung-1.2.md)** (Build 29, Schritte in App Store Connect).
+> Dieses Dokument beschreibt den allgemeinen Ablauf am Beispiel von 1.1.
+
 # Anchorit 1.1 für App Store Connect vorbereiten
 
 Stand: **7. Dezember 2026**. Branch: **`feature/ui-modernisierung-ios-macos`**.

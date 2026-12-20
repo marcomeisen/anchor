@@ -168,7 +168,7 @@ def package_store(version)
     FileUtils.cp(File.join(screenshot_root, manifest_name), File.join(images, manifest_name))
   end
   # Die Testhinweise gehören zur Version; ältere Begleitdokumente nur, solange es sie gibt.
-  ["Metadaten.md", "Release.md", "TestFlight-#{version}.md", "Screenshots-1.1.md", "Codex-Release-1.1.md"].each do |file|
+  ["Metadaten.md", "Release.md", "Einreichung-#{version}.md", "TestFlight-#{version}.md", "Screenshots-1.1.md", "Codex-Release-1.1.md"].each do |file|
     source = File.join("AppStore", file)
     FileUtils.cp(source, File.join(directory, file)) if File.file?(source)
   end
